@@ -32,6 +32,7 @@
   .taps{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
   .tap{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
   .tap.used{background:transparent;border:2px solid #4a4675;box-shadow:none}
+  .tap.bonus{background:#7cf3ff;box-shadow:0 0 10px #7cf3ff} .tap.bonus.used{background:transparent;border-color:#2c6f7a}
   .goals{display:flex;flex-direction:column;gap:3px;margin-top:6px}
   .goal{font-size:12.5px;font-weight:800;color:var(--dim);display:flex;gap:6px;align-items:center;white-space:nowrap;text-shadow:0 1px 3px #000}
   .goal .s{color:#5d5a8c} .goal.ok{color:#fff} .goal.ok .s{color:var(--yellow)}
@@ -82,6 +83,8 @@
   .lgrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
   .lgrow span{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border-radius:99px;padding:3px 12px 3px 3px;font-size:13px;font-weight:800;color:#e9e7ff}
   .lgrow img{width:28px;height:28px}
+  .helprow{margin-top:10px;background:rgba(124,243,255,.09);border:1px solid rgba(124,243,255,.35);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;text-align:center}
+  .helprow b{color:#7cf3ff;font-size:14px} .helprow span{font-size:12.5px;color:#d9f9ff}
   .scorerow{color:var(--yellow)!important;font-weight:800}
   .frow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border-radius:18px;padding:14px 16px;font-size:16px;
     text-align:start;background:rgba(255,255,255,.08);color:#fff;min-width:0}
@@ -240,6 +243,12 @@
       <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="11" fill="#100d1d" stroke="#7a5cff" stroke-width="1.8"/><path d="M23 23l10 10M33 23l-10 10" stroke="#ff4d8d" stroke-width="2.4"/></svg><p><span class="w" data-from="4"></span><span data-i18h="hp_shadow"></span></p></div>
       <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="20" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/><circle cx="28" cy="28" r="11" fill="#ff4d6d"/><path d="M22 30v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#fff" stroke-width="2.6"/></svg><p><span class="w" data-from="5"></span><span data-i18h="hp_magnet"></span></p></div>
       <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="18" cy="22" r="6" fill="#3fa9ff"/><circle cx="31" cy="18" r="6" fill="#3fa9ff"/><circle cx="26" cy="31" r="6" fill="#ff4d6d"/><circle cx="40" cy="34" r="6" fill="#ffd23f"/><path d="M10 46h36" stroke="#7fd8cf" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 5"/></svg><p><span class="w" data-from="6"></span><span data-i18h="hp_still"></span></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="10" fill="#3fa9ff"/><path d="M28 13a15 15 0 0 1 14 9M43 34a15 15 0 0 1-12 9M18 40a15 15 0 0 1-4-14" fill="none" stroke="#c3a8ff" stroke-width="3" stroke-linecap="round"/></svg><p><span class="w" data-from="7"></span><span data-i18h="hp_portal"></span></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="10" fill="#ff4d6d"/><path d="M28 14a14 14 0 0 1 12 21" fill="none" stroke="#3fa9ff" stroke-width="3.5" stroke-linecap="round"/><circle cx="28" cy="28" r="14" fill="none" stroke="#fff" stroke-opacity=".35"/></svg><p><span class="w" data-from="8"></span><span data-i18h="hp_cham"></span></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M28 10a18 18 0 1 1-17 12M28 18a10 10 0 1 1-9 6" fill="none" stroke="#bfefff" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="20" r="5" fill="#ffd23f"/><circle cx="16" cy="38" r="5" fill="#3fa9ff"/></svg><p><span class="w" data-from="9"></span><span data-i18h="hp_wind"></span></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="20" cy="30" r="10" fill="#36d68a"/><path d="M16 29v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#f4f1e6" stroke-width="2"/><rect x="14" y="29" width="12" height="8" fill="#ffd23f" stroke="#2a1f08" stroke-width="1.5"/><circle cx="40" cy="22" r="5" fill="none" stroke="#ffd23f" stroke-width="3"/><path d="M44 25l6 8M47 29l-2 2" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/></svg><p><span class="w" data-from="10"></span><span data-i18h="hp_lock"></span></p></div>
+      <h2 data-i18n="hp_helpers_t">Helpers</h2>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="17" fill="#141434" stroke="#7cf3ff" stroke-width="2.5"/><text x="28" y="35" font-size="18" text-anchor="middle">💣</text></svg><p data-i18h="hp_helpers"></p></div>
       <h2 data-i18n="hp_modes_t">Ways to play</h2>
       <div class="modes">
         <div class="mode"><b data-i18n="hp_daily_t"></b><p data-i18h="hp_daily"></p></div>
