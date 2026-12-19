@@ -66,7 +66,7 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
     integrations:
-      app_store_connect: Huebang ASC   # must match the key name you give in Codemagic (Developer Portal > Manage keys)
+      app_store_connect: SimtinWorld ASC   # the existing App Store Connect API key in Codemagic (Developer Portal > Manage keys); team keys cover every app in the account
     environment:
       ios_signing:
         distribution_type: app_store
