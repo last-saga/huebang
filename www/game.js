@@ -117,6 +117,9 @@ function genLevel(L) {
   if (ci === 6) { c.still = true; c.speed = 0; c.n = Math.round(30 + prog * 14); c.taps = idx < 5 ? 1 : 2; c.ice = Math.round(r() * 4);
     c.shadow = idx > 8 ? Math.round(1 + r() * 3) : 0; c.gems = Math.round(4 + prog * 5); }
   if (ci > 0) c.rainbows = hard ? 2 : 3 + (r() < .4 ? 1 : 0);
+  if (ci >= 1 && ci < 6) c.taps = ci < 3 ? (role === 'teach' || role === 'easy' ? 2 : 3) : (role === 'teach' || role === 'easy' ? 3 : 4);   // more decisions per level
+  if (ci === 6) c.taps = idx < 5 ? 2 : 3;
+  if (ci >= 1) c.n = Math.round(Math.min(60, c.n + (c.taps - 2) * 4));
   if (finale) { c.taps = 3; c.rainbows += 2; c.n = Math.min(60, c.n + 8); }        // victory lap: a big, generous spectacle
   if (hard) c.speed += 3;
   if (role === 'super') { c.speed += 3; c.rainbows = Math.max(1, c.rainbows - 1); }
@@ -126,11 +129,13 @@ function genLevel(L) {
   c.kinds = [main, s1 === main ? (main === 'pop' ? 'chain' : 'pop') : s1, s2];
   return c;
 }
-const LEVEL_TARGETS = /*TARGETS*/{"1":[{"t":"pop","n":5},{"t":"chain","n":14},{"t":"pop","n":25}],"2":[{"t":"pop","n":12},{"t":"chain","n":18},{"t":"pop","n":26}],"3":[{"t":"pop","n":4},{"t":"chain","n":6},{"t":"pop","n":8}],"4":[{"t":"chain","n":4},{"t":"pop","n":11},{"t":"pop","n":13}],"5":[{"t":"pop","n":4},{"t":"chain","n":6},{"t":"pop","n":12}],"6":[{"t":"red","n":1},{"t":"chain","n":9},{"t":"rainbows","n":2}],"7":[{"t":"chain","n":6},{"t":"pop","n":12},{"t":"pop","n":14}],"8":[{"t":"pop","n":14},{"t":"chain","n":14},{"t":"rainbows","n":3}],"9":[{"t":"blue","n":2},{"t":"pop","n":15},{"t":"pop","n":18}],"10":[{"t":"pop","n":13},{"t":"chain","n":26},{"t":"rainbows","n":6}],"11":[{"t":"mixes","n":1},{"t":"gems","n":1},{"t":"pop","n":21}],"12":[{"t":"gems","n":1},{"t":"pop","n":18},{"t":"pop","n":22}],"13":[{"t":"pop","n":4},{"t":"gems","n":2},{"t":"chain","n":19}],"14":[{"t":"gems","n":1},{"t":"pop","n":17},{"t":"pop","n":20}],"15":[{"t":"chain","n":7},{"t":"gems","n":2},{"t":"pop","n":25}],"16":[{"t":"mixes","n":2},{"t":"gems","n":2},{"t":"pop","n":22}],"17":[{"t":"pop","n":15},{"t":"gems","n":3},{"t":"chain","n":20}],"18":[{"t":"mixes","n":2},{"t":"gems","n":5},{"t":"pop","n":24}],"19":[{"t":"gems","n":1},{"t":"pop","n":20},{"t":"pop","n":24}],"20":[{"t":"pop","n":7},{"t":"gems","n":3},{"t":"chain","n":15}],"21":[{"t":"gems","n":2},{"t":"pop","n":21},{"t":"pop","n":25}],"22":[{"t":"chain","n":5},{"t":"gems","n":2},{"t":"pop","n":24}],"23":[{"t":"mixes","n":1},{"t":"pop","n":14},{"t":"pop","n":17}],"24":[{"t":"pop","n":6},{"t":"gems","n":2},{"t":"chain","n":14}],"25":[{"t":"mixes","n":1},{"t":"gems","n":2},{"t":"pop","n":19}],"26":[{"t":"gems","n":3},{"t":"pop","n":19},{"t":"pop","n":23}],"27":[{"t":"pop","n":11},{"t":"gems","n":6},{"t":"chain","n":21}],"28":[{"t":"gems","n":1},{"t":"pop","n":22},{"t":"pop","n":27}],"29":[{"t":"chain","n":13},{"t":"gems","n":7},{"t":"pop","n":31}],"30":[{"t":"mixes","n":6},{"t":"gems","n":5},{"t":"pop","n":40}],"31":[{"t":"ice","n":1},{"t":"pop","n":19},{"t":"pop","n":23}],"32":[{"t":"pop","n":4},{"t":"ice","n":2},{"t":"chain","n":15}],"33":[{"t":"ice","n":1},{"t":"pop","n":19},{"t":"pop","n":23}],"34":[{"t":"chain","n":4},{"t":"ice","n":1},{"t":"pop","n":13}],"35":[{"t":"ice","n":1},{"t":"pop","n":11},{"t":"pop","n":13}],"36":[{"t":"gems","n":1},{"t":"ice","n":2},{"t":"pop","n":27}],"37":[{"t":"ice","n":1},{"t":"pop","n":13},{"t":"pop","n":15}],"38":[{"t":"pop","n":6},{"t":"ice","n":1},{"t":"chain","n":8}],"39":[{"t":"pop","n":12},{"t":"ice","n":2},{"t":"chain","n":14}],"40":[{"t":"chain","n":8},{"t":"ice","n":2},{"t":"pop","n":26}],"41":[{"t":"ice","n":1},{"t":"pop","n":15},{"t":"pop","n":18}],"42":[{"t":"gems","n":1},{"t":"pop","n":11},{"t":"pop","n":13}],"43":[{"t":"ice","n":1},{"t":"pop","n":19},{"t":"pop","n":23}],"44":[{"t":"pop","n":7},{"t":"ice","n":4},{"t":"chain","n":19}],"45":[{"t":"ice","n":1},{"t":"pop","n":22},{"t":"pop","n":26}],"46":[{"t":"chain","n":9},{"t":"ice","n":3},{"t":"pop","n":21}],"47":[{"t":"ice","n":1},{"t":"pop","n":16},{"t":"pop","n":19}],"48":[{"t":"pop","n":6},{"t":"ice","n":1},{"t":"pop","n":14}],"49":[{"t":"ice","n":2},{"t":"pop","n":14},{"t":"pop","n":17}],"50":[{"t":"pop","n":10},{"t":"ice","n":2},{"t":"chain","n":10}],"51":[{"t":"ice","n":1},{"t":"pop","n":18},{"t":"pop","n":21}],"52":[{"t":"chain","n":8},{"t":"ice","n":5},{"t":"pop","n":22}],"53":[{"t":"ice","n":1},{"t":"pop","n":17},{"t":"pop","n":20}],"54":[{"t":"chain","n":12},{"t":"ice","n":1},{"t":"pop","n":19}],"55":[{"t":"ice","n":5},{"t":"pop","n":40},{"t":"pop","n":48}],"56":[{"t":"paint","n":1},{"t":"pop","n":10},{"t":"pop","n":12}],"57":[{"t":"pop","n":4},{"t":"paint","n":2},{"t":"chain","n":17}],"58":[{"t":"chain","n":5},{"t":"pop","n":14},{"t":"pop","n":17}],"59":[{"t":"pop","n":7},{"t":"pop","n":14},{"t":"pop","n":17}],"60":[{"t":"gems","n":1},{"t":"pop","n":18},{"t":"pop","n":21}],"61":[{"t":"paint","n":1},{"t":"pop","n":21},{"t":"pop","n":25}],"62":[{"t":"pop","n":7},{"t":"paint","n":7},{"t":"chain","n":19}],"63":[{"t":"chain","n":10},{"t":"paint","n":6},{"t":"pop","n":29}],"64":[{"t":"pop","n":22},{"t":"paint","n":8},{"t":"chain","n":23}],"65":[{"t":"gems","n":1},{"t":"paint","n":2},{"t":"pop","n":25}],"66":[{"t":"paint","n":1},{"t":"pop","n":25},{"t":"pop","n":29}],"67":[{"t":"pop","n":20},{"t":"paint","n":2},{"t":"chain","n":17}],"68":[{"t":"chain","n":10},{"t":"paint","n":4},{"t":"pop","n":30}],"69":[{"t":"paint","n":1},{"t":"pop","n":18},{"t":"pop","n":22}],"70":[{"t":"gems","n":1},{"t":"paint","n":6},{"t":"pop","n":31}],"71":[{"t":"chain","n":27},{"t":"paint","n":14},{"t":"pop","n":45}],"72":[{"t":"pop","n":11},{"t":"paint","n":4},{"t":"chain","n":20}],"73":[{"t":"chain","n":8},{"t":"paint","n":4},{"t":"pop","n":28}],"74":[{"t":"paint","n":1},{"t":"pop","n":31},{"t":"pop","n":37}],"75":[{"t":"gems","n":1},{"t":"paint","n":2},{"t":"pop","n":26}],"76":[{"t":"paint","n":5},{"t":"pop","n":31},{"t":"pop","n":37}],"77":[{"t":"pop","n":9},{"t":"paint","n":8},{"t":"chain","n":26}],"78":[{"t":"chain","n":9},{"t":"paint","n":10},{"t":"pop","n":29}],"79":[{"t":"chain","n":14},{"t":"paint","n":9},{"t":"pop","n":28}],"80":[{"t":"gems","n":2},{"t":"paint","n":8},{"t":"pop","n":52}],"81":[{"t":"pop","n":5},{"t":"clean","n":1},{"t":"chain","n":12}],"82":[{"t":"chain","n":4},{"t":"clean","n":1},{"t":"pop","n":13}],"83":[{"t":"pop","n":4},{"t":"clean","n":1},{"t":"chain","n":14}],"84":[{"t":"gems","n":1},{"t":"clean","n":1},{"t":"pop","n":23}],"85":[{"t":"pop","n":12},{"t":"clean","n":1},{"t":"chain","n":24}],"86":[{"t":"chain","n":10},{"t":"clean","n":1},{"t":"pop","n":27}],"87":[{"t":"pop","n":9},{"t":"clean","n":1},{"t":"chain","n":27}],"88":[{"t":"gems","n":2},{"t":"pop","n":16},{"t":"pop","n":19}],"89":[{"t":"pop","n":18},{"t":"clean","n":1},{"t":"chain","n":19}],"90":[{"t":"chain","n":5},{"t":"clean","n":1},{"t":"pop","n":15}],"91":[{"t":"pop","n":7},{"t":"clean","n":1},{"t":"chain","n":20}],"92":[{"t":"gems","n":2},{"t":"pop","n":26},{"t":"pop","n":30}],"93":[{"t":"pop","n":6},{"t":"clean","n":1},{"t":"chain","n":16}],"94":[{"t":"chain","n":8},{"t":"clean","n":1},{"t":"pop","n":30}],"95":[{"t":"pop","n":5},{"t":"clean","n":1},{"t":"chain","n":8}],"96":[{"t":"chain","n":12},{"t":"clean","n":1},{"t":"pop","n":22}],"97":[{"t":"pop","n":4},{"t":"clean","n":1},{"t":"chain","n":30}],"98":[{"t":"chain","n":18},{"t":"pop","n":22},{"t":"pop","n":27}],"99":[{"t":"pop","n":10},{"t":"clean","n":1},{"t":"chain","n":16}],"100":[{"t":"gems","n":1},{"t":"clean","n":1},{"t":"pop","n":19}],"101":[{"t":"pop","n":9},{"t":"pop","n":22},{"t":"chain","n":22}],"102":[{"t":"chain","n":4},{"t":"clean","n":1},{"t":"pop","n":20}],"103":[{"t":"pop","n":10},{"t":"clean","n":1},{"t":"chain","n":14}],"104":[{"t":"chain","n":9},{"t":"clean","n":1},{"t":"pop","n":19}],"105":[{"t":"pop","n":20},{"t":"clean","n":1},{"t":"chain","n":31}],"106":[{"t":"chain","n":4},{"t":"pop","n":26},{"t":"pop","n":31}],"107":[{"t":"pop","n":5},{"t":"chain","n":14},{"t":"chain","n":16}],"108":[{"t":"chain","n":4},{"t":"pop","n":26},{"t":"pop","n":30}],"109":[{"t":"gems","n":2},{"t":"chain","n":20},{"t":"pop","n":31}],"110":[{"t":"pop","n":12},{"t":"chain","n":20},{"t":"chain","n":24}],"111":[{"t":"chain","n":7},{"t":"pop","n":23},{"t":"pop","n":28}],"112":[{"t":"pop","n":7},{"t":"chain","n":24},{"t":"chain","n":28}],"113":[{"t":"chain","n":18},{"t":"pop","n":26},{"t":"pop","n":30}],"114":[{"t":"pop","n":27},{"t":"chain","n":18},{"t":"chain","n":21}],"115":[{"t":"pop","n":19},{"t":"chain","n":15},{"t":"chain","n":18}],"116":[{"t":"chain","n":24},{"t":"pop","n":28},{"t":"pop","n":33}],"117":[{"t":"pop","n":18},{"t":"chain","n":25},{"t":"chain","n":29}],"118":[{"t":"chain","n":9},{"t":"pop","n":26},{"t":"pop","n":30}],"119":[{"t":"gems","n":1},{"t":"chain","n":16},{"t":"pop","n":28}],"120":[{"t":"pop","n":24},{"t":"chain","n":22},{"t":"chain","n":26}],"121":[{"t":"chain","n":14},{"t":"pop","n":18},{"t":"pop","n":22}],"122":[{"t":"pop","n":24},{"t":"chain","n":30},{"t":"chain","n":35}],"123":[{"t":"chain","n":14},{"t":"pop","n":33},{"t":"pop","n":39}],"124":[{"t":"gems","n":1},{"t":"chain","n":15},{"t":"pop","n":23}],"125":[{"t":"pop","n":14},{"t":"chain","n":23},{"t":"chain","n":28}],"126":[{"t":"chain","n":24},{"t":"pop","n":34},{"t":"pop","n":40}],"127":[{"t":"pop","n":35},{"t":"chain","n":35},{"t":"chain","n":42}],"128":[{"t":"chain","n":11},{"t":"pop","n":31},{"t":"pop","n":37}],"129":[{"t":"chain","n":19},{"t":"pop","n":24},{"t":"pop","n":28}],"130":[{"t":"pop","n":28},{"t":"chain","n":33},{"t":"chain","n":39}],"131":[{"t":"pop","n":8},{"t":"pop","n":14},{"t":"chain","n":17}],"132":[{"t":"pop","n":4},{"t":"pop","n":12},{"t":"chain","n":14}],"133":[{"t":"chain","n":10},{"t":"pop","n":14},{"t":"pop","n":17}],"134":[{"t":"pop","n":15},{"t":"pop","n":16},{"t":"chain","n":19}],"135":[{"t":"pop","n":4},{"t":"pop","n":14},{"t":"chain","n":17}],"136":[{"t":"pop","n":9},{"t":"pop","n":20},{"t":"chain","n":20}],"137":[{"t":"chain","n":22},{"t":"pop","n":26},{"t":"pop","n":31}],"138":[{"t":"pop","n":24},{"t":"pop","n":26},{"t":"chain","n":20}],"139":[{"t":"pop","n":21},{"t":"pop","n":23},{"t":"chain","n":22}],"140":[{"t":"pop","n":18},{"t":"pop","n":20},{"t":"chain","n":17}],"141":[{"t":"chain","n":15},{"t":"pop","n":26},{"t":"pop","n":31}],"142":[{"t":"pop","n":19},{"t":"pop","n":22},{"t":"chain","n":18}],"143":[{"t":"pop","n":17},{"t":"pop","n":27},{"t":"chain","n":16}],"144":[{"t":"pop","n":17},{"t":"pop","n":22},{"t":"chain","n":16}],"145":[{"t":"chain","n":10},{"t":"pop","n":22},{"t":"pop","n":26}],"146":[{"t":"chain","n":19},{"t":"pop","n":26},{"t":"pop","n":30}],"147":[{"t":"pop","n":17},{"t":"pop","n":26},{"t":"chain","n":26}],"148":[{"t":"pop","n":25},{"t":"pop","n":27},{"t":"chain","n":29}],"149":[{"t":"pop","n":15},{"t":"pop","n":17},{"t":"chain","n":15}],"150":[{"t":"pop","n":36},{"t":"pop","n":39},{"t":"chain","n":31}]}/*END*/;
+const LEVEL_TARGETS = /*TARGETS*/{"1":[{"t":"pop","n":12},{"t":"chain","n":12},{"t":"score","n":[387,506]}],"2":[{"t":"pop","n":11},{"t":"chain","n":11},{"t":"score","n":[327,428]}],"3":[{"t":"pop","n":6},{"t":"chain","n":5},{"t":"score","n":[43,56]}],"4":[{"t":"chain","n":7},{"t":"pop","n":7},{"t":"score","n":[84,102]}],"5":[{"t":"pop","n":8},{"t":"chain","n":5},{"t":"rainbows","n":1},{"t":"score","n":[71,89]}],"6":[{"t":"red","n":2},{"t":"chain","n":7},{"t":"rainbows","n":1},{"t":"score","n":[84,104]}],"7":[{"t":"chain","n":8},{"t":"pop","n":10},{"t":"score","n":[81,100]}],"8":[{"t":"pop","n":18},{"t":"chain","n":16},{"t":"rainbows","n":3},{"t":"score","n":[248,301]}],"9":[{"t":"blue","n":1},{"t":"pop","n":9},{"t":"rainbows","n":2},{"t":"score","n":[102,127]}],"10":[{"t":"pop","n":17},{"t":"chain","n":14},{"t":"score","n":[356,467]}],"11":[{"t":"mixes","n":1},{"t":"gems","n":1},{"t":"pop","n":7},{"t":"score","n":[86,113]}],"12":[{"t":"gems","n":1},{"t":"pop","n":9},{"t":"chain","n":8},{"t":"score","n":[110,144]}],"13":[{"t":"pop","n":10},{"t":"gems","n":1},{"t":"chain","n":8},{"t":"score","n":[124,162]}],"14":[{"t":"gems","n":1},{"t":"pop","n":15},{"t":"chain","n":7},{"t":"score","n":[87,106]}],"15":[{"t":"chain","n":13},{"t":"gems","n":1},{"t":"pop","n":13},{"t":"score","n":[194,241]}],"16":[{"t":"mixes","n":3},{"t":"gems","n":2},{"t":"pop","n":15},{"t":"score","n":[265,330]}],"17":[{"t":"pop","n":18},{"t":"gems","n":2},{"t":"chain","n":15},{"t":"score","n":[295,366]}],"18":[{"t":"mixes","n":5},{"t":"gems","n":4},{"t":"pop","n":20},{"t":"score","n":[253,307]}],"19":[{"t":"gems","n":3},{"t":"pop","n":13},{"t":"chain","n":7},{"t":"score","n":[110,137]}],"20":[{"t":"pop","n":16},{"t":"gems","n":2},{"t":"chain","n":9},{"t":"score","n":[162,201]}],"21":[{"t":"gems","n":3},{"t":"pop","n":17},{"t":"chain","n":15},{"t":"score","n":[272,338]}],"22":[{"t":"chain","n":11},{"t":"gems","n":3},{"t":"pop","n":19},{"t":"score","n":[163,198]}],"23":[{"t":"mixes","n":1},{"t":"gems","n":1},{"t":"pop","n":4},{"t":"score","n":[120,150]}],"24":[{"t":"pop","n":15},{"t":"gems","n":1},{"t":"chain","n":9},{"t":"score","n":[146,181]}],"25":[{"t":"mixes","n":1},{"t":"gems","n":2},{"t":"pop","n":12},{"t":"score","n":[106,131]}],"26":[{"t":"gems","n":4},{"t":"pop","n":23},{"t":"chain","n":18},{"t":"score","n":[324,393]}],"27":[{"t":"pop","n":16},{"t":"gems","n":4},{"t":"chain","n":12},{"t":"score","n":[202,251]}],"28":[{"t":"gems","n":1},{"t":"pop","n":15},{"t":"chain","n":12},{"t":"score","n":[181,225]}],"29":[{"t":"chain","n":13},{"t":"gems","n":4},{"t":"pop","n":16},{"t":"score","n":[225,279]}],"30":[{"t":"mixes","n":4},{"t":"gems","n":4},{"t":"pop","n":22},{"t":"score","n":[680,890]}],"31":[{"t":"ice","n":1},{"t":"pop","n":11},{"t":"chain","n":8},{"t":"score","n":[135,177]}],"32":[{"t":"pop","n":9},{"t":"ice","n":1},{"t":"chain","n":6},{"t":"score","n":[86,113]}],"33":[{"t":"ice","n":1},{"t":"pop","n":11},{"t":"chain","n":10},{"t":"score","n":[170,223]}],"34":[{"t":"chain","n":10},{"t":"ice","n":3},{"t":"pop","n":20},{"t":"score","n":[161,195]}],"35":[{"t":"ice","n":1},{"t":"pop","n":10},{"t":"chain","n":7},{"t":"score","n":[118,146]}],"36":[{"t":"gems","n":2},{"t":"ice","n":1},{"t":"pop","n":14},{"t":"score","n":[195,243]}],"37":[{"t":"ice","n":1},{"t":"pop","n":13},{"t":"chain","n":7},{"t":"score","n":[102,127]}],"38":[{"t":"pop","n":15},{"t":"ice","n":2},{"t":"chain","n":9},{"t":"score","n":[147,178]}],"39":[{"t":"pop","n":19},{"t":"ice","n":2},{"t":"chain","n":12},{"t":"score","n":[206,229]}],"40":[{"t":"chain","n":13},{"t":"ice","n":2},{"t":"pop","n":14},{"t":"score","n":[212,264]}],"41":[{"t":"ice","n":2},{"t":"pop","n":14},{"t":"chain","n":9},{"t":"score","n":[139,172]}],"42":[{"t":"gems","n":1},{"t":"ice","n":3},{"t":"pop","n":16},{"t":"score","n":[92,112]}],"43":[{"t":"ice","n":2},{"t":"pop","n":13},{"t":"chain","n":9},{"t":"score","n":[127,157]}],"44":[{"t":"pop","n":14},{"t":"ice","n":3},{"t":"chain","n":11},{"t":"score","n":[158,196]}],"45":[{"t":"ice","n":3},{"t":"pop","n":16},{"t":"chain","n":13},{"t":"score","n":[221,274]}],"46":[{"t":"chain","n":14},{"t":"ice","n":5},{"t":"pop","n":24},{"t":"score","n":[204,227]}],"47":[{"t":"ice","n":2},{"t":"pop","n":12},{"t":"chain","n":10},{"t":"score","n":[127,157]}],"48":[{"t":"pop","n":12},{"t":"ice","n":2},{"t":"chain","n":11},{"t":"score","n":[149,185]}],"49":[{"t":"ice","n":5},{"t":"pop","n":12},{"t":"chain","n":7},{"t":"score","n":[130,162]}],"50":[{"t":"pop","n":18},{"t":"ice","n":3},{"t":"chain","n":8},{"t":"score","n":[123,149]}],"51":[{"t":"ice","n":2},{"t":"pop","n":13},{"t":"chain","n":7},{"t":"score","n":[109,136]}],"52":[{"t":"chain","n":9},{"t":"ice","n":4},{"t":"pop","n":11},{"t":"score","n":[111,138]}],"53":[{"t":"ice","n":2},{"t":"pop","n":10},{"t":"chain","n":8},{"t":"score","n":[88,110]}],"54":[{"t":"chain","n":11},{"t":"ice","n":5},{"t":"pop","n":24},{"t":"score","n":[159,164]}],"55":[{"t":"ice","n":3},{"t":"pop","n":16},{"t":"chain","n":12},{"t":"score","n":[276,361]}],"56":[{"t":"paint","n":1},{"t":"pop","n":11},{"t":"chain","n":6},{"t":"score","n":[91,119]}],"57":[{"t":"pop","n":13},{"t":"chain","n":7},{"t":"gems","n":2},{"t":"score","n":[134,175]}],"58":[{"t":"chain","n":10},{"t":"paint","n":1},{"t":"pop","n":12},{"t":"score","n":[170,222]}],"59":[{"t":"paint","n":1},{"t":"pop","n":27},{"t":"chain","n":20},{"t":"score","n":[421,510]}],"60":[{"t":"gems","n":2},{"t":"paint","n":3},{"t":"pop","n":23},{"t":"score","n":[498,619]}],"61":[{"t":"paint","n":4},{"t":"pop","n":16},{"t":"chain","n":13},{"t":"score","n":[293,365]}],"62":[{"t":"pop","n":18},{"t":"paint","n":2},{"t":"chain","n":16},{"t":"score","n":[446,554]}],"63":[{"t":"chain","n":16},{"t":"paint","n":6},{"t":"pop","n":23},{"t":"score","n":[279,339]}],"64":[{"t":"pop","n":36},{"t":"paint","n":10},{"t":"chain","n":22},{"t":"score","n":[500,555]}],"65":[{"t":"gems","n":1},{"t":"paint","n":4},{"t":"pop","n":18},{"t":"score","n":[507,630]}],"66":[{"t":"paint","n":7},{"t":"pop","n":25},{"t":"chain","n":13},{"t":"score","n":[303,377]}],"67":[{"t":"pop","n":31},{"t":"paint","n":4},{"t":"chain","n":23},{"t":"score","n":[558,676]}],"68":[{"t":"chain","n":10},{"t":"paint","n":3},{"t":"pop","n":18},{"t":"score","n":[160,198]}],"69":[{"t":"paint","n":1},{"t":"pop","n":19},{"t":"chain","n":9},{"t":"score","n":[174,216]}],"70":[{"t":"gems","n":3},{"t":"paint","n":7},{"t":"pop","n":21},{"t":"score","n":[444,552]}],"71":[{"t":"chain","n":32},{"t":"paint","n":16},{"t":"pop","n":35},{"t":"score","n":[819,910]}],"72":[{"t":"pop","n":18},{"t":"paint","n":7},{"t":"chain","n":15},{"t":"score","n":[276,343]}],"73":[{"t":"chain","n":9},{"t":"paint","n":3},{"t":"pop","n":12},{"t":"score","n":[414,515]}],"74":[{"t":"paint","n":1},{"t":"pop","n":18},{"t":"chain","n":13},{"t":"score","n":[318,395]}],"75":[{"t":"gems","n":2},{"t":"paint","n":5},{"t":"pop","n":34},{"t":"score","n":[636,771]}],"76":[{"t":"paint","n":8},{"t":"pop","n":25},{"t":"chain","n":17},{"t":"score","n":[412,512]}],"77":[{"t":"pop","n":28},{"t":"paint","n":5},{"t":"chain","n":18},{"t":"score","n":[477,593]}],"78":[{"t":"chain","n":17},{"t":"paint","n":4},{"t":"pop","n":20},{"t":"score","n":[355,441]}],"79":[{"t":"chain","n":16},{"t":"paint","n":13},{"t":"pop","n":34},{"t":"score","n":[299,308]}],"80":[{"t":"gems","n":2},{"t":"paint","n":6},{"t":"pop","n":22},{"t":"score","n":[788,1032]}],"81":[{"t":"pop","n":12},{"t":"chain","n":5},{"t":"gems","n":1},{"t":"score","n":[80,104]}],"82":[{"t":"chain","n":6},{"t":"clean","n":1},{"t":"pop","n":13},{"t":"score","n":[107,140]}],"83":[{"t":"pop","n":10},{"t":"clean","n":1},{"t":"chain","n":7},{"t":"score","n":[147,193]}],"84":[{"t":"gems","n":1},{"t":"clean","n":1},{"t":"pop","n":9},{"t":"score","n":[142,172]}],"85":[{"t":"pop","n":17},{"t":"clean","n":1},{"t":"chain","n":13},{"t":"score","n":[274,341]}],"86":[{"t":"chain","n":14},{"t":"pop","n":19},{"t":"gems","n":2},{"t":"score","n":[241,299]}],"87":[{"t":"pop","n":15},{"t":"clean","n":1},{"t":"chain","n":7},{"t":"score","n":[138,171]}],"88":[{"t":"gems","n":3},{"t":"clean","n":1},{"t":"pop","n":19},{"t":"score","n":[182,220]}],"89":[{"t":"pop","n":22},{"t":"clean","n":1},{"t":"chain","n":9},{"t":"score","n":[162,180]}],"90":[{"t":"chain","n":5},{"t":"gems","n":1},{"t":"pop","n":6},{"t":"score","n":[268,333]}],"91":[{"t":"pop","n":10},{"t":"clean","n":1},{"t":"chain","n":8},{"t":"score","n":[235,291]}],"92":[{"t":"gems","n":1},{"t":"clean","n":1},{"t":"pop","n":14},{"t":"score","n":[321,389]}],"93":[{"t":"pop","n":6},{"t":"gems","n":1},{"t":"chain","n":5},{"t":"score","n":[278,345]}],"94":[{"t":"chain","n":4},{"t":"gems","n":1},{"t":"pop","n":8},{"t":"score","n":[240,298]}],"95":[{"t":"pop","n":15},{"t":"chain","n":10},{"t":"gems","n":2},{"t":"score","n":[133,165]}],"96":[{"t":"chain","n":7},{"t":"clean","n":1},{"t":"pop","n":13},{"t":"score","n":[190,211]}],"97":[{"t":"pop","n":6},{"t":"gems","n":1},{"t":"chain","n":4},{"t":"score","n":[181,224]}],"98":[{"t":"chain","n":16},{"t":"pop","n":21},{"t":"gems","n":3},{"t":"score","n":[315,392]}],"99":[{"t":"pop","n":17},{"t":"chain","n":13},{"t":"gems","n":3},{"t":"score","n":[200,249]}],"100":[{"t":"gems","n":1},{"t":"chain","n":4},{"t":"pop","n":7},{"t":"score","n":[130,157]}],"101":[{"t":"pop","n":17},{"t":"chain","n":14},{"t":"gems","n":2},{"t":"score","n":[225,280]}],"102":[{"t":"chain","n":7},{"t":"gems","n":1},{"t":"pop","n":7},{"t":"score","n":[377,469]}],"103":[{"t":"pop","n":6},{"t":"gems","n":1},{"t":"chain","n":3},{"t":"score","n":[142,177]}],"104":[{"t":"chain","n":3},{"t":"gems","n":1},{"t":"pop","n":13},{"t":"score","n":[194,200]}],"105":[{"t":"pop","n":19},{"t":"clean","n":1},{"t":"chain","n":14},{"t":"score","n":[392,513]}],"106":[{"t":"chain","n":12},{"t":"pop","n":15},{"t":"gems","n":2},{"t":"score","n":[259,339]}],"107":[{"t":"pop","n":16},{"t":"chain","n":10},{"t":"gems","n":2},{"t":"score","n":[234,306]}],"108":[{"t":"chain","n":12},{"t":"pop","n":16},{"t":"gems","n":2},{"t":"score","n":[279,365]}],"109":[{"t":"gems","n":3},{"t":"chain","n":23},{"t":"pop","n":30},{"t":"score","n":[530,642]}],"110":[{"t":"pop","n":24},{"t":"chain","n":20},{"t":"gems","n":2},{"t":"score","n":[494,614]}],"111":[{"t":"chain","n":22},{"t":"pop","n":24},{"t":"gems","n":3},{"t":"score","n":[570,708]}],"112":[{"t":"pop","n":16},{"t":"chain","n":9},{"t":"gems","n":2},{"t":"score","n":[134,166]}],"113":[{"t":"chain","n":28},{"t":"pop","n":33},{"t":"gems","n":1},{"t":"score","n":[746,904]}],"114":[{"t":"pop","n":34},{"t":"chain","n":29},{"t":"gems","n":4},{"t":"score","n":[972,1080]}],"115":[{"t":"pop","n":26},{"t":"chain","n":21},{"t":"gems","n":2},{"t":"score","n":[536,666]}],"116":[{"t":"chain","n":15},{"t":"pop","n":23},{"t":"gems","n":2},{"t":"score","n":[304,378]}],"117":[{"t":"pop","n":34},{"t":"chain","n":26},{"t":"gems","n":5},{"t":"score","n":[679,824]}],"118":[{"t":"chain","n":20},{"t":"pop","n":21},{"t":"gems","n":2},{"t":"score","n":[453,563]}],"119":[{"t":"gems","n":3},{"t":"chain","n":16},{"t":"pop","n":25},{"t":"score","n":[375,466]}],"120":[{"t":"pop","n":29},{"t":"chain","n":16},{"t":"gems","n":2},{"t":"score","n":[480,597]}],"121":[{"t":"chain","n":32},{"t":"pop","n":38},{"t":"gems","n":4},{"t":"score","n":[850,945]}],"122":[{"t":"pop","n":26},{"t":"chain","n":22},{"t":"gems","n":2},{"t":"score","n":[582,724]}],"123":[{"t":"chain","n":25},{"t":"pop","n":29},{"t":"gems","n":2},{"t":"score","n":[761,946]}],"124":[{"t":"gems","n":3},{"t":"chain","n":24},{"t":"pop","n":29},{"t":"score","n":[693,861]}],"125":[{"t":"pop","n":34},{"t":"chain","n":27},{"t":"gems","n":3},{"t":"score","n":[706,856]}],"126":[{"t":"chain","n":26},{"t":"pop","n":30},{"t":"gems","n":3},{"t":"score","n":[811,1008]}],"127":[{"t":"pop","n":29},{"t":"chain","n":24},{"t":"gems","n":4},{"t":"score","n":[670,833]}],"128":[{"t":"chain","n":15},{"t":"pop","n":28},{"t":"gems","n":4},{"t":"score","n":[428,532]}],"129":[{"t":"chain","n":32},{"t":"pop","n":42},{"t":"gems","n":4},{"t":"score","n":[774,798]}],"130":[{"t":"pop","n":20},{"t":"chain","n":17},{"t":"gems","n":2},{"t":"score","n":[516,675]}],"131":[{"t":"pop","n":8},{"t":"chain","n":8},{"t":"gems","n":1},{"t":"score","n":[105,138]}],"132":[{"t":"pop","n":8},{"t":"chain","n":5},{"t":"gems","n":1},{"t":"score","n":[63,82]}],"133":[{"t":"chain","n":7},{"t":"pop","n":12},{"t":"gems","n":2},{"t":"score","n":[130,171]}],"134":[{"t":"pop","n":19},{"t":"chain","n":13},{"t":"gems","n":2},{"t":"score","n":[204,247]}],"135":[{"t":"pop","n":12},{"t":"chain","n":10},{"t":"gems","n":2},{"t":"score","n":[124,154]}],"136":[{"t":"pop","n":15},{"t":"chain","n":8},{"t":"gems","n":2},{"t":"score","n":[120,149]}],"137":[{"t":"chain","n":12},{"t":"pop","n":20},{"t":"gems","n":3},{"t":"score","n":[251,312]}],"138":[{"t":"pop","n":25},{"t":"chain","n":14},{"t":"gems","n":4},{"t":"score","n":[283,343]}],"139":[{"t":"pop","n":24},{"t":"chain","n":19},{"t":"gems","n":3},{"t":"score","n":[307,341]}],"140":[{"t":"pop","n":19},{"t":"chain","n":15},{"t":"gems","n":3},{"t":"score","n":[262,325]}],"141":[{"t":"chain","n":16},{"t":"pop","n":21},{"t":"gems","n":4},{"t":"score","n":[323,401]}],"142":[{"t":"pop","n":25},{"t":"chain","n":25},{"t":"gems","n":5},{"t":"score","n":[608,737]}],"143":[{"t":"pop","n":18},{"t":"chain","n":8},{"t":"gems","n":2},{"t":"score","n":[131,163]}],"144":[{"t":"pop","n":20},{"t":"chain","n":16},{"t":"gems","n":3},{"t":"score","n":[331,412]}],"145":[{"t":"chain","n":12},{"t":"pop","n":19},{"t":"gems","n":3},{"t":"score","n":[180,224]}],"146":[{"t":"chain","n":33},{"t":"pop","n":33},{"t":"gems","n":6},{"t":"score","n":[882,980]}],"147":[{"t":"pop","n":22},{"t":"chain","n":13},{"t":"gems","n":3},{"t":"score","n":[274,341]}],"148":[{"t":"pop","n":22},{"t":"chain","n":21},{"t":"gems","n":4},{"t":"score","n":[519,645]}],"149":[{"t":"pop","n":17},{"t":"chain","n":10},{"t":"gems","n":2},{"t":"score","n":[99,102]}],"150":[{"t":"pop","n":22},{"t":"chain","n":16},{"t":"gems","n":4},{"t":"score","n":[501,655]}]}/*END*/;
 function levelCfg(L) {
   const c = genLevel(L), tg = LEVEL_TARGETS[L] || [];
   c.mode = 'level';
-  c.goals = c.kinds.map((t, i) => { const g = Object.assign({ t, n: 1 }, tg[i] || {}); if (['red', 'blue', 'yellow'].includes(g.t)) g.k = NAMES.indexOf(g.t); return g; });
+  const gl = tg.filter(g => g.t !== 'score'), sc = tg.find(g => g.t === 'score');
+  c.goals = (gl.length ? gl : c.kinds.map(t => ({ t, n: 1 }))).map(g0 => { const g = Object.assign({ n: 1 }, g0); if (['red', 'blue', 'yellow'].includes(g.t)) g.k = NAMES.indexOf(g.t); return g; });
+  c.starScore = sc ? sc.n : null;                     // every goal must be met to pass; the score decides ★★ and ★★★
   return c;
 }
 const teachFor = L => (STR.en['teach_' + L] ? t('teach_' + L) : null);
@@ -287,15 +292,15 @@ function ballSprite(color) {
 }
 function gemSprite(color) {
   return makeSprite('gem' + color, (g, x, y, r) => {
-    const R6 = r * 1.06, pts = Array.from({ length: 6 }, (_, k) => [x + Math.cos(k * 1.047 - 1.571) * R6, y + Math.sin(k * 1.047 - 1.571) * R6]);
-    for (let k = 0; k < 6; k++) {               // six facets, alternately lit and shaded
-      const a = pts[k], b = pts[(k + 1) % 6]; g.fillStyle = shade(color, [.45, .2, -.1, -.35, -.15, .25][k]);
-      g.beginPath(); g.moveTo(x, y); g.lineTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.closePath(); g.fill();
-    }
-    g.fillStyle = shade(color, .3); g.beginPath();
-    pts.forEach((p, k) => g[k ? 'lineTo' : 'moveTo'](x + (p[0] - x) * .5, y + (p[1] - y) * .5)); g.closePath(); g.fill();   // table facet
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = r * .05; g.beginPath(); pts.forEach((p, k) => g[k ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath(); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(x - r * .32, y - r * .42, r * .2, r * .1, -.6, 0, 6.283); g.fill();
+    const T = y - r * .62, M = y - r * .12, B = y + r * 1.0, W = r * 1.08, w = r * .56;     // table, girdle, tip
+    const P = { tl: [x - w, T], tr: [x + w, T], gl: [x - W, M], gr: [x + W, M], b: [x, B], tm: [x, T], gm1: [x - W * .36, M], gm2: [x + W * .36, M] };
+    const tri = (a, b, c, k) => { g.fillStyle = shade(color, k); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.closePath(); g.fill(); };
+    tri(P.tl, P.gl, P.gm1, .35); tri(P.tl, P.gm1, P.tm, .5); tri(P.tm, P.gm1, P.gm2, .62); tri(P.tm, P.gm2, P.tr, .42); tri(P.tr, P.gm2, P.gr, .18);   // crown
+    tri(P.gl, P.b, P.gm1, -.05); tri(P.gm1, P.b, P.gm2, .12); tri(P.gm2, P.b, P.gr, -.32);                                                        // pavilion
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = r * .07; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(...P.tl); g.lineTo(...P.tr); g.lineTo(...P.gr); g.lineTo(...P.b); g.lineTo(...P.gl); g.closePath(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = r * .04; g.beginPath(); g.moveTo(...P.gl); g.lineTo(...P.gr); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(x - r * .3, y - r * .4, r * .16, r * .07, -.5, 0, 6.283); g.fill();
   });
 }
 function shadowSprite() {
@@ -321,7 +326,7 @@ function pxSprite(kind, rpx) {
     g.fillStyle = hg; g.fillRect(0, 0, D, D);
   }
   const art = kind === SHADOW ? shadowSprite() : PARENTS[kind] ? gemSprite(COLORS[kind]) : ballSprite(COLORS[kind]);
-  const r = PARENTS[kind] ? rpx * 1.15 / 1.06 : rpx, d = r * SPR / SPR_R; g.drawImage(art, m - d / 2, m - d / 2, d, d);
+  const r = PARENTS[kind] ? rpx * 1.3 : rpx, d = r * SPR / SPR_R; g.drawImage(art, m - d / 2, m - d / 2, d, d);
   return (pxCache[key] = c);
 }
 
@@ -576,11 +581,11 @@ const S = {
   stars: store.get('stars', {}), flowBest: store.get('flowBest', {}),
   streak: store.get('streak', 0), best: store.get('bestStreak', 0), lastDaily: store.get('lastDaily', 0),
   freezes: store.get('freezes', 0), daily: store.get('dailyResult', null), seenTeach: store.get('seenTeach', {}),
-  tutorialDone: store.get('tutorialDone', false), winStreak: store.get('winStreak', 0), fails: store.get('fails', {}), skipped: store.get('skipped', {})
+  tutorialDone: store.get('tutorialDone', false), winStreak: store.get('winStreak', 0), fails: store.get('fails', {}), skipped: store.get('skipped', {}), seen: store.get('seenTypes', {})
 };
 function saveState() {
   store.set('stars', S.stars); store.set('flowBest', S.flowBest); store.set('streak', S.streak); store.set('bestStreak', S.best);
-  store.set('lastDaily', S.lastDaily); store.set('freezes', S.freezes); store.set('dailyResult', S.daily); store.set('seenTeach', S.seenTeach);
+  store.set('seenTypes', S.seen); store.set('lastDaily', S.lastDaily); store.set('freezes', S.freezes); store.set('dailyResult', S.daily); store.set('seenTeach', S.seenTeach);
   store.set('tutorialDone', S.tutorialDone); store.set('winStreak', S.winStreak); store.set('fails', S.fails); store.set('skipped', S.skipped);
 }
 
@@ -593,7 +598,7 @@ cv.addEventListener('pointerdown', e => {
   tapAt(((e.clientX - r.left) * kx - offX) / scale, ((e.clientY - r.top) * ky - offY) / scale);
 });
 function tapAt(x, y) {
-  G.tapsLeft--; G.busy = true; G.chain = 0; G.hand = null;
+  G.tapsLeft--; G.busy = true; G.chain = 0; G.hand = null; G.callout = null;
   G.cur = { pops: [], chain: 0 }; G.tapLog.push(G.cur);
   const big = G.bigSpark && G.tapLog.length === 1;
   G.rings.push({ id: ++ringSeq, x, y, kind: 'spark', R: RING.spark * (big ? 1.4 : 1), t: 0, depth: 0, hit: new Set() });
@@ -824,7 +829,7 @@ function draw() {
     }
     if (b.kind === SHADOW) continue;
     if (PARENTS[b.kind]) {
-      const [p1, p2] = PARENTS[b.kind], R6 = rr * 1.15;
+      const [p1, p2] = PARENTS[b.kind], R6 = rr * 1.3;
       cx.lineWidth = 2.4;
       cx.strokeStyle = COLORS[p1]; cx.beginPath(); cx.arc(b.x, b.y, R6 + 3, 1.571, 4.712); cx.stroke();
       cx.strokeStyle = COLORS[p2]; cx.beginPath(); cx.arc(b.x, b.y, R6 + 3, -1.571, 1.571); cx.stroke();
@@ -832,14 +837,17 @@ function draw() {
     if (b.paint) {                               // paint: orbiting droplets + swirl
       for (let i = 0; i < 4; i++) { const a = b.ph * 1.5 + i * 1.571; cx.fillStyle = COLORS[b.kind];
         cx.beginPath(); cx.arc(b.x + Math.cos(a) * (rr + 6), b.y + Math.sin(a) * (rr + 6), 2.6, 0, 6.283); cx.fill(); }
-      cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(b.x, b.y, rr * .5, b.ph, b.ph + 3.6); cx.stroke();
+      cx.fillStyle = 'rgba(255,255,255,.95)'; cx.beginPath(); cx.moveTo(b.x, b.y - rr * .62);                 // a paint drop
+      cx.bezierCurveTo(b.x + rr * .5, b.y - rr * .05, b.x + rr * .42, b.y + rr * .5, b.x, b.y + rr * .5); cx.bezierCurveTo(b.x - rr * .42, b.y + rr * .5, b.x - rr * .5, b.y - rr * .05, b.x, b.y - rr * .62); cx.fill();
     }
     if (b.magnet) {                              // magnet: white horseshoe
-      cx.strokeStyle = '#fff'; cx.lineWidth = 2.6; cx.beginPath(); cx.arc(b.x, b.y + 1, rr * .5, 3.4, 6.03); cx.stroke();
-      cx.fillStyle = '#fff'; cx.fillRect(b.x - rr * .55, b.y, 2.6, 4); cx.fillRect(b.x + rr * .55 - 2.6, b.y, 2.6, 4);
+      cx.lineCap = 'round';
+      for (const [col, lw] of [['#1a1530', 5], ['#fff', 2.6]]) { cx.strokeStyle = col; cx.lineWidth = lw; cx.beginPath(); cx.arc(b.x, b.y + 1, rr * .5, 3.3, 6.12); cx.moveTo(b.x - rr * .5, b.y + 1); cx.lineTo(b.x - rr * .5, b.y + rr * .5); cx.moveTo(b.x + rr * .5, b.y + 1); cx.lineTo(b.x + rr * .5, b.y + rr * .5); cx.stroke(); }
+      cx.strokeStyle = '#ff4d6d'; cx.lineWidth = 2.6; cx.beginPath(); cx.moveTo(b.x - rr * .5, b.y + rr * .32); cx.lineTo(b.x - rr * .5, b.y + rr * .5); cx.moveTo(b.x + rr * .5, b.y + rr * .32); cx.lineTo(b.x + rr * .5, b.y + rr * .5); cx.stroke(); cx.lineCap = 'butt';
     }
     if (SET.symbols && !b.magnet && !b.paint) {
-      if (PARENTS[b.kind]) { const [p1, p2] = PARENTS[b.kind]; drawGlyph(p1, b.x - rr * .38, b.y + rr * .1, rr * .32); drawGlyph(p2, b.x + rr * .38, b.y + rr * .1, rr * .32); }
+      if (PARENTS[b.kind]) { const [p1, p2] = PARENTS[b.kind], o = rr * 1.3 + 3;
+        for (const [k, dx] of [[p1, -o], [p2, o]]) { cx.fillStyle = COLORS[k]; cx.beginPath(); cx.arc(b.x + dx, b.y, rr * .42, 0, 6.283); cx.fill(); drawGlyph(k, b.x + dx, b.y + rr * .04, rr * .27); } }
       else drawGlyph(b.kind, b.x, b.y + rr * .12, rr * .42);
     }
     if (b.ice > 0) {                             // frosted ice shell with a glint
@@ -865,6 +873,7 @@ function draw() {
     else if (p.streak) { cx.strokeStyle = p.col; cx.lineWidth = 1.6 * k + .4; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * .05, p.y - p.vy * .05); cx.stroke(); }
     else { cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, 2.2 * k + .5, 0, 6.283); cx.fill(); } }
   cx.globalCompositeOperation = 'source-over';
+  drawCallout(g);
   // floating chain numbers where bubbles pop
   if (g.floats && g.floats.length) {
     cx.textAlign = 'center';
@@ -936,13 +945,16 @@ function updHud(fromPop) {
     $('goalsL').innerHTML = ''; return;
   }
   $('modeL').textContent = c.mode === 'daily' ? t('daily_btn', { icon: c.theme.icon, n: c.no }) : t('level_n', { n: c.level });
-  $('progL').textContent = c.mode === 'daily' ? G.popped + ' / ' + (c.n - (c.shadow || 0)) : '';
+  $('progL').textContent = c.mode === 'daily' ? G.popped + ' / ' + (c.n - (c.shadow || 0)) : c.starScore ? starHint(c, G.score) : '';
   $('tapsL').innerHTML = Array.from({ length: c.taps }, (_, i) => `<div class="tap ${i < c.taps - G.tapsLeft ? 'used' : ''}"></div>`).join('');
   if (c.mode === 'level') {
     $('goalsL').innerHTML = c.goals.map((gl, i) => { const v = Math.min(goalVal(gl, G), gl.n), ok = v >= gl.n;
-      if (ok && fromPop && !goalsMet[i]) { goalsMet[i] = true; starDing(i); if (i === 0) toast(t('t_goal'), '#ffd23f'); }
-      return `<div class="goal ${ok ? 'ok' : ''}"><span class="s">${ok ? '★' : '☆'}</span>${goalText(gl)}${gl.t === 'clean' || gl.t === 'clear' ? '' : ' · ' + v + '/' + gl.n}</div>`; }).join('');
+      if (ok && fromPop && !goalsMet[i]) { goalsMet[i] = true; starDing(i); if (c.goals.every(x => goalVal(x, G) >= x.n)) toast(t('t_goal'), '#ffd23f'); }
+      return `<div class="goal ${ok ? 'ok' : ''}"><span class="s">${ok ? '✓' : '○'}</span>${goalText(gl)}${gl.t === 'clean' || gl.t === 'clear' ? '' : ' · ' + v + '/' + gl.n}</div>`; }).join('');
   } else $('goalsL').innerHTML = '';
+}
+function starHint(c, sc) {                         // what the score is worth: ★★ / ★★★ thresholds
+  const [a, b] = c.starScore; return sc >= b ? '★★★' : sc >= a ? '★★ · ★★★ ' + b : '★★ ' + a;
 }
 function totalStars() { return Object.values(S.stars).reduce((a, b) => a + b, 0); }
 function unlocked() { let L = 1; while ((S.stars[L] > 0 || S.skipped[L]) && L < LAST_LEVEL) L++; return L; }
@@ -1039,13 +1051,18 @@ function openMap(focus) {
   const sc = $('mapScroll'); sc.scrollTop = Math.max(0, top(ys[focus || cur]) - sc.clientHeight * 0.6);
 }
 function hintMap(t) { $('mStreak').textContent = t; clearTimeout(hintMap.t); hintMap.t = setTimeout(() => $('mStreak').textContent = `🔥 ${currentStreak()}`, 1800); }
+function scoreRow(c, sc) {
+  if (!c.starScore) return ''; const [a, b] = c.starScore;
+  return `<div class="scorerow"><span>${t('st_score', { a, b })}</span><span>${sc != null ? sc : ''}</span></div>`;
+}
 function goalRows(goals, vals) {
   return goals.map((g, i) => { const ok = vals && goalVal.length && vals[i] >= g.n;
-    return `<div class="${vals && !ok ? 'no' : ''}"><span>${['★', '★★', '★★★'][i]} ${goalText(g)}</span><span>${vals ? (ok ? '✓' : g.t === 'clean' || g.t === 'clear' ? '✗' : Math.min(vals[i], g.n) + '/' + g.n) : ''}</span></div>`; }).join('');
+    return `<div class="${vals && !ok ? 'no' : ''}"><span>${vals ? (ok ? '✓' : '✗') : '•'} ${goalText(g)}</span><span>${vals ? (ok ? '✓' : g.t === 'clean' || g.t === 'clear' ? '✗' : Math.min(vals[i], g.n) + '/' + g.n) : ''}</span></div>`; }).join('');
 }
 function showIntroCard(o) {
   $('inChap').textContent = o.chap; $('inTitle').textContent = o.title; $('inGoals').innerHTML = o.goals;
   $('inTeach').textContent = o.teach || ''; $('inTeach').classList.toggle('hide', !o.teach);
+  $('inLegend').innerHTML = o.legend || ''; $('inLegend').classList.toggle('hide', !o.legend);
   $('inPlay').onclick = () => { audioOn(); startMusic(); o.play(); };
   $('inBack').onclick = o.back || menu; $('inBack').textContent = t(o.back ? 'map' : 'menu');
   only('intro');
@@ -1059,16 +1076,74 @@ function showIntro(L) {
   if (ws) teach = (teach ? teach + ' ' : '') + t('ws', { n: ws }) + ' ' + t('ws' + ws);
   const tapsNow = c.taps + (Math.min(S.winStreak || 0, 3) >= 2 ? 1 : 0);
   showIntroCard({ chap: `${ch.icon} ${ch.name} · ${t('taps_n', { n: tapsNow })}`, title: levelTitle(c),
-    teach, goals: goalRows(c.goals), play: () => startLevel(L), back: () => openMap(L) });
+    teach, legend: legendRow(c), goals: goalRows(c.goals) + scoreRow(c), play: () => startLevel(L), back: () => openMap(L) });
   attract(c.chapter);
 }
 function levelTitle(c) { return (c.gift ? '🎁 ' : '') + t('level_n', { n: c.level }) + (c.role === 'super' ? ' · ' + t('super_hard') : c.hard ? ' · ' + t('hard') : ''); }
+/* the first time a special bubble shows up, point at one on the board and say what it does */
+const CALLOUTS = [['gem', b => b.kind >= 4 && b.kind <= 6, b => 'co_' + b.kind], ['rainbow', b => b.kind === RAINBOW, () => 'co_rainbow'],
+  ['shadow', b => b.kind === SHADOW, () => 'co_shadow'], ['ice', b => b.ice > 0, () => 'co_ice'], ['paint', b => b.paint, () => 'co_paint'], ['magnet', b => b.magnet, () => 'co_magnet']];
+function pickCallout() {
+  if (!G || G.cfg.mode !== 'level') return;
+  for (const [id, f, key] of CALLOUTS) {
+    if (S.seen[id]) continue; const c = G.bubbles.filter(b => b.alive && f(b)); if (!c.length) continue;
+    c.sort((a, b) => Math.hypot(a.x - W / 2, a.y - H * .5) - Math.hypot(b.x - W / 2, b.y - H * .5));
+    G.callout = { b: c[0], text: t(key(c[0])), t: 0 }; S.seen[id] = 1; saveState(); return;
+  }
+}
+function wrapText(text, maxW) {
+  const words = text.split(' '), lines = []; let line = '';
+  for (const w of words) { const tryL = line ? line + ' ' + w : w; if (cx.measureText(tryL).width > maxW && line) { lines.push(line); line = w; } else line = tryL; }
+  if (line) lines.push(line);
+  return lines.flatMap(l => { if (cx.measureText(l).width <= maxW) return [l]; const out = []; let cur = '';   // CJK: no spaces, break by character
+    for (const ch of l) { if (cx.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out; });
+}
+function drawCallout(g) {
+  const c = g.callout; if (!c) return; c.t += 1 / 60; const b = c.b;
+  if (!b.alive || c.t > 7) { g.callout = null; return; }
+  const k = Math.min(1, c.t / .3), pulse = 1 + Math.sin(c.t * 6) * .08, R = (b.r * 1.9 + 6) * pulse;
+  cx.globalAlpha = k; cx.strokeStyle = '#fff'; cx.lineWidth = 2.5; cx.setLineDash([5, 4]); cx.beginPath(); cx.arc(b.x, b.y, R, 0, 6.283); cx.stroke(); cx.setLineDash([]);
+  cx.font = '800 13px ui-rounded,system-ui,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  const lines = wrapText(c.text, 230), lh = 17, tw = Math.max(...lines.map(l => cx.measureText(l).width)), bw = tw + 20, bh = lines.length * lh + 12;
+  const above = b.y > 170, bx = Math.max(6 + bw / 2, Math.min(W - 6 - bw / 2, b.x)), by = above ? b.y - R - 12 - bh / 2 : b.y + R + 12 + bh / 2;
+  cx.fillStyle = 'rgba(11,13,31,.94)'; cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 1.5;
+  cx.beginPath(); const x0 = bx - bw / 2, y0 = by - bh / 2, rr = 10;                 // rounded box (no roundRect: iOS 15 lacks it)
+  cx.moveTo(x0 + rr, y0); cx.arcTo(x0 + bw, y0, x0 + bw, y0 + bh, rr); cx.arcTo(x0 + bw, y0 + bh, x0, y0 + bh, rr); cx.arcTo(x0, y0 + bh, x0, y0, rr); cx.arcTo(x0, y0, x0 + bw, y0, rr); cx.closePath(); cx.fill(); cx.stroke();
+  const ty = above ? by + bh / 2 : by - bh / 2, dir = above ? 1 : -1;            // pointer towards the bubble
+  cx.beginPath(); cx.moveTo(b.x - 7, ty); cx.lineTo(b.x, ty + dir * 9); cx.lineTo(b.x + 7, ty); cx.closePath(); cx.fillStyle = 'rgba(11,13,31,.94)'; cx.fill();
+  cx.fillStyle = '#fff'; lines.forEach((l, i) => cx.fillText(l, bx, by - bh / 2 + 6 + lh / 2 + i * lh));
+  cx.textBaseline = 'alphabetic'; cx.globalAlpha = 1;
+}
+/* small pictures of the special bubbles for the level card */
+const iconCache = {};
+function legendIcon(id) {
+  if (iconCache[id]) return iconCache[id];
+  const c = document.createElement('canvas'), z = 64; c.width = c.height = z; const g = c.getContext('2d'), m = z / 2, r = 20;
+  const spr = (art, rr) => g.drawImage(art, m - rr * SPR / SPR_R / 2, m - rr * SPR / SPR_R / 2, rr * SPR / SPR_R, rr * SPR / SPR_R);
+  if (id === 'gem') spr(gemSprite(COLORS[4]), r * 1.25);
+  else if (id === 'rainbow') { for (let i = 0; i < 3; i++) { g.fillStyle = COLORS[i]; g.beginPath(); g.moveTo(m, m); g.arc(m, m, r, -1.571 + i * 2.094, -1.571 + (i + 1) * 2.094); g.closePath(); g.fill(); } }
+  else if (id === 'shadow') spr(shadowSprite(), r);
+  else {
+    spr(ballSprite(COLORS[id === 'ice' ? 1 : id === 'paint' ? 0 : 2]), r);
+    g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 3;
+    if (id === 'ice') { g.strokeStyle = '#e4f7ff'; g.beginPath(); for (let k = 0; k < 7; k++) { const an = k * .898 + .3, w = r + 6 + (k % 2) * 2; g[k ? 'lineTo' : 'moveTo'](m + Math.cos(an) * w, m + Math.sin(an) * w); } g.closePath(); g.stroke(); }
+    if (id === 'paint') { g.beginPath(); g.moveTo(m, m - r * .62); g.bezierCurveTo(m + r * .5, m - r * .05, m + r * .42, m + r * .5, m, m + r * .5); g.bezierCurveTo(m - r * .42, m + r * .5, m - r * .5, m - r * .05, m, m - r * .62); g.fill(); }
+    if (id === 'magnet') { g.lineCap = 'round'; for (const [col, lw] of [['#1a1530', 7], ['#fff', 4]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(m, m + 1, r * .5, 3.3, 6.12); g.moveTo(m - r * .5, m + 1); g.lineTo(m - r * .5, m + r * .5); g.moveTo(m + r * .5, m + 1); g.lineTo(m + r * .5, m + r * .5); g.stroke(); } }
+  }
+  return (iconCache[id] = c.toDataURL());
+}
+function legendRow(c) {
+  const ids = [c.gems > 0 && 'gem', c.rainbows > 0 && 'rainbow', c.ice > 0 && 'ice', c.paint > 0 && 'paint', c.magnet > 0 && 'magnet', c.shadow > 0 && 'shadow'].filter(Boolean);
+  if (!ids.length) return '';
+  const nm = { gem: 'nm_gems', rainbow: 'nm_rainbow', ice: 'nm_ice', paint: 'nm_paint', magnet: 'nm_magnet', shadow: 'nm_shadow' };
+  return `<div class="small">${t('in_level')}</div><div class="lgrow">` + ids.map(i => `<span><img alt="" src="${legendIcon(i)}">${t(nm[i])}</span>`).join('') + '</div>';
+}
 function startLevel(L) {
   curLevel = L; goalsMet = []; const c = levelCfg(L), ws = Math.min(S.winStreak || 0, 3);
   if (ws >= 2) c.taps += 1;
   G = makeRound(c); G.bigSpark = ws >= 1;
   if (ws >= 3) { const b = G.bubbles.find(x => isColour(x.kind) && !x.ice && !x.paint && !x.magnet); if (b) { b.kind = RAINBOW; b.r = 12; } }
-  only(null); hint(true, L === 1 && !S.tutorialDone ? t('h_hand') : t('h_tap')); updHud();
+  only(null); hint(true, L === 1 && !S.tutorialDone ? t('h_hand') : t('h_tap')); updHud(); pickCallout();
 }
 const GIFT_REWARDS = ['🧊 Streak freeze', '★ +2 bonus stars'];
 function confetti(host, n) {                       // DOM confetti over a result card (skipped with reduced motion)
@@ -1080,7 +1155,8 @@ function confetti(host, n) {                       // DOM confetti over a result
 }
 function finishLevel() {
   const c = G.cfg, vals = c.goals.map(g => goalVal(g, G)), met = vals.map((v, i) => v >= c.goals[i].n);
-  const stars = met[0] ? 1 + (met[1] ? 1 : 0) + (met[2] ? 1 : 0) : 0, L = c.level, before = S.stars[L] || 0;
+  const pass = met.every(Boolean), ss = c.starScore,
+    stars = !pass ? 0 : ss ? 1 + (G.score >= ss[0] ? 1 : 0) + (G.score >= ss[1] ? 1 : 0) : 1 + (met[1] ? 1 : 0) + (met[2] ? 1 : 0), L = c.level, before = S.stars[L] || 0;
   let reward = '';
   if (stars > before) S.stars[L] = stars;
   S.winStreak = stars ? Math.min(3, (S.winStreak || 0) + 1) : 0;
@@ -1092,7 +1168,7 @@ function finishLevel() {
   saveState(); fanfare(stars); if (stars) confetti($('lvlres'), 20 + stars * 14);
   $('lrTitle').textContent = levelTitle(c);
   $('lrBig').textContent = t(!stars ? 'r_close' : stars === 3 ? 'r_perfect' : stars === 2 ? 'r_great' : 'r_cleared');
-  $('lrGoals').innerHTML = goalRows(c.goals, vals);
+  $('lrGoals').innerHTML = goalRows(c.goals, vals) + scoreRow(c, G.score);
   const spans = $('lrStars').children; [...spans].forEach(sp => sp.classList.remove('on'));
   for (let i = 0; i < stars; i++) setTimeout(() => { spans[i].classList.add('on'); starDing(i);
     try { spans[i].animate([{ transform: 'scale(.3)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 380); } catch (e) {} }, 350 + i * 380);
@@ -1101,7 +1177,7 @@ function finishLevel() {
   if (!pull && stars && L === ch.to && nextCh) pull = t('ch_complete', { icon: ch.icon, name: ch.name, icon2: nextCh.icon, name2: nextCh.name });
   else if (!pull && stars && nextCh && nextCh.from - L <= 3) pull = t('opens_in', { icon: nextCh.icon, name: nextCh.name, n: nextCh.from - L });
   else if (!pull && stars && nextGift > L) pull = t('to_gift', { n: nextGift - L, name: ch.name });
-  if (!stars) pull = t('tip', { t: tipFor(c) });
+  if (!stars) pull = t('tip', { t: tipFor(c, met) });
   else if (stars < 3) pull += (pull ? ' · ' : '') + t('replay3');
   $('lrNext').textContent = pull;
   const canNext = stars && L < LAST_LEVEL, theEnd = stars && L === LAST_LEVEL;
@@ -1116,8 +1192,8 @@ function finishLevel() {
   only('lvlres');
   if (stars) for (let i = 0; i < 18; i++) burst(W / 2, H * .32, null, 1, 260);
 }
-function tipFor(c) {
-  const k = c.goals[0].t;
+function tipFor(c, met) {
+  const k = (c.goals.find((g, i) => met && !met[i]) || c.goals[0]).t;
   if (k === 'chain') return t('tip_chain');
   if (k === 'mixes' || k === 'gems') return t('tip_mix');
   if (k === 'ice') return t('tip_ice');

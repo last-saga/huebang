@@ -49,7 +49,7 @@ en: {
   tip_shadow: 'stay away from the black bubbles.', tip_still: 'nothing moves: look for the biggest island before you tap.', tip_wait: 'wait for bubbles to drift together, then tap.',
   f_best: 'Best {n}', f_new: 'New!', f_endless: '{icon} Endless', f_title: '{icon} {name} · Endless', f_first: 'First score — now beat it',
   f_newbest: 'New best! Old best {n}', f_togo: 'Best {b} · {n} to go', f_hint: 'Keep the screen from filling up',
-  t_nice: 'Nice!', t_great: 'Great!', t_unreal: 'UNREAL!', t_legend: 'LEGENDARY!', t_goal: 'Goal! ★', t_shadow: 'Shadow −10', t_full: 'Full!',
+  t_nice: 'Nice!', t_great: 'Great!', t_unreal: 'UNREAL!', t_legend: 'LEGENDARY!', t_goal: "All goals done!", t_shadow: 'Shadow −10', t_full: 'Full!',
   t_purple: 'Purple!', t_green: 'Green!', t_orange: 'Orange!',
   h_tap: 'Tap to spark a chain', h_hand: 'Tap where the 👆 points', h_again: 'Tap again', h_last: 'Last tap — make it count',
   ch0: 'First Light', ch0b: 'Spark, colours and rainbows', ch1: 'Mix Lab', ch1b: 'Cross two rings to make a new colour',
@@ -61,7 +61,7 @@ en: {
   d4: 'Paint Thursday', d4r: 'Paint bubbles recolour their neighbours.', d5: 'Frenzy Friday', d5r: 'Fast and crowded. Trust your timing.',
   d6: 'Magnet Saturday', d6r: 'Magnets pull bubbles together.',
   hp_goal_t: 'The goal',
-  hp_goal: 'Pop as many bubbles as you can with as few taps as possible. One tap starts a <b>chain reaction</b>: each bubble that pops opens a ring that can pop more. In levels, reach the goal to win; reach the extra goals for ★★ and ★★★.',
+  hp_goal: "Pop as many bubbles as you can with as few taps as possible. One tap starts a <b>chain reaction</b>: each bubble that pops opens a ring that can pop more. To clear a level, complete <b>all three goals</b>; a higher score earns ★★ and ★★★.",
   hp_how_t: 'How it works',
   hp_spark: '<b>Your tap</b> sends out a white spark. It pops <b>any</b> bubble it touches.',
   hp_ring: 'A popped bubble opens a ring of <b>its own colour</b>. That ring only pops bubbles of the same colour, so the chain follows the colour.',
@@ -82,7 +82,9 @@ en: {
   hp_endless_t: '∞ Endless', hp_endless: 'Bubbles keep pouring in, faster and faster. Chain them away before the screen fills up. Each world has its own endless mode and best score.',
   hp_tips_t: 'Tips', hp_tip1: 'Start where one colour is crowded together.', hp_tip2: 'Rainbows are your best friends: aim your chain at them.',
   hp_tip3: 'For gems, start two different colours close to each other so their rings cross.', hp_tip4: 'After 14 pops the game slows down, so you can enjoy the chain.',
-  hp_tip5: 'Colour-blind? Symbols are on by default: red ▲, blue ■, yellow ●. You can change this in Settings.'
+  hp_tip5: 'Colour-blind? Symbols are on by default: red ▲, blue ■, yellow ●. You can change this in Settings.',
+  co_4: "Purple gem: cross a red and a blue ring here", co_5: "Green gem: cross a blue and a yellow ring here", co_6: "Orange gem: cross a red and a yellow ring here", co_rainbow: "Rainbow: any ring pops it, and it pops everything", co_shadow: "Shadow: costs 10 points. Keep rings away", co_ice: "Frozen: needs two different rings", co_paint: "Paint: repaints its neighbours", co_magnet: "Magnet: pulls bubbles in when it pops", nm_gems: "Gems", nm_rainbow: "Rainbow", nm_shadow: "Shadow", nm_ice: "Frozen", nm_paint: "Paint", nm_magnet: "Magnet", in_level: "In this level",
+  st_score: "★★ {a} points · ★★★ {b} points"
 },
 tr: {
   tagline: 'Tek dokunuş. Renkler zincirlenir ve karışır.', levels: 'Seviyeler', endless: 'Sonsuz ∞',
@@ -130,7 +132,7 @@ tr: {
   tip_shadow: 'siyah balonlardan uzak dur.', tip_still: 'hiçbir şey kıpırdamaz: dokunmadan önce en büyük adayı bul.', tip_wait: 'balonların bir araya toplanmasını bekle, sonra dokun.',
   f_best: 'Rekor {n}', f_new: 'Yeni!', f_endless: '{icon} Sonsuz', f_title: '{icon} {name} · Sonsuz', f_first: 'İlk skor — şimdi geç onu',
   f_newbest: 'Yeni rekor! Eski rekor {n}', f_togo: 'Rekor {b} · {n} puan kaldı', f_hint: 'Ekranın dolmasına izin verme',
-  t_nice: 'Güzel!', t_great: 'Harika!', t_unreal: 'İNANILMAZ!', t_legend: 'EFSANE!', t_goal: 'Hedef! ★', t_shadow: 'Gölge −10', t_full: 'Doldu!',
+  t_nice: 'Güzel!', t_great: 'Harika!', t_unreal: 'İNANILMAZ!', t_legend: 'EFSANE!', t_goal: "Tüm hedefler tamam!", t_shadow: 'Gölge −10', t_full: 'Doldu!',
   t_purple: 'Mor!', t_green: 'Yeşil!', t_orange: 'Turuncu!',
   h_tap: 'Zincir başlatmak için dokun', h_hand: '👆 işaretinin gösterdiği yere dokun', h_again: 'Tekrar dokun', h_last: 'Son dokunuş, iyi kullan',
   ch0: 'İlk Işık', ch0b: 'Kıvılcım, renkler ve gökkuşakları', ch1: 'Karışım Atölyesi', ch1b: 'İki halkayı kesiştir, yeni renk yap',
@@ -142,7 +144,7 @@ tr: {
   d4: 'Boyalı Perşembe', d4r: 'Boya balonları komşularını kendi rengine boyar.', d5: 'Çılgın Cuma', d5r: 'Hızlı ve kalabalık. Zamanlamana güven.',
   d6: 'Mıknatıslı Cumartesi', d6r: 'Mıknatıslar balonları bir araya çeker.',
   hp_goal_t: 'Amaç',
-  hp_goal: 'Olabildiğince az dokunuşla olabildiğince çok balon patlat. Tek dokunuş bir <b>zincirleme reaksiyon</b> başlatır: patlayan her balon başkalarını patlatabilen bir halka açar. Seviyelerde hedefe ulaşınca kazanırsın; ek hedefler ★★ ve ★★★ verir.',
+  hp_goal: "Olabildiğince az dokunuşla olabildiğince çok balon patlat. Tek dokunuş bir <b>zincirleme reaksiyon</b> başlatır: patlayan her balon başkalarını patlatabilen bir halka açar. Seviyeyi geçmek için <b>üç hedefin hepsini</b> tamamla; yüksek puan ★★ ve ★★★ getirir.",
   hp_how_t: 'Nasıl çalışır',
   hp_spark: '<b>Dokunuşun</b> beyaz bir kıvılcım yayar. Değdiği <b>her</b> balonu patlatır.',
   hp_ring: 'Patlayan balon <b>kendi renginde</b> bir halka açar. Bu halka sadece aynı renkteki balonları patlatır, yani zincir rengi takip eder.',
@@ -163,7 +165,9 @@ tr: {
   hp_endless_t: '∞ Sonsuz', hp_endless: 'Balonlar giderek hızlanarak akmaya devam eder. Ekran dolmadan zincirlerle temizle. Her dünyanın kendi sonsuz modu ve rekoru var.',
   hp_tips_t: 'İpuçları', hp_tip1: 'Tek bir rengin kalabalık olduğu yerden başla.', hp_tip2: 'Gökkuşakları en iyi dostun: zincirini onlara doğru yönelt.',
   hp_tip3: 'Taşlar için iki farklı rengi yan yana başlat ki halkaları kesişsin.', hp_tip4: '14 patlamadan sonra oyun yavaşlar, zincirin tadını çıkar.',
-  hp_tip5: 'Renk körü müsün? Semboller varsayılan olarak açık: kırmızı ▲, mavi ■, sarı ●. Ayarlardan değiştirebilirsin.'
+  hp_tip5: 'Renk körü müsün? Semboller varsayılan olarak açık: kırmızı ▲, mavi ■, sarı ●. Ayarlardan değiştirebilirsin.',
+  co_4: "Mor taş: kırmızı ve mavi halkayı burada kesiştir", co_5: "Yeşil taş: mavi ve sarı halkayı burada kesiştir", co_6: "Turuncu taş: kırmızı ve sarı halkayı burada kesiştir", co_rainbow: "Gökkuşağı: her halka patlatır, o da her şeyi patlatır", co_shadow: "Gölge: 10 puan götürür. Halkaları uzak tut", co_ice: "Donmuş: iki farklı halka ister", co_paint: "Boya: komşularını kendi rengine boyar", co_magnet: "Mıknatıs: patlayınca balonları çeker", nm_gems: "Taşlar", nm_rainbow: "Gökkuşağı", nm_shadow: "Gölge", nm_ice: "Donmuş", nm_paint: "Boya", nm_magnet: "Mıknatıs", in_level: "Bu seviyede",
+  st_score: "★★ {a} puan · ★★★ {b} puan"
 },
 es: {
   tagline: 'Un toque. Los colores se encadenan y se mezclan.', levels: 'Niveles', endless: 'Infinito ∞',
@@ -211,7 +215,7 @@ es: {
   tip_shadow: 'mantente lejos de las burbujas negras.', tip_still: 'nada se mueve: busca la isla más grande antes de tocar.', tip_wait: 'espera a que las burbujas se junten y luego toca.',
   f_best: 'Récord {n}', f_new: '¡Nuevo!', f_endless: '{icon} Infinito', f_title: '{icon} {name} · Infinito', f_first: 'Primera puntuación: ahora supérala',
   f_newbest: '¡Nuevo récord! Anterior: {n}', f_togo: 'Récord {b} · faltan {n}', f_hint: 'No dejes que se llene la pantalla',
-  t_nice: '¡Bien!', t_great: '¡Genial!', t_unreal: '¡INCREÍBLE!', t_legend: '¡LEGENDARIO!', t_goal: '¡Objetivo! ★', t_shadow: 'Sombra −10', t_full: '¡Lleno!',
+  t_nice: '¡Bien!', t_great: '¡Genial!', t_unreal: '¡INCREÍBLE!', t_legend: '¡LEGENDARIO!', t_goal: "¡Todos los objetivos!", t_shadow: 'Sombra −10', t_full: '¡Lleno!',
   t_purple: '¡Morado!', t_green: '¡Verde!', t_orange: '¡Naranja!',
   h_tap: 'Toca para empezar una cadena', h_hand: 'Toca donde señala 👆', h_again: 'Toca otra vez', h_last: 'Último toque: aprovéchalo',
   ch0: 'Primera Luz', ch0b: 'Chispa, colores y arcoíris', ch1: 'Laboratorio de Mezclas', ch1b: 'Cruza dos anillos para crear un color nuevo',
@@ -223,7 +227,7 @@ es: {
   d4: 'Jueves de pintura', d4r: 'Las burbujas de pintura tiñen a sus vecinas.', d5: 'Viernes frenético', d5r: 'Rápido y abarrotado. Confía en tu instinto.',
   d6: 'Sábado magnético', d6r: 'Los imanes juntan las burbujas.',
   hp_goal_t: 'El objetivo',
-  hp_goal: 'Revienta todas las burbujas que puedas con el menor número de toques. Un toque inicia una <b>reacción en cadena</b>: cada burbuja que revienta abre un anillo que puede reventar más. En los niveles, alcanza el objetivo para ganar; los objetivos extra dan ★★ y ★★★.',
+  hp_goal: "Revienta todas las burbujas que puedas con el menor número de toques. Un toque inicia una <b>reacción en cadena</b>: cada burbuja que revienta abre un anillo que puede reventar más. Para superar un nivel, cumple <b>los tres objetivos</b>; una puntuación más alta da ★★ y ★★★.",
   hp_how_t: 'Cómo funciona',
   hp_spark: '<b>Tu toque</b> lanza una chispa blanca que revienta <b>cualquier</b> burbuja que toca.',
   hp_ring: 'Una burbuja reventada abre un anillo de <b>su propio color</b>. Ese anillo solo revienta burbujas del mismo color, así que la cadena sigue el color.',
@@ -244,7 +248,9 @@ es: {
   hp_endless_t: '∞ Infinito', hp_endless: 'Las burbujas no paran de llegar, cada vez más rápido. Encadénalas antes de que se llene la pantalla. Cada mundo tiene su modo infinito y su récord.',
   hp_tips_t: 'Consejos', hp_tip1: 'Empieza donde se agrupa un mismo color.', hp_tip2: 'Los arcoíris son tus mejores amigos: dirige la cadena hacia ellos.',
   hp_tip3: 'Para las gemas, empieza con dos colores juntos para que sus anillos se crucen.', hp_tip4: 'Tras 14 burbujas el juego se ralentiza para que disfrutes la cadena.',
-  hp_tip5: '¿Daltonismo? Los símbolos vienen activados: rojo ▲, azul ■, amarillo ●. Puedes cambiarlo en Ajustes.'
+  hp_tip5: '¿Daltonismo? Los símbolos vienen activados: rojo ▲, azul ■, amarillo ●. Puedes cambiarlo en Ajustes.',
+  co_4: "Gema morada: cruza aquí un anillo rojo y uno azul", co_5: "Gema verde: cruza aquí un anillo azul y uno amarillo", co_6: "Gema naranja: cruza aquí un anillo rojo y uno amarillo", co_rainbow: "Arcoíris: cualquier anillo lo revienta y él lo revienta todo", co_shadow: "Sombra: resta 10 puntos. Aleja los anillos", co_ice: "Congelada: necesita dos anillos distintos", co_paint: "Pintura: tiñe a sus vecinas de su color", co_magnet: "Imán: atrae burbujas al reventar", nm_gems: "Gemas", nm_rainbow: "Arcoíris", nm_shadow: "Sombra", nm_ice: "Congeladas", nm_paint: "Pintura", nm_magnet: "Imán", in_level: "En este nivel",
+  st_score: "★★ {a} puntos · ★★★ {b} puntos"
 },
 ar: {
   tagline: 'لمسة واحدة. الألوان تتسلسل وتمتزج.', levels: 'المراحل', endless: 'بلا نهاية ∞',
@@ -292,7 +298,7 @@ ar: {
   tip_shadow: 'ابتعد عن الفقاعات السوداء.', tip_still: 'لا شيء يتحرك: ابحث عن أكبر تجمّع قبل أن تلمس.', tip_wait: 'انتظر حتى تتجمع الفقاعات ثم المس.',
   f_best: 'الأفضل {n}', f_new: 'جديد!', f_endless: '{icon} بلا نهاية', f_title: '{icon} {name} · بلا نهاية', f_first: 'أول نتيجة — والآن تفوّق عليها',
   f_newbest: 'رقم قياسي جديد! السابق {n}', f_togo: 'الأفضل {b} · بقي {n}', f_hint: 'لا تدع الشاشة تمتلئ',
-  t_nice: 'جميل!', t_great: 'رائع!', t_unreal: 'مذهل!', t_legend: 'أسطوري!', t_goal: 'الهدف! ★', t_shadow: 'ظل −10', t_full: 'امتلأت!',
+  t_nice: 'جميل!', t_great: 'رائع!', t_unreal: 'مذهل!', t_legend: 'أسطوري!', t_goal: "اكتملت كل الأهداف!", t_shadow: 'ظل −10', t_full: 'امتلأت!',
   t_purple: 'بنفسجي!', t_green: 'أخضر!', t_orange: 'برتقالي!',
   h_tap: 'المس لتبدأ سلسلة', h_hand: 'المس حيث تشير 👆', h_again: 'المس مجددًا', h_last: 'اللمسة الأخيرة — أحسن استخدامها',
   ch0: 'الضوء الأول', ch0b: 'شرارة وألوان وأقواس قزح', ch1: 'مختبر المزج', ch1b: 'قاطِع حلقتين لتصنع لونًا جديدًا',
@@ -304,7 +310,7 @@ ar: {
   d4: 'خميس الألوان', d4r: 'فقاعات الطلاء تلوّن جاراتها بلونها.', d5: 'جمعة الجنون', d5r: 'سريع ومزدحم. ثق بتوقيتك.',
   d6: 'سبت المغناطيس', d6r: 'المغناطيس يجذب الفقاعات معًا.',
   hp_goal_t: 'الهدف',
-  hp_goal: 'فجّر أكبر عدد من الفقاعات بأقل عدد من اللمسات. لمسة واحدة تبدأ <b>تفاعلًا متسلسلًا</b>: كل فقاعة تنفجر تفتح حلقة يمكنها تفجير المزيد. في المراحل، حقق الهدف لتفوز، والأهداف الإضافية تمنحك ★★ و★★★.',
+  hp_goal: "فجّر أكبر عدد من الفقاعات بأقل عدد من اللمسات. لمسة واحدة تبدأ <b>تفاعلًا متسلسلًا</b>: كل فقاعة تنفجر تفتح حلقة يمكنها تفجير المزيد. لاجتياز المرحلة حقّق <b>الأهداف الثلاثة كلها</b>، والنقاط الأعلى تمنحك ★★ و★★★.",
   hp_how_t: 'كيف تعمل',
   hp_spark: '<b>لمستك</b> تطلق شرارة بيضاء تفجّر <b>أي</b> فقاعة تلمسها.',
   hp_ring: 'الفقاعة المنفجرة تفتح حلقة <b>بلونها</b>. هذه الحلقة لا تفجّر إلا الفقاعات من اللون نفسه، فتتبع السلسلة اللون.',
@@ -325,7 +331,9 @@ ar: {
   hp_endless_t: '∞ بلا نهاية', hp_endless: 'الفقاعات تتدفق باستمرار وبسرعة متزايدة. فجّرها بالسلاسل قبل أن تمتلئ الشاشة. لكل عالم وضعه اللانهائي ورقمه القياسي.',
   hp_tips_t: 'نصائح', hp_tip1: 'ابدأ حيث يتجمع لون واحد.', hp_tip2: 'أقواس قزح أفضل أصدقائك: وجّه سلسلتك نحوها.',
   hp_tip3: 'للأحجار، ابدأ بلونين مختلفين متجاورين لتتقاطع حلقاتهما.', hp_tip4: 'بعد 14 انفجارًا تتباطأ اللعبة لتستمتع بالسلسلة.',
-  hp_tip5: 'لديك عمى ألوان؟ الرموز مفعّلة افتراضيًا: الأحمر ▲، الأزرق ■، الأصفر ●. يمكنك تغيير ذلك من الإعدادات.'
+  hp_tip5: 'لديك عمى ألوان؟ الرموز مفعّلة افتراضيًا: الأحمر ▲، الأزرق ■، الأصفر ●. يمكنك تغيير ذلك من الإعدادات.',
+  co_4: "حجر بنفسجي: قاطِع هنا حلقة حمراء وأخرى زرقاء", co_5: "حجر أخضر: قاطِع هنا حلقة زرقاء وأخرى صفراء", co_6: "حجر برتقالي: قاطِع هنا حلقة حمراء وأخرى صفراء", co_rainbow: "قوس قزح: تفجّره أي حلقة، وهو يفجّر كل شيء", co_shadow: "ظل: يخصم 10 نقاط. أبعد الحلقات عنه", co_ice: "متجمدة: تحتاج إلى حلقتين مختلفتين", co_paint: "طلاء: يلوّن جيرانه بلونه", co_magnet: "مغناطيس: يجذب الفقاعات عندما ينفجر", nm_gems: "أحجار", nm_rainbow: "قوس قزح", nm_shadow: "ظل", nm_ice: "متجمدة", nm_paint: "طلاء", nm_magnet: "مغناطيس", in_level: "في هذه المرحلة",
+  st_score: "★★ {a} نقطة · ★★★ {b} نقطة"
 },
 ru: {
   tagline: 'Одно касание. Цвета сцепляются и смешиваются.', levels: 'Уровни', endless: 'Без конца ∞',
@@ -373,7 +381,7 @@ ru: {
   tip_shadow: 'держись подальше от чёрных пузырей.', tip_still: 'ничто не движется: найди самый большой остров, прежде чем касаться.', tip_wait: 'подожди, пока пузыри соберутся, и касайся.',
   f_best: 'Рекорд {n}', f_new: 'Новое!', f_endless: '{icon} Бесконечный', f_title: '{icon} {name} · Бесконечный', f_first: 'Первый результат — теперь побей его',
   f_newbest: 'Новый рекорд! Прежний: {n}', f_togo: 'Рекорд {b} · осталось {n}', f_hint: 'Не дай экрану заполниться',
-  t_nice: 'Неплохо!', t_great: 'Отлично!', t_unreal: 'НЕВЕРОЯТНО!', t_legend: 'ЛЕГЕНДА!', t_goal: 'Цель! ★', t_shadow: 'Тень −10', t_full: 'Заполнено!',
+  t_nice: 'Неплохо!', t_great: 'Отлично!', t_unreal: 'НЕВЕРОЯТНО!', t_legend: 'ЛЕГЕНДА!', t_goal: "Все цели выполнены!", t_shadow: 'Тень −10', t_full: 'Заполнено!',
   t_purple: 'Фиолетовый!', t_green: 'Зелёный!', t_orange: 'Оранжевый!',
   h_tap: 'Коснись, чтобы запустить цепочку', h_hand: 'Коснись там, куда указывает 👆', h_again: 'Коснись ещё раз', h_last: 'Последнее касание — не промахнись',
   ch0: 'Первый свет', ch0b: 'Искра, цвета и радуги', ch1: 'Лаборатория цвета', ch1b: 'Скрести два кольца — получишь новый цвет',
@@ -385,7 +393,7 @@ ru: {
   d4: 'Красочный четверг', d4r: 'Пузыри-краски перекрашивают соседей.', d5: 'Безумная пятница', d5r: 'Быстро и тесно. Доверься чутью.',
   d6: 'Магнитная суббота', d6r: 'Магниты стягивают пузыри вместе.',
   hp_goal_t: 'Цель',
-  hp_goal: 'Лопни как можно больше пузырей за как можно меньше касаний. Одно касание запускает <b>цепную реакцию</b>: каждый лопнувший пузырь открывает кольцо, которое может лопнуть другие. На уровнях достигни цели, чтобы победить; дополнительные цели дают ★★ и ★★★.',
+  hp_goal: "Лопни как можно больше пузырей за как можно меньше касаний. Одно касание запускает <b>цепную реакцию</b>: каждый лопнувший пузырь открывает кольцо, которое может лопнуть другие. Чтобы пройти уровень, выполни <b>все три цели</b>; за высокий счёт — ★★ и ★★★.",
   hp_how_t: 'Как это работает',
   hp_spark: '<b>Твоё касание</b> выпускает белую искру. Она лопает <b>любой</b> пузырь, которого коснётся.',
   hp_ring: 'Лопнувший пузырь открывает кольцо <b>своего цвета</b>. Это кольцо лопает только пузыри того же цвета, так что цепочка идёт по цвету.',
@@ -406,7 +414,9 @@ ru: {
   hp_endless_t: '∞ Без конца', hp_endless: 'Пузыри всё прибывают, всё быстрее. Убирай их цепочками, пока экран не заполнился. У каждого мира свой бесконечный режим и свой рекорд.',
   hp_tips_t: 'Советы', hp_tip1: 'Начинай там, где скопился один цвет.', hp_tip2: 'Радуги — твои лучшие друзья: направляй цепочку к ним.',
   hp_tip3: 'Для кристаллов начинай с двух разных цветов рядом, чтобы их кольца пересеклись.', hp_tip4: 'После 14 пузырей игра замедляется — наслаждайся цепочкой.',
-  hp_tip5: 'Дальтонизм? Символы включены по умолчанию: красный ▲, синий ■, жёлтый ●. Это можно изменить в настройках.'
+  hp_tip5: 'Дальтонизм? Символы включены по умолчанию: красный ▲, синий ■, жёлтый ●. Это можно изменить в настройках.',
+  co_4: "Фиолетовый кристалл: скрести здесь красное и синее кольца", co_5: "Зелёный кристалл: скрести здесь синее и жёлтое кольца", co_6: "Оранжевый кристалл: скрести здесь красное и жёлтое кольца", co_rainbow: "Радуга: лопается от любого кольца и лопает всё", co_shadow: "Тень: минус 10 очков. Держи кольца подальше", co_ice: "Лёд: нужны два разных кольца", co_paint: "Краска: перекрашивает соседей в свой цвет", co_magnet: "Магнит: лопнув, притягивает пузыри", nm_gems: "Кристаллы", nm_rainbow: "Радуга", nm_shadow: "Тень", nm_ice: "Лёд", nm_paint: "Краска", nm_magnet: "Магнит", in_level: "На этом уровне",
+  st_score: "★★ {a} очков · ★★★ {b} очков"
 },
 zh: {
   tagline: '轻点一下，颜色连锁又混合。', levels: '关卡', endless: '无尽模式 ∞',
@@ -454,7 +464,7 @@ zh: {
   tip_shadow: '离黑色泡泡远一点。', tip_still: '一切静止：点击前先找最大的泡泡群。', tip_wait: '等泡泡聚到一起再点击。',
   f_best: '最高 {n}', f_new: '新！', f_endless: '{icon} 无尽', f_title: '{icon} {name} · 无尽', f_first: '首个成绩——现在去超越它',
   f_newbest: '新纪录！之前最高 {n}', f_togo: '最高 {b} · 还差 {n}', f_hint: '别让屏幕被填满',
-  t_nice: '不错！', t_great: '太棒了！', t_unreal: '难以置信！', t_legend: '传奇！', t_goal: '目标达成！★', t_shadow: '暗影 −10', t_full: '满了！',
+  t_nice: '不错！', t_great: '太棒了！', t_unreal: '难以置信！', t_legend: '传奇！', t_goal: "目标全部完成！", t_shadow: '暗影 −10', t_full: '满了！',
   t_purple: '紫色！', t_green: '绿色！', t_orange: '橙色！',
   h_tap: '点击引发连锁', h_hand: '点击 👆 指向的位置', h_again: '再点一次', h_last: '最后一次点击，好好把握',
   ch0: '初光', ch0b: '火花、颜色与彩虹', ch1: '混色实验室', ch1b: '让两个光环交叉，调出新颜色',
@@ -466,7 +476,7 @@ zh: {
   d4: '彩绘星期四', d4r: '颜料泡泡会把邻居染成自己的颜色。', d5: '狂热星期五', d5r: '又快又挤。相信你的时机。',
   d6: '磁力星期六', d6r: '磁铁会把泡泡吸到一起。',
   hp_goal_t: '目标',
-  hp_goal: '用尽量少的点击消除尽量多的泡泡。一次点击就会引发<b>连锁反应</b>：每个被消除的泡泡都会放出光环，引爆更多泡泡。在关卡中达成目标即可过关；完成额外目标可获得 ★★ 和 ★★★。',
+  hp_goal: "用尽量少的点击消除尽量多的泡泡。一次点击就会引发<b>连锁反应</b>：每个被消除的泡泡都会放出光环，引爆更多泡泡。完成<b>全部三个目标</b>即可过关；分数越高，可获得 ★★ 和 ★★★。",
   hp_how_t: '玩法',
   hp_spark: '<b>你的点击</b>会放出白色火花，消除它碰到的<b>任何</b>泡泡。',
   hp_ring: '被消除的泡泡会放出<b>同色</b>光环。这个光环只消除同色泡泡，所以连锁会沿着颜色延伸。',
@@ -487,7 +497,9 @@ zh: {
   hp_endless_t: '∞ 无尽', hp_endless: '泡泡源源不断，越来越快。在屏幕填满之前用连锁清除它们。每个世界都有自己的无尽模式和最高分。',
   hp_tips_t: '小提示', hp_tip1: '从同一种颜色聚集的地方开始。', hp_tip2: '彩虹是你最好的朋友：把连锁引向它们。',
   hp_tip3: '想消除宝石，就让两种颜色挨在一起开始，使光环交叉。', hp_tip4: '消除 14 个泡泡后游戏会放慢，好让你欣赏连锁。',
-  hp_tip5: '色盲？符号默认开启：红 ▲、蓝 ■、黄 ●。可在设置中更改。'
+  hp_tip5: '色盲？符号默认开启：红 ▲、蓝 ■、黄 ●。可在设置中更改。',
+  co_4: "紫色宝石：让红色和蓝色光环在这里交叉", co_5: "绿色宝石：让蓝色和黄色光环在这里交叉", co_6: "橙色宝石：让红色和黄色光环在这里交叉", co_rainbow: "彩虹：任何光环都能引爆它，它会消除一切", co_shadow: "暗影：扣 10 分。让光环远离它", co_ice: "冰冻：需要两个不同的光环", co_paint: "颜料：把邻居染成自己的颜色", co_magnet: "磁铁：被消除时吸引周围泡泡", nm_gems: "宝石", nm_rainbow: "彩虹", nm_shadow: "暗影", nm_ice: "冰冻", nm_paint: "颜料", nm_magnet: "磁铁", in_level: "本关包含",
+  st_score: "★★ {a} 分 · ★★★ {b} 分"
 },
 ja: {
   tagline: 'ワンタップで、色がつながり、まざる。', levels: 'レベル', endless: 'エンドレス ∞',
@@ -535,7 +547,7 @@ ja: {
   tip_shadow: '黒いバブルから離れよう。', tip_still: '何も動かない：タップする前にいちばん大きなかたまりを探そう。', tip_wait: 'バブルが集まるのを待ってからタップ。',
   f_best: 'ベスト {n}', f_new: 'NEW!', f_endless: '{icon} エンドレス', f_title: '{icon} {name} · エンドレス', f_first: '初スコア — 次はこれを超えよう',
   f_newbest: 'ベスト更新！前回 {n}', f_togo: 'ベスト {b} · あと {n}', f_hint: '画面をいっぱいにしないで',
-  t_nice: 'ナイス！', t_great: 'グレート！', t_unreal: 'ありえない！', t_legend: 'レジェンド！', t_goal: '目標達成！★', t_shadow: '影 −10', t_full: 'いっぱい！',
+  t_nice: 'ナイス！', t_great: 'グレート！', t_unreal: 'ありえない！', t_legend: 'レジェンド！', t_goal: "目標すべて達成！", t_shadow: '影 −10', t_full: 'いっぱい！',
   t_purple: 'むらさき！', t_green: 'みどり！', t_orange: 'オレンジ！',
   h_tap: 'タップしてチェーンを起こそう', h_hand: '👆 の場所をタップ', h_again: 'もう一度タップ', h_last: 'ラストタップ、大事に使おう',
   ch0: 'はじまりの光', ch0b: 'スパーク、色、そして虹', ch1: 'ミックス研究所', ch1b: '2つのリングを重ねて新しい色を作ろう',
@@ -547,7 +559,7 @@ ja: {
   d4: 'ペイント木曜日', d4r: 'ペイントバブルはまわりを自分の色に塗り替えます。', d5: 'フィーバー金曜日', d5r: '速くて混雑。タイミングを信じて。',
   d6: 'マグネット土曜日', d6r: '磁石がバブルを引き寄せます。',
   hp_goal_t: '目的',
-  hp_goal: 'できるだけ少ないタップで、できるだけ多くのバブルを割ろう。1回のタップで<b>連鎖反応</b>が始まります。割れたバブルはリングを出して、さらにバブルを割ります。レベルでは目標を達成すればクリア。追加目標で ★★ と ★★★ がもらえます。',
+  hp_goal: "できるだけ少ないタップで、できるだけ多くのバブルを割ろう。1回のタップで<b>連鎖反応</b>が始まります。割れたバブルはリングを出して、さらにバブルを割ります。<b>3つの目標すべて</b>を達成するとクリア。スコアが高いほど ★★ と ★★★ がもらえます。",
   hp_how_t: 'しくみ',
   hp_spark: '<b>タップ</b>すると白いスパークが出て、触れた<b>どの</b>バブルも割ります。',
   hp_ring: '割れたバブルは<b>自分の色</b>のリングを出します。リングは同じ色のバブルだけを割るので、チェーンは色をたどって広がります。',
@@ -568,7 +580,9 @@ ja: {
   hp_endless_t: '∞ エンドレス', hp_endless: 'バブルがどんどん速く流れ込みます。画面がいっぱいになる前にチェーンで消そう。ワールドごとにエンドレスモードとベストスコアがあります。',
   hp_tips_t: 'コツ', hp_tip1: '同じ色が集まっている場所から始めよう。', hp_tip2: '虹は最高の味方：チェーンを虹に向けよう。',
   hp_tip3: 'ジェムには、2つの色を近くで始めてリングを重ねよう。', hp_tip4: '14個割るとスローになって、チェーンをじっくり楽しめます。',
-  hp_tip5: '色の見分けが苦手？記号は最初からオン：赤 ▲、青 ■、黄 ●。設定で変更できます。'
+  hp_tip5: '色の見分けが苦手？記号は最初からオン：赤 ▲、青 ■、黄 ●。設定で変更できます。',
+  co_4: "紫のジェム：赤と青のリングをここで重ねよう", co_5: "緑のジェム：青と黄のリングをここで重ねよう", co_6: "オレンジのジェム：赤と黄のリングをここで重ねよう", co_rainbow: "虹：どのリングでも割れて、すべてを割る", co_shadow: "影：10点減点。リングを近づけないで", co_ice: "氷：2つの別々のリングが必要", co_paint: "ペイント：まわりを自分の色に塗り替える", co_magnet: "磁石：割れるとバブルを引き寄せる", nm_gems: "ジェム", nm_rainbow: "虹", nm_shadow: "影", nm_ice: "氷", nm_paint: "ペイント", nm_magnet: "磁石", in_level: "このレベルには",
+  st_score: "★★ {a}点 · ★★★ {b}点"
 }
 };
 let LANG = 'en';

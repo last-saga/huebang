@@ -78,6 +78,11 @@
   @keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.9}}
   #menu .brand{transform:scale(calc(1 + var(--beat,0) * .045));filter:drop-shadow(0 0 calc(var(--beat,0) * 18px) rgba(255,255,255,.35))}
   body.calm #menu .brand{transform:none;filter:none}
+  .legend{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+  .lgrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .lgrow span{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border-radius:99px;padding:3px 12px 3px 3px;font-size:13px;font-weight:800;color:#e9e7ff}
+  .lgrow img{width:28px;height:28px}
+  .scorerow{color:var(--yellow)!important;font-weight:800}
   .frow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border-radius:18px;padding:14px 16px;font-size:16px;
     text-align:start;background:rgba(255,255,255,.08);color:#fff;min-width:0}
   .frow small{display:block;font-size:12px;color:var(--dim);font-weight:700;margin-top:2px}
@@ -175,6 +180,7 @@
     <div class="small" id="inChap"></div>
     <div class="logo" style="font-size:42px" id="inTitle">Level 1</div>
     <div class="teach hide" id="inTeach"></div>
+    <div class="legend hide" id="inLegend"></div>
     <div class="glist" id="inGoals"></div>
     <button class="rb" id="inPlay" data-i18n="play">Play</button>
     <button class="sec" id="inBack">Map</button>
