@@ -1,0 +1,111 @@
+# Codemagic workflows for Huebang (Capacitor 8, CocoaPods iOS project: `npx cap add ios --packagemanager CocoaPods`)
+# Based on Codemagic's Ionic/Capacitor quick start:
+#   https://docs.codemagic.io/yaml-quick-start/building-an-ionic-app/
+#
+# >>> OWNER: replace every value marked  # <<< REPLACE  before the first build. <<<
+#
+# Prerequisites (same as your other Capacitor game):
+#   - android/ and ios/ folders are committed (run `npx cap add android` / `npx cap add ios` once locally)
+#   - package-lock.json is committed (npm ci needs it)
+#   - android/app/build.gradle reads versionCode/versionName from -P properties and has the
+#     Codemagic signing block (see README.md, "Android: build.gradle edits")
+#   - Codemagic Team settings: Android keystore uploaded, App Store Connect API key integration added,
+#     environment group "google_play" with GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS (service account JSON)
+
+workflows:
+  android-release:
+    name: Huebang Android (AAB)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      android_signing:
+        - huebang_upload_keystore            # <<< REPLACE: the reference name you gave the keystore in Codemagic
+      groups:
+        - google_play                        # must contain GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+      vars:
+        PACKAGE_NAME: "com.huebang.game"
+        APP_VERSION: "1.0.0"                 # versionName shown on Google Play
+      node: 22
+      java: 21                               # Capacitor 8 requires JDK 21
+    triggering:
+      events:
+        - tag                                # build when you push a git tag, e.g. v1.0.0
+      tag_patterns:
+        - pattern: "v*"
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Check web build (www/index.html)
+        script: npm run build
+      - name: Set Android SDK location
+        script: echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
+      - name: Capacitor sync
+        script: npx cap sync android
+      - name: Build release AAB
+        script: |
+          # BUILD_NUMBER is Codemagic's per-workflow build counter, so versionCode always increases.
+          # +100 leaves room if you ever uploaded builds by hand. Change the offset if needed.
+          VERSION_CODE=$((100 + BUILD_NUMBER))
+          cd android
+          ./gradlew bundleRelease -PversionCode=$VERSION_CODE -PversionName=$APP_VERSION
+    artifacts:
+      - android/app/build/outputs/**/*.aab
+      - android/app/build/outputs/**/mapping.txt
+    publishing:
+      google_play:
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        # "internal" does NOT count toward the 12-tester / 14-day closed-test rule.
+        # Either promote the build to Closed testing in Play Console, or set the closed track here.
+        # (The default closed-testing track is usually named "alpha" in the API — check your track name in Play Console.)
+        track: internal
+        submit_as_draft: true
+        # NOTE: for a brand-new app, upload the very first AAB manually in Play Console if publishing fails.
+
+  ios-release:
+    name: Huebang iOS (IPA → TestFlight)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Huebang ASC   # must match the key name you give in Codemagic (Developer Portal > Manage keys)
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.huebang.game
+      vars:
+        XCODE_WORKSPACE: "ios/App/App.xcworkspace"            # exists because iOS was added with --packagemanager CocoaPods
+        XCODE_SCHEME: "App"
+      node: 22
+      xcode: latest        # App Store needs Xcode 26+ (since 28 Apr 2026). Pin e.g. a 26.x/27.x version for reproducible builds.
+      cocoapods: default
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "v*"
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Check web build (www/index.html)
+        script: npm run build
+      - name: Capacitor sync (also runs pod install)
+        script: npx cap sync ios
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Set build number
+        script: |
+          # Uses Codemagic's build counter. Alternative from Codemagic docs:
+          #   LATEST_BUILD_NUMBER=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID")
+          cd "$CM_BUILD_DIR/ios/App"
+          agvtool new-version -all $((100 + BUILD_NUMBER))
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --workspace "$CM_BUILD_DIR/$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

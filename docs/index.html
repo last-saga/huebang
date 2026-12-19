@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d1f">
+<title>Huebang</title>
+<meta name="claude:search" content="Huebang, a one-tap colour chain-reaction puzzle game. Tap to spark a chain: red, blue and yellow rings pop their own colour, crossing rings mix into purple, green or orange, and rainbow bubbles pop everything. 150 levels in seven worlds (ice, paint, shadow, magnet, still water), a shared daily puzzle with an emoji share card and streak, and an endless mode per world. Neon bubbles on deep night colours.">
+<meta name="description" content="One tap. Colours chain and mix. A daily puzzle, 150 levels in seven worlds and endless modes.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  :root{--bg:#0b0d1f;--ink:#f4f1ff;--dim:#a39fce;--red:#ff4d6d;--blue:#3fa9ff;--yellow:#ffd23f;color-scheme:dark}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
+    font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;overflow:hidden}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .fxl{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity;mix-blend-mode:screen}
+  #fxGlow{background:radial-gradient(ellipse 75% 55% at 50% 45%,var(--tint,#2a2c6e),transparent 72%)}
+  #fxHeat{background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 48%,var(--heat,#fff) 120%)}
+  .hide{display:none!important}
+  .hud{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 0;display:flex;justify-content:space-between;
+    align-items:flex-start;pointer-events:none;font-weight:800;gap:8px}
+  .hud .l{font-size:13px;letter-spacing:.06em;color:var(--dim)}
+  .hud .big{font-size:26px;line-height:1.1}
+  .taps{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+  .tap{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+  .tap.used{background:transparent;border:2px solid #4a4675;box-shadow:none}
+  .goals{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+  .goal{font-size:12.5px;font-weight:800;color:var(--dim);display:flex;gap:6px;align-items:center;white-space:nowrap;text-shadow:0 1px 3px #000}
+  .goal .s{color:#5d5a8c} .goal.ok{color:#fff} .goal.ok .s{color:var(--yellow)}
+  .meter{width:96px;height:9px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}
+  .meter i{display:block;height:100%;transition:width .2s}
+  .hint{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;color:var(--dim);font-weight:700;
+    font-size:15px;pointer-events:none;transition:opacity .3s}
+  .toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-weight:900;font-size:40px;pointer-events:none;opacity:0;
+    text-shadow:0 0 24px currentColor;white-space:nowrap}
+  .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;
+    padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center;
+    background:rgba(11,13,31,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);gap:12px;overflow-y:auto;touch-action:pan-y}
+  .logo{font-size:58px;font-weight:900;letter-spacing:-.02em;line-height:1}
+  .logo.brand span:nth-child(1){color:var(--red)} .logo.brand span:nth-child(2){color:var(--yellow)}
+  .logo.brand span:nth-child(3){color:var(--blue)} .logo.brand span:nth-child(4){color:#fff}
+  .sub{color:var(--dim);font-weight:700;font-size:15px;max-width:310px;line-height:1.45;white-space:pre-line}
+  .small{font-size:13px;color:var(--dim);font-weight:700}
+  button{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:999px;padding:14px 26px;cursor:pointer;
+    color:#0b0d1f;background:#fff;min-width:240px;transition:transform .08s}
+  button:active{transform:scale(.96)}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+  button.sec{background:rgba(255,255,255,.1);color:#fff}
+  button.rb{background:linear-gradient(90deg,var(--red),var(--yellow),var(--blue))}
+  .gear{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;min-width:0;width:46px;height:46px;padding:0;font-size:22px}
+  .stat{display:flex;gap:18px;justify-content:center;font-weight:800}
+  .stat div{display:flex;flex-direction:column;align-items:center;font-size:24px}
+  .stat small{font-size:11px;color:var(--dim);letter-spacing:.06em}
+  pre.card{font-family:inherit;background:rgba(255,255,255,.06);border-radius:14px;padding:12px 16px;margin:0;font-size:16px;line-height:1.35;
+    text-align:start;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+  .stars{font-size:46px;letter-spacing:6px;line-height:1}
+  .stars span{display:inline-block;color:#2b2a52;transition:color .2s}
+  .stars span.on{color:var(--yellow);text-shadow:0 0 18px rgba(255,210,63,.7)}
+  .glist{display:flex;flex-direction:column;gap:7px;background:rgba(255,255,255,.06);border-radius:16px;padding:12px 16px;text-align:start;
+    font-weight:800;font-size:15px;width:100%;max-width:320px}
+  .glist div{display:flex;justify-content:space-between;gap:14px} .glist .no{color:var(--dim)}
+  .teach{background:rgba(255,255,255,.08);border-radius:16px;padding:12px 16px;max-width:320px;font-size:15px;line-height:1.45;font-weight:700;text-align:start}
+  .flist{display:flex;flex-direction:column;gap:10px;width:100%;max-width:330px}
+  [dir=rtl] #mBack{transform:scaleX(-1)}
+  canvas,#resBig,#progL,.bandhead .small,#mStars,#mStreak{direction:ltr;unicode-bidi:isolate}
+  #fList .frow{padding:10px 16px}
+  html:lang(zh) body, html:lang(ja) body{word-break:normal;line-break:strict}
+  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+  .confetti i{position:absolute;top:-20px;border-radius:2px;animation:fall linear forwards;opacity:.95}
+  @keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.9}}
+  #menu .brand{transform:scale(calc(1 + var(--beat,0) * .045));filter:drop-shadow(0 0 calc(var(--beat,0) * 18px) rgba(255,255,255,.35))}
+  body.calm #menu .brand{transform:none;filter:none}
+  .frow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border-radius:18px;padding:14px 16px;font-size:16px;
+    text-align:start;background:rgba(255,255,255,.08);color:#fff;min-width:0}
+  .frow small{display:block;font-size:12px;color:var(--dim);font-weight:700;margin-top:2px}
+  .frow.lock{opacity:.45}
+  .map{justify-content:flex-start;padding:0;background:#0b0d1f;gap:0;overflow:hidden}
+  .mapbar{position:relative;z-index:3;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(12px + env(safe-area-inset-top)) 14px 10px;background:rgba(11,13,31,.94);font-weight:900}
+  .mapbar button{min-width:0;padding:8px 16px;font-size:16px}
+  .pill{background:rgba(255,255,255,.08);border-radius:999px;padding:7px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mapScroll{position:relative;flex:1;width:100%;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  #mapInner{position:relative;width:100%}
+  .band{position:absolute;left:0;right:0}
+  .bandhead{position:absolute;left:12px;right:12px;padding:12px 14px;border-radius:16px;text-align:start;background:rgba(11,13,31,.55);font-weight:800}
+  .bandhead b{font-size:18px;color:#fff} .bandhead .small{display:block;margin-top:3px}
+  .bandhead .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}
+  .bandhead .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--yellow),var(--blue))}
+  .bandhead .fbtn{float:right;min-width:0;padding:7px 12px;font-size:13px;margin:-2px 0 0 8px}
+  .node{position:absolute;width:54px;height:54px;min-width:0;padding:0;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;
+    justify-content:center;font-size:19px;font-weight:900;background:#fff;color:#0b0d1f;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .node:active{transform:translate(-50%,-50%) scale(.94)}
+  .node.done{background:#2b2d63;color:#fff;box-shadow:0 4px 0 #15163a}
+  .node.cur{background:linear-gradient(135deg,var(--red),var(--yellow),var(--blue));animation:pulse 1.2s ease-in-out infinite}
+  .node.lock{background:#1a1c3d;color:#55528a;box-shadow:none}
+  .node.gift{width:66px;height:66px;font-size:26px}
+  .node.hard{box-shadow:0 0 0 3px #ff4d6d,0 4px 0 rgba(0,0,0,.35)}
+  .node .tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;background:#ff4d6d;color:#fff;
+    padding:2px 6px;border-radius:6px;white-space:nowrap;letter-spacing:.04em}
+  .node .st{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:-1px;white-space:nowrap;
+    color:var(--yellow);text-shadow:0 1px 2px #000}
+  .node .st .e{color:#3a3870}
+  @keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
+  .pausebtn{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);min-width:0;width:44px;height:44px;
+    padding:0;font-size:18px;background:rgba(255,255,255,.1);color:#fff}
+  .pausebtn:active{transform:translateX(-50%) scale(.94)}
+  body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+  .helpbtn{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;min-width:0;width:46px;height:46px;padding:0;font-size:20px}
+  .help{justify-content:flex-start;text-align:start;padding-top:calc(16px + env(safe-area-inset-top))}
+  .help .in{width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px;padding-bottom:12px}
+  .help h2{margin:6px 0 0;font-size:22px;font-weight:900}
+  .help p{margin:0;font-size:15px;line-height:1.5;font-weight:600;color:#e4e1fb}
+  .help b{color:#fff}
+  .rule{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:rgba(255,255,255,.06);border-radius:16px;padding:10px 12px}
+  .rule svg{width:56px;height:56px;display:block}
+  .rule p{font-size:14.5px}
+  .rule .w{display:block;font-size:12px;color:var(--dim);font-weight:800;margin-bottom:2px}
+  .modes{display:grid;gap:8px}
+  .mode{background:rgba(255,255,255,.06);border-radius:16px;padding:12px 14px}
+  .mode b{font-size:16px}
+  .tips{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55;font-weight:600;color:#e4e1fb}
+  .helpback{position:sticky;bottom:0;align-self:center;margin-top:4px;box-shadow:0 -10px 24px rgba(11,13,31,.9)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="c" aria-label="Game board"></canvas>
+  <div class="fxl" id="fxGlow"></div><div class="fxl" id="fxHeat"></div>
+  <div class="hud" id="hud">
+    <div><div class="l" id="modeL"></div><div class="big" id="scoreL">0</div><div class="goals" id="goalsL"></div></div>
+    <div style="text-align:right"><div class="l" id="progL"></div><div class="taps" id="tapsL"></div></div>
+  </div>
+  <button class="pausebtn hide" id="bPause" aria-label="Pause">❚❚</button>
+  <div class="hint" id="hint"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="ov hide" id="menu">
+    <button class="sec gear" id="bSet" aria-label="Settings">⚙</button>
+    <button class="sec helpbtn" id="bHelp" aria-label="How to play">?</button>
+    <div class="logo brand"><span>H</span><span>u</span><span>e</span><span>bang</span></div>
+    <div class="sub" data-i18n="tagline">One tap. Colours chain and mix.</div>
+    <button class="rb" id="bDaily">Daily</button>
+    <div class="small" id="dailyTheme"></div>
+    <button class="sec" id="bLevels"><span data-i18n="levels">Levels</span> · <span id="lvlL">★ 0</span></button>
+    <button class="sec" id="bFlow" data-i18n="endless">Endless ∞</button>
+    <div class="small" id="streakL"></div>
+  </div>
+
+  <div class="ov hide" id="result">
+    <div class="small" id="resTitle">Daily</div>
+    <div class="logo" style="font-size:44px" id="resBig">0 / 45</div>
+    <div class="stat">
+      <div id="rScore">0<small data-i18n="score">score</small></div>
+      <div id="rChain">0<small data-i18n="best_chain">best chain</small></div>
+      <div id="rStreak">0<small data-i18n="streak">streak</small></div>
+    </div>
+    <div class="small" id="resMile"></div>
+    <pre class="card" id="card"></pre>
+    <button class="rb" id="bShare" data-i18n="share_result">Share result</button>
+    <button class="sec" id="bAfter" data-i18n="play_levels">Play levels</button>
+    <button class="sec" id="resMenu" data-i18n="menu">Menu</button>
+    <div class="small" id="nextL"></div>
+  </div>
+
+  <div class="ov hide" id="intro">
+    <div class="small" id="inChap"></div>
+    <div class="logo" style="font-size:42px" id="inTitle">Level 1</div>
+    <div class="teach hide" id="inTeach"></div>
+    <div class="glist" id="inGoals"></div>
+    <button class="rb" id="inPlay" data-i18n="play">Play</button>
+    <button class="sec" id="inBack">Map</button>
+  </div>
+
+  <div class="ov hide" id="lvlres">
+    <div class="small" id="lrTitle">Level 1</div>
+    <div class="stars" id="lrStars"><span>★</span><span>★</span><span>★</span></div>
+    <div class="logo" style="font-size:40px" id="lrBig">Cleared!</div>
+    <div class="glist" id="lrGoals"></div>
+    <div class="sub" id="lrNext"></div>
+    <button class="rb" id="lrGo">Next level</button>
+    <button class="sec" id="lrRetry" data-i18n="retry">Retry</button>
+    <button class="sec hide" id="lrSkip" data-i18n="skip">Skip level →</button>
+    <button class="sec" id="lrMap" data-i18n="map">Map</button>
+  </div>
+
+  <div class="ov hide" id="flowpick">
+    <div class="logo" style="font-size:40px" data-i18n="endless">Endless ∞</div>
+    <div class="sub" data-i18n="endless_sub">Bubbles keep pouring in.</div>
+    <div class="flist" id="fList"></div>
+    <button class="sec" id="fBack" data-i18n="menu">Menu</button>
+  </div>
+
+  <div class="ov hide" id="flowres">
+    <div class="small" id="frTitle">Endless</div>
+    <div class="logo" style="font-size:52px" id="frScore">0</div>
+    <div class="sub" id="frSub"></div>
+    <pre class="card" id="frCard"></pre>
+    <button class="rb" id="frAgain" data-i18n="play_again">Play again</button>
+    <button class="sec" id="frShare" data-i18n="share_score">Share score</button>
+    <button class="sec" id="frMenu" data-i18n="endless_worlds">Endless worlds</button>
+  </div>
+
+  <div class="ov hide" id="settings">
+    <div class="logo" style="font-size:40px" data-i18n="settings">Settings</div>
+    <div class="flist" id="setList"></div>
+    <div class="small" data-i18n="settings_note">Progress is saved on this device only.</div>
+    <button class="sec" id="setBack" data-i18n="done">Done</button>
+  </div>
+
+  <div class="ov help hide" id="help">
+    <div class="in">
+      <div class="logo brand" style="font-size:40px;text-align:center"><span>H</span><span>u</span><span>e</span><span>bang</span></div>
+      <h2 data-i18n="hp_goal_t">The goal</h2>
+      <p data-i18h="hp_goal"></p>
+      <h2 data-i18n="hp_how_t">How it works</h2>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2"/><circle cx="20" cy="24" r="6" fill="#ff4d6d"/><circle cx="34" cy="20" r="6" fill="#3fa9ff"/><circle cx="31" cy="35" r="6" fill="#ffd23f"/></svg><p data-i18h="hp_spark"></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="#ff4d6d" fill-opacity=".15" stroke="#ff4d6d" stroke-width="2"/><circle cx="28" cy="28" r="6" fill="#ff4d6d"/><circle cx="12" cy="20" r="5" fill="#ff4d6d"/><circle cx="44" cy="36" r="5" fill="#3fa9ff"/></svg><p data-i18h="hp_ring"></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="21" cy="28" r="15" fill="#ff4d6d" fill-opacity=".2" stroke="#ff4d6d" stroke-width="2"/><circle cx="35" cy="28" r="15" fill="#3fa9ff" fill-opacity=".2" stroke="#3fa9ff" stroke-width="2"/><path d="M28 15.8a15 15 0 0 1 0 24.4a15 15 0 0 1 0-24.4z" fill="#b46bff"/></svg><p data-i18h="hp_mix"></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><polygon points="28,14 40,21 40,35 28,42 16,35 16,21" fill="#b46bff"/><path d="M28 10a18 18 0 0 0 0 36" fill="none" stroke="#ff4d6d" stroke-width="2.6"/><path d="M28 10a18 18 0 0 1 0 36" fill="none" stroke="#3fa9ff" stroke-width="2.6"/></svg><p data-i18h="hp_gem"></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="#ff4d6d" stroke-width="2.5"/><circle cx="28" cy="28" r="18" fill="none" stroke="#ffd23f" stroke-width="2.5"/><circle cx="28" cy="28" r="14" fill="none" stroke="#3fa9ff" stroke-width="2.5"/><path d="M28 28L28 20A8 8 0 0 1 34.9 32Z" fill="#ff4d6d"/><path d="M28 28L34.9 32A8 8 0 0 1 21.1 32Z" fill="#3fa9ff"/><path d="M28 28L21.1 32A8 8 0 0 1 28 20Z" fill="#ffd23f"/></svg><p data-i18h="hp_rainbow"></p></div>
+      <p data-i18h="hp_wait"></p>
+      <h2 data-i18n="hp_special_t">Special bubbles</h2>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="10" fill="#3fa9ff"/><polygon points="28,12 41,19 44,32 35,43 21,43 12,32 15,19" fill="#e6f8ff" fill-opacity=".25" stroke="#d8f3ff" stroke-width="3"/></svg><p><span class="w" data-from="2"></span><span data-i18h="hp_ice"></span></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="10" fill="#ffd23f"/><path d="M28 23a5 5 0 1 1-4 8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="28" cy="12" r="3" fill="#ffd23f"/><circle cx="44" cy="28" r="3" fill="#ffd23f"/><circle cx="28" cy="44" r="3" fill="#ffd23f"/><circle cx="12" cy="28" r="3" fill="#ffd23f"/></svg><p><span class="w" data-from="3"></span><span data-i18h="hp_paint"></span></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="11" fill="#100d1d" stroke="#7a5cff" stroke-width="1.8"/><path d="M23 23l10 10M33 23l-10 10" stroke="#ff4d8d" stroke-width="2.4"/></svg><p><span class="w" data-from="4"></span><span data-i18h="hp_shadow"></span></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="20" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/><circle cx="28" cy="28" r="11" fill="#ff4d6d"/><path d="M22 30v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#fff" stroke-width="2.6"/></svg><p><span class="w" data-from="5"></span><span data-i18h="hp_magnet"></span></p></div>
+      <div class="rule"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="18" cy="22" r="6" fill="#3fa9ff"/><circle cx="31" cy="18" r="6" fill="#3fa9ff"/><circle cx="26" cy="31" r="6" fill="#ff4d6d"/><circle cx="40" cy="34" r="6" fill="#ffd23f"/><path d="M10 46h36" stroke="#7fd8cf" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 5"/></svg><p><span class="w" data-from="6"></span><span data-i18h="hp_still"></span></p></div>
+      <h2 data-i18n="hp_modes_t">Ways to play</h2>
+      <div class="modes">
+        <div class="mode"><b data-i18n="hp_daily_t"></b><p data-i18h="hp_daily"></p></div>
+        <div class="mode"><b data-i18n="hp_levels_t"></b><p data-i18h="hp_levels"></p></div>
+        <div class="mode"><b data-i18n="hp_endless_t"></b><p data-i18h="hp_endless"></p></div>
+      </div>
+      <h2 data-i18n="hp_tips_t">Tips</h2>
+      <ul class="tips"><li data-i18n="hp_tip1"></li><li data-i18n="hp_tip2"></li><li data-i18n="hp_tip3"></li><li data-i18n="hp_tip4"></li><li data-i18n="hp_tip5"></li></ul>
+      <button class="rb helpback" id="helpBack" data-i18n="got_it">Got it</button>
+    </div>
+  </div>
+
+  <div class="ov hide" id="pause">
+    <div class="logo" style="font-size:40px" data-i18n="paused">Paused</div>
+    <button class="rb" id="pResume" data-i18n="resume">Resume</button>
+    <button class="sec" id="pRestart">Restart</button>
+    <button class="sec" id="pSound">Sound: On</button>
+    <button class="sec" id="pHelp" data-i18n="how_to_play">How to play</button>
+    <button class="sec" id="pQuit" data-i18n="quit">Quit</button>
+  </div>
+
+  <div class="ov map hide" id="map">
+    <div class="mapbar">
+      <button class="sec" id="mBack" aria-label="Back">←</button>
+      <span class="pill" id="mStars">★ 0</span>
+      <span class="pill" id="mStreak">🔥 0</span>
+    </div>
+    <div id="mapScroll"><div id="mapInner"></div></div>
+  </div>
+</div></div>
+<script src="lang.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
