@@ -1,0 +1,11 @@
+Instrument recordings used by Huebang's "Rock band" and "Orchestra" music styles.
+All of them are released under Creative Commons Zero (CC0 1.0): free for commercial use, no attribution required.
+
+- VSCO 2 Community Edition, Versilian Studios: strings, brass, woodwinds, harp, percussion, upright piano
+  https://github.com/sgossner/VSCO-2-CE
+- Karoryfer Samples: Black And Green Guitars, Growlybass, Big Rusty Drums
+  https://github.com/sfzinstruments/karoryfer.black-and-green-guitars
+  https://github.com/sfzinstruments/karoryfer.growlybass
+  https://github.com/sfzinstruments/karoryfer.big-rusty-drums
+
+The songs themselves (Huebang theme, Overdrive, Countdown) are original.

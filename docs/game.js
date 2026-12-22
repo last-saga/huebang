@@ -51,7 +51,7 @@ function todayNo() {
 }
 
 /* ---------- settings ---------- */
-const SET = Object.assign({ sound: true, music: true, haptics: true, symbols: true, calm: false }, store.get('settings', {}));
+const SET = Object.assign({ sound: true, music: true, haptics: true, symbols: true, calm: false, style: 'chip' }, store.get('settings', {}));
 function saveSettings() { store.set('settings', SET); try { document.body.classList.toggle('calm', !!SET.calm); } catch (e) {} }
 
 /* ---------- chapters ---------- */
@@ -599,11 +599,11 @@ function tensionStep(step, bar, t, sx, hz) {
   }
 }
 const SONGS = {
-  theme: { bpm: 150, flowBpm: 162, base: 293.66, deg: [0, 2, 4, 7, 9], step: (...a) => themeStep(...a) },
-  metal: { bpm: 168, flowBpm: 176, base: 329.63, deg: [0, 3, 5, 7, 10], half: true, step: (...a) => metalStep(...a) },
-  tension: { bpm: 132, flowBpm: 140, base: 220, deg: [0, 3, 5, 7, 10], half: true, step: (...a) => tensionStep(...a) }
+  theme: { bpm: 150, flowBpm: 162, base: 293.66, midi: 62, deg: [0, 2, 4, 7, 9], step: (...a) => themeStep(...a) },
+  metal: { bpm: 168, flowBpm: 176, base: 329.63, midi: 64, deg: [0, 3, 5, 7, 10], half: true, step: (...a) => metalStep(...a) },
+  tension: { bpm: 132, flowBpm: 140, base: 220, midi: 57, deg: [0, 3, 5, 7, 10], half: true, step: (...a) => tensionStep(...a) }
 };
-let curSong = 'theme', beatTimes = [];
+let curSong = 'theme', beatTimes = [], playStyle = 'chip';     // playStyle: what is sounding now; the 8-bit version covers until the recordings are loaded
 function beatK() {                               // 1 on a beat, decaying to 0: drives the visual pulse
   if (!ac || !SET.music || SET.calm || ac.state !== 'running') return 0; const now = ac.currentTime;
   for (let i = beatTimes.length - 1; i >= 0; i--) if (beatTimes[i][0] <= now) return beatTimes[i][1] * Math.exp(-(now - beatTimes[i][0]) * 7);
@@ -644,17 +644,20 @@ function metalStep(step, bar, t, sx, hz) {
 function musicTick() {
   if (!ac || !SET.music || ac.state !== 'running') return;
   const ch = G && G.cfg && G.cfg.chapter != null ? CHAPTERS[G.cfg.chapter] : CHAPTERS[0];
+  if (SET.style !== 'chip' && !MIX.ready(SET.style)) MIX.load(ac, SET.style);
   if (musicNext < ac.currentTime) musicNext = ac.currentTime + .06;
   while (musicNext < ac.currentTime + .25) {
     let step = musicPos % 16;
     if (step === 0 || (musicPos % 4 === 0 && wantedSong() !== curSong)) {          // switch songs on the next beat, restart from bar 1
       const w = wantedSong(); if (w !== curSong) { curSong = w; musicPos = 0; step = 0; }
     }
+    if (musicPos % 4 === 0) playStyle = MIX.ready(SET.style) ? SET.style : 'chip';                     // a new style takes over on the next beat, same place in the song
     const flow = G && G.cfg && G.cfg.mode === 'flow', song = SONGS[curSong];
     const bpm = flow ? song.flowBpm : song.bpm, sx = 60 / bpm / 4, t = musicNext, bar = Math.floor(musicPos / 16) % 16;
     const tr = song.half ? (((ch.key + 6) % 12) - 6) >> 1 : ((ch.key + 6) % 12) - 6;                   // metal and Countdown move less between worlds: keeps the low notes heavy
     const hz = n => song.base * Math.pow(2, (n + tr) / 12);
-    song.step(step, bar, t, sx, hz);
+    if (playStyle === 'chip') song.step(step, bar, t, sx, hz);
+    else MIX.step(ac, musicBus, playStyle, curSong, { step, bar, t, sx, m: n => song.midi + n + tr, calm: SET.calm, pass: Math.floor(musicPos / 256) });
     if (step % 4 === 0) { beatTimes.push([t, step === 0 ? 1 : .6]); if (beatTimes.length > 8) beatTimes.shift(); }
     musicNext += sx; musicPos++;
   }
@@ -1450,7 +1453,8 @@ function openSettings(langs) {
     const cur = (LANGS.find(l => l[0] === LANG) || LANGS[0])[1];
     $('setList').innerHTML = `<button class="frow" data-k="lang"><span>🌐 ${t('set_lang')}</span><span>${cur} ›</span></button>` +
       [['sound', 'set_sound'], ['music', 'set_music'], ['haptics', 'set_haptics'], ['symbols', 'set_symbols'], ['calm', 'set_calm']]
-      .map(([k, l]) => `<button class="frow" data-k="${k}"><span>${t(l)}</span><span>${t(SET[k] ? 'on' : 'off')}</span></button>`).join('') +
+      .map(([k, l]) => `<button class="frow" data-k="${k}"><span>${t(l)}</span><span>${t(SET[k] ? 'on' : 'off')}</span></button>` +
+        (k === 'music' ? `<div class="mstl">🎵 ${t('set_style')}</div><div class="mst" role="radiogroup" aria-label="${t('set_style')}">` + MUSIC_STYLES.map(s => `<button class="frow${SET.music && s === SET.style ? ' on' : ''}" role="radio" aria-checked="${SET.music && s === SET.style}" data-style="${s}"><span>${t('st_' + s)}</span></button>`).join('') + '</div>' : '')).join('') +
       `<button class="frow danger" data-k="reset"><span>🗑️ ${t('set_reset')}</span><span>›</span></button>`;
   }
   only('settings');
@@ -1487,6 +1491,7 @@ function wire() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') { if (G && G.paused) closePause(); else if ($('bPause') && !$('bPause').classList.contains('hide')) openPause(); } });
   $('setBack').onclick = menu;
   $('setList').addEventListener('click', e => { const b = e.target.closest('.frow'); if (!b) return;
+    if (b.dataset.style) { SET.style = b.dataset.style; SET.music = true; saveSettings(); audioOn(); startMusic(); if (ac) MIX.load(ac, SET.style); openSettings(); return; }     // plays at once, so you hear what you pick
     if (b.dataset.lang) { SET.lang = b.dataset.lang; saveSettings(); applyLang(); openSettings(); return; }
     if (b.dataset.rs) { const n = +b.dataset.rs; if (n < 3) resetAsk(n + 1); else resetAll(); return; }
     const k = b.dataset.k; if (k === 'lang') { openSettings(true); return; }
