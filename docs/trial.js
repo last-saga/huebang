@@ -134,7 +134,7 @@ const Vt = (() => {
   function lobby() { hint(false);
     const s = st(), n = roomsDone(), all = n >= rooms(); $('vtSub').textContent = all ? (done(rooms()) ? t('vt_all') : t('vt_sub2')) : t('vt_sub');
     $('vtGrid').innerHTML = VAULT.slice(0, -1).map((d, i) => `<button class="vr ${done(i) ? 'done' : canPlay(i) ? 'cur' : 'lock'}" data-v="${i}" aria-label="${t('vt_room', { n: i + 1 })}"><b>${canPlay(i) || done(i) ? i + 1 : '🔒'}</b><span>${d.q.map(q => `<i style="background:${colOf(q)}"></i>`).join('')}</span></button>`).join('');
-    const c = done(rooms()); $('vtImp').className = 'vimp ' + (c ? 'done' : all ? 'cur' : 'lock'); $('vtImp').innerHTML = `<b>${c ? '👑' : all ? '💀' : '🔒'} ${t('vt_imp')}</b><small>${c ? t('vt_imp_done') : all ? t('vt_imp_sub') : t('vt_imp_lock', { a: n, b: rooms() })}</small>`;
+    const c = done(rooms()); $('vtImp').className = 'vimp ' + (c ? 'done' : all ? 'cur' : 'lock'); $('vtImp').innerHTML = `<b>${c ? '👑' : all ? '💀' : '🔒'} ${t('vt_imp')}</b><small>${c ? t('vt_imp_done') : all ? t('vt_imp_sub') : t('vt_imp_lock', { k: n, b: rooms() })}</small>`;
     if (!s.seen) { s.seen = true; save(); } $('trBar').classList.add('hide'); only('vault'); back(false);
   }
   function back(im) { G = makeRound({ mode: 'attract', chapter: 11, seed: 3, n: 0, colors: 3, taps: 0, speed: 0 }); G.vt = { imp: im }; sock = []; }
@@ -143,7 +143,7 @@ const Vt = (() => {
     const g = G, i = g.cfg.room, ok = !left(g) && !g.shadowPops, im = g.cfg.imp, first = ok && !done(i); if (first) { st().done[i] = 1; if (im) st().crown = todayNo(); save(); }
     fanfare(ok ? 3 : 0); const last = ok && !im && roomsDone() >= rooms();
     $('vrTitle').textContent = im ? '👑 ' + t('vt_imp') : '🔮 ' + t('vt_name') + ' · ' + t('vt_room', { n: i + 1 });
-    $('vrBig').textContent = ok ? (im ? t('vt_imp_win') : t('vt_solved')) : t('vt_imp_fail'); $('vrSub').textContent = ok ? (im ? t('vt_all') : last ? t('vt_open_imp') : t('vt_prog', { a: roomsDone(), b: rooms() })) : g.shadowPops ? t('vt_shadow') : t('vt_short', { n: left(g) });
+    $('vrBig').textContent = ok ? (im ? t('vt_imp_win') : t('vt_solved')) : t('vt_imp_fail'); $('vrSub').textContent = ok ? (im ? t('vt_all') : last ? t('vt_open_imp') : t('vt_prog', { k: roomsDone(), b: rooms() })) : g.shadowPops ? t('vt_shadow') : t('vt_short', { n: left(g) });
     $('vrCard').classList.toggle('hide', !(ok && im)); $('vrShare').classList.toggle('hide', !(ok && im));
     if (ok && im) CARD.show($('vrCard'), { tag: '🔮 ' + t('vt_name'), big: t('vt_imp'), sub: '✓ ' + t('vt_solved'), icon: '👑', bg: ['#4a0f2a', '#0a0208'], tint: '#a3173f', stats: [[rooms() + 1 + '/' + (rooms() + 1), '🔮 ' + t('vt_rooms')], [totalStars(), '★'], [st().tries, '🎯 ' + t('vt_tries')]] },
       `Huebang 👑 ${t('vt_imp')} ✓\n🔮 ${rooms() + 1}/${rooms() + 1} · ★ ${totalStars()}\n${t('sc_beat')} ${SITE}`);
@@ -153,7 +153,7 @@ const Vt = (() => {
   }
   function mapBand() {                           // the card at the very top of the level map
     const o = open(); return `<button class="${o ? 'rb' : 'sec'} fbtn" data-vault="1">${o ? t('play') : '🔒'}</button><b>🔮 ${t('vt_name')}</b><span class="small">${o ? t('vt_sub') : t('vt_lock', { n: LAST_LEVEL, s: VAULT_STARS })}</span>` +
-      (o ? `<span class="small">${t('vt_prog', { a: roomsDone(), b: rooms() })}</span>` : `<div class="bar"><i style="width:${Math.round(Math.min(1, (cleared() / LAST_LEVEL + Math.min(1, totalStars() / VAULT_STARS)) / 2) * 100)}%"></i></div><span class="small">✓ ${cleared()} / ${LAST_LEVEL} · ★ ${Math.min(totalStars(), VAULT_STARS)} / ${VAULT_STARS}</span>`);
+      (o ? `<span class="small">${t('vt_prog', { k: roomsDone(), b: rooms() })}</span>` : `<div class="bar"><i style="width:${Math.round(Math.min(1, (cleared() / LAST_LEVEL + Math.min(1, totalStars() / VAULT_STARS)) / 2) * 100)}%"></i></div><span class="small">✓ ${cleared()} / ${LAST_LEVEL} · ★ ${Math.min(totalStars(), VAULT_STARS)} / ${VAULT_STARS}</span>`);
   }
   function wire() {
     cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);

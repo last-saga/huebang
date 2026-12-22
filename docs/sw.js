@@ -1,6 +1,6 @@
 // Offline cache for the web version. On every release change the version here AND in the five ?v= script links in index.html (npm run build checks that they match).
-const VERSION = 'huebang-1.8.1';
-const FILES = ['./', './index.html', './music.js?v=1.8.1', './share.js?v=1.8.1', './trial.js?v=1.8.1', './game.js?v=1.8.1', './lang.js?v=1.8.1', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/icon-180.png'];
+const VERSION = 'huebang-1.8.2';
+const FILES = ['./', './index.html', './music.js?v=1.8.2', './share.js?v=1.8.2', './trial.js?v=1.8.2', './game.js?v=1.8.2', './lang.js?v=1.8.2', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/icon-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
