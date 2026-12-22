@@ -131,6 +131,14 @@ workflows:
           cat > /tmp/mkkey.py <<'PY'
           import json, os, re, textwrap
           raw0 = os.environ["APP_STORE_CONNECT_PRIVATE_KEY"]
+          if os.path.isfile(raw0.strip()):
+              print("APP_STORE_CONNECT_PRIVATE_KEY is a file path; reading the key file")
+              raw0 = open(raw0.strip()).read()
+          elif raw0.startswith("@file:") and os.path.isfile(raw0[6:].strip()):
+              print("APP_STORE_CONNECT_PRIVATE_KEY is an @file reference; reading the key file")
+              raw0 = open(raw0[6:].strip()).read()
+          else:
+              print("not a file path; prefix:", raw0[:5] if raw0[:1] in "@/~$" else "(hidden)")
           print("shape: len", len(raw0), "newlines", raw0.count(chr(10)), "escaped", raw0.count(chr(92) + "n"), "header", raw0.strip()[:27] if raw0.strip().startswith("-----") else "none", "spaces", raw0.count(" "))
           raw = raw0.replace("\\n", "\n")
           body = re.sub(r"-----(BEGIN|END) [A-Z ]*-----", "", raw)
