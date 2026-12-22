@@ -1177,7 +1177,7 @@ function startDaily() {
   const no = todayNo();
   if (S.daily && S.daily.no === no) { showDailyResult(); return; }
   const c = dailyCfg(no);
-  showIntroCard({ chap: t('daily_chap', { n: no, taps: c.taps }), title: `${c.theme.icon} ${c.theme.name}`, teach: c.theme.rule,
+  showIntroCard({ chap: t('daily_chap', { n: no, taps: c.taps }), title: `${c.theme.icon} ${c.theme.name}`, teach: c.theme.rule + ' ' + t('how_basic', { n: c.taps }),
     goals: `<div><span>${t('daily_goal')}</span><span></span></div>`, play: () => { G = makeRound(c); goalsMet = []; only(null); hint(true, t('h_tap')); updHud(); } });
 }
 function finishDaily() {
@@ -1257,9 +1257,10 @@ function goalRows(goals, vals) {
 function showIntroCard(o) {
   $('inChap').textContent = o.chap; $('inTitle').textContent = o.title; $('inGoals').innerHTML = o.goals;
   $('inTeach').textContent = o.teach || ''; $('inTeach').classList.toggle('hide', !o.teach);
+  $('inHow').innerHTML = o.how || ''; $('inHow').classList.toggle('hide', !o.how); $('inPlay').textContent = t(o.playKey || 'play');
   $('inLegend').innerHTML = o.legend || ''; $('inLegend').classList.toggle('hide', !o.legend);
   $('inPlay').onclick = () => { audioOn(); startMusic(); o.play(); };
-  $('inBack').onclick = o.back || menu; $('inBack').textContent = t(o.back ? 'map' : 'menu');
+  $('inBack').onclick = o.back || menu; $('inBack').textContent = t(o.backKey || (o.back ? 'map' : 'menu'));
   only('intro');
 }
 function showIntro(L) {
@@ -1267,6 +1268,7 @@ function showIntro(L) {
   let teach = teachFor(L); if (!teach && L === ch.to) teach = t('teach_finale', { name: ch.name });
   if (!teach && c.role === 'super') teach = t('teach_super');
   if (!teach && c.hard) teach = t('teach_hard');
+  if (!teach) teach = t('how_basic', { n: c.taps });
   const ws = Math.min(S.winStreak || 0, 3);
   if (ws >= 3) teach = (teach ? teach + ' ' : '') + t('ws', { n: ws }) + ' ' + t('ws1');
   const tapsNow = c.taps;

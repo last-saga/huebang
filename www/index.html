@@ -91,6 +91,10 @@
   @keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.9}}
   #menu .brand{transform:scale(calc(1 + var(--beat,0) * .045));filter:drop-shadow(0 0 calc(var(--beat,0) * 18px) rgba(255,255,255,.35))}
   body.calm #menu .brand{transform:none;filter:none}
+  .inh{width:100%;max-width:320px;text-align:start;font-size:14px;font-weight:900;color:#ffd23f;margin-bottom:-6px}
+  .how{width:100%;max-width:320px;display:flex;flex-direction:column;gap:7px} .how>div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;text-align:start;background:rgba(255,255,255,.08);border-radius:14px;padding:8px 12px 8px 8px;font-size:14px;line-height:1.38;font-weight:650;color:#ece9ff} .how b{color:#fff}
+  .how img{width:38px;height:38px} .how .em{font-size:25px;text-align:center} .how .sqs{display:flex;flex-wrap:wrap;gap:3px;justify-content:center} .how .sqs i,.sqrow i{width:14px;height:14px;border-radius:50%} .sqrow{display:flex!important;justify-content:flex-start!important;gap:7px!important;align-items:center;font-size:13px} .sqrow i{width:20px;height:20px}
+  .trbar button.sec.ask{min-width:46px;width:46px;padding:11px 0;font-weight:900}
   .legend{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
   .lgrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
   .lgrow span{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border-radius:99px;padding:3px 12px 3px 3px;font-size:13px;font-weight:800;color:#e9e7ff}
@@ -180,7 +184,7 @@
   </div>
   <button class="pausebtn hide" id="bPause" aria-label="Pause">❚❚</button>
   <div class="hint" id="hint"></div>
-  <div class="trbar hide" id="trBar"><button class="sec" id="trUndo"><span>↶</span> <span data-i18n="vt_undo">Undo</span></button><button class="sec" id="trRe"><span>⟲</span> <span data-i18n="vt_restart">Start over</span></button></div>
+  <div class="trbar hide" id="trBar"><button class="sec ask" id="trAsk" aria-label="How to play">?</button><button class="sec" id="trUndo"><span>↶</span> <span data-i18n="vt_undo">Undo</span></button><button class="sec" id="trRe"><span>⟲</span> <span data-i18n="vt_restart">Start over</span></button></div>
   <div class="toast" id="toast"></div>
 
   <div class="ov hide" id="menu">
@@ -209,9 +213,12 @@
   <div class="ov hide" id="intro">
     <div class="small" id="inChap"></div>
     <div class="logo" style="font-size:42px" id="inTitle">Level 1</div>
-    <div class="teach hide" id="inTeach"></div>
-    <div class="legend hide" id="inLegend"></div>
+    <div class="inh">🎯 <span data-i18n="hp_goal_t">The goal</span></div>
     <div class="glist" id="inGoals"></div>
+    <div class="inh">👆 <span data-i18n="how_to_play">How to play</span></div>
+    <div class="teach hide" id="inTeach"></div>
+    <div class="how hide" id="inHow"></div>
+    <div class="legend hide" id="inLegend"></div>
     <button class="rb" id="inPlay" data-i18n="play">Play</button>
     <button class="sec" id="inBack">Map</button>
   </div>
@@ -322,10 +329,10 @@
     <div id="mapScroll"><div id="mapInner"></div></div>
   </div>
 </div></div>
-<script src="lang.js?v=1.8.2"></script>
-<script src="music.js?v=1.8.2"></script>
-<script src="share.js?v=1.8.2"></script>
-<script src="trial.js?v=1.8.2"></script>
-<script src="game.js?v=1.8.2"></script>
+<script src="lang.js?v=1.8.3"></script>
+<script src="music.js?v=1.8.3"></script>
+<script src="share.js?v=1.8.3"></script>
+<script src="trial.js?v=1.8.3"></script>
+<script src="game.js?v=1.8.3"></script>
 </body>
 </html>

@@ -137,8 +137,21 @@ const Vt = (() => {
     const c = done(rooms()); $('vtImp').className = 'vimp ' + (c ? 'done' : all ? 'cur' : 'lock'); $('vtImp').innerHTML = `<b>${c ? '👑' : all ? '💀' : '🔒'} ${t('vt_imp')}</b><small>${c ? t('vt_imp_done') : all ? t('vt_imp_sub') : t('vt_imp_lock', { k: n, b: rooms() })}</small>`;
     if (!s.seen) { s.seen = true; save(); } $('trBar').classList.add('hide'); only('vault'); back(false);
   }
-  function back(im) { G = makeRound({ mode: 'attract', chapter: 11, seed: 3, n: 0, colors: 3, taps: 0, speed: 0 }); G.vt = { imp: im }; sock = []; }
-  function enter(i) { if (!canPlay(i) && !done(i)) return; audioOn(); startMusic(); start(i); }
+  function back(im) { hint(false); G = makeRound({ mode: 'attract', chapter: 11, seed: 3, n: 0, colors: 3, taps: 0, speed: 0 }); G.vt = { imp: im }; sock = []; }
+  /* the card before every room: what to do, how the sparks work, and only the special bubbles that are on this board */
+  function card(i, live) {
+    const d = VAULT[i], has = f => d.b.some(f), im = imp(i), pic = id => `<img alt="" src="${legendIcon(id)}">`, em = x => `<span class="em">${x}</span>`, cs = [...new Set(d.q.filter(q => q !== V_WHITE))], rows = [];
+    const add = (a, b) => rows.push(`<div>${a}<span>${b}</span></div>`);
+    add(em('👆'), t('vt_h_aim')); add(`<span class="sqs">${cs.map(q => `<i style="background:${colOf(q)}"></i>`).join('')}</span>`, t('vt_h_color')); if (d.q.includes(V_WHITE)) add('<span class="sqs"><i style="background:#fff"></i></span>', t('vt_h_white'));
+    add(em('⛓️'), t('hp_ring')); if (has(b => b[2] === SHADOW)) add(pic('shadow'), t('vt_h_shadow')); if (has(b => b[3])) add(pic('ice'), t('hp_ice'));
+    if (has(b => b[2] >= 4 && b[2] <= 6)) { add(pic('gem'), t('hp_gem')); add(em('🎨'), t('hp_mix')); } if (has(b => b[2] === RAINBOW)) add(pic('rainbow'), t('hp_rainbow')); if (has(b => b[4])) add(pic('paint'), t('hp_paint'));
+    if (has(b => b[7] >= 0)) add(pic('portal'), t('hp_portal')); if (has(b => b[5])) add(pic('lock'), t('hp_lock')); add(em(im ? '💀' : '↶'), t(im ? 'vt_h_noundo' : 'vt_h_undo'));
+    showIntroCard({ chap: '🔮 ' + t('vt_name'), title: im ? t('vt_imp') : t('vt_room', { n: i + 1 }), how: rows.join(''), playKey: live ? 'resume' : 'play', backKey: 'vt_rooms_btn', back: lobby,
+      goals: `<div><span>${t('vt_goal', { n: d.q.length })}</span></div><div class="sqrow"><span>${t('vt_order')}:</span>${d.q.map(q => `<i style="background:${colOf(q)}"></i>`).join('')}</div>`,
+      play: () => { if (live) { only(null); bar(); } else start(i); } });
+    if (!live) { $('trBar').classList.add('hide'); back(im); } $('intro').scrollTop = 0;
+  }
+  function enter(i) { if (!canPlay(i) && !done(i)) return; audioOn(); startMusic(); card(i); }
   function end() {
     const g = G, i = g.cfg.room, ok = !left(g) && !g.shadowPops, im = g.cfg.imp, first = ok && !done(i); if (first) { st().done[i] = 1; if (im) st().crown = todayNo(); save(); }
     fanfare(ok ? 3 : 0); const last = ok && !im && roomsDone() >= rooms();
@@ -148,7 +161,7 @@ const Vt = (() => {
     if (ok && im) CARD.show($('vrCard'), { tag: '🔮 ' + t('vt_name'), big: t('vt_imp'), sub: '✓ ' + t('vt_solved'), icon: '👑', bg: ['#4a0f2a', '#0a0208'], tint: '#a3173f', stats: [[rooms() + 1 + '/' + (rooms() + 1), '🔮 ' + t('vt_rooms')], [totalStars(), '★'], [st().tries, '🎯 ' + t('vt_tries')]] },
       `Huebang 👑 ${t('vt_imp')} ✓\n🔮 ${rooms() + 1}/${rooms() + 1} · ★ ${totalStars()}\n${t('sc_beat')} ${SITE}`);
     let nx = -1; for (let j = 0; j <= rooms(); j++) if (!done(j) && canPlay(j)) { nx = j; break; }
-    $('vrGo').textContent = !ok ? t('try_again') : nx < 0 ? t('vt_name') : imp(nx) ? '💀 ' + t('vt_imp') : t('vt_next'); $('vrGo').onclick = () => !ok ? start(i) : nx < 0 ? lobby() : start(nx);
+    $('vrGo').textContent = !ok ? t('try_again') : nx < 0 ? t('vt_name') : imp(nx) ? '💀 ' + t('vt_imp') : t('vt_next'); $('vrGo').onclick = () => !ok ? start(i) : nx < 0 ? lobby() : card(nx);
     only('vaultres'); if (ok) confetti($('vaultres'), im ? 110 : 44);
   }
   function mapBand() {                           // the card at the very top of the level map
@@ -157,10 +170,10 @@ const Vt = (() => {
   }
   function wire() {
     cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    $('trUndo').onclick = undo; $('trRe').onclick = () => { if (!G.busy && !G.over) start(idx); };
+    $('trAsk').onclick = () => { if (!G.busy && !G.over) card(idx, true); }; $('trUndo').onclick = undo; $('trRe').onclick = () => { if (!G.busy && !G.over) start(idx); };
     $('vtGrid').addEventListener('click', e => { const b = e.target.closest('.vr'); if (b) enter(+b.dataset.v); }); $('vtImp').onclick = () => enter(rooms());
     $('vtBack').onclick = menu; $('vrBack').onclick = lobby; $('bVault').onclick = () => { audioOn(); startMusic(); lobby(); }; $('vrShare').onclick = () => CARD.send($('vrShare'), t('share_result'));
     if (location.hash === '#kasa') { preview = true; S.vault = { done: {}, tries: 0, seen: true }; }                                  // try-out link: opens the vault without touching the saved game
   }
-  return { open, start, undo, fire, resolved, hud, down, backdrop, under, over, lobby, end, mapBand, wire, bar, left, imp, get preview() { return preview; }, crown: () => done(rooms()), clearAim: () => { aim = null; } };
+  return { open, start, undo, fire, resolved, hud, down, backdrop, under, over, lobby, card, end, mapBand, wire, bar, left, imp, get preview() { return preview; }, crown: () => done(rooms()), clearAim: () => { aim = null; } };
 })();
