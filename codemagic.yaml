@@ -149,6 +149,8 @@ workflows:
           print("key lines:", pem.count("\n"), "body chars:", len(body))
           PY
           python3 /tmp/mkkey.py
+      - name: Update fastlane
+        script: gem install fastlane --no-document -v ">= 2.243.0"
       - name: Upload store page
         script: |
           fastlane --version | tail -2
