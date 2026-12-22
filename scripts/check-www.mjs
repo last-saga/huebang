@@ -34,4 +34,11 @@ if (!/user-scalable\s*=\s*no|maximum-scale\s*=\s*1/.test(html)) {
   console.warn("⚠ viewport meta does not disable zoom (add user-scalable=no) — pinch-zoom makes the app feel like a web page.");
 }
 
+const swv = /VERSION = 'huebang-([\d.]+)'/.exec(readFileSync(join(root, "www", "sw.js"), "utf8"))?.[1];
+const vs = [...new Set([...html.matchAll(/\.js\?v=([\d.]+)/g)].map((m) => m[1]))];
+if (vs.length !== 1 || vs[0] !== swv) {
+  console.error(`✖ version mismatch: sw.js ${swv}, index.html ${vs.join(", ")}`);
+  process.exit(1);
+}
+
 console.log("✓ www/index.html ready (" + (html.length / 1024).toFixed(1) + " KB).");
