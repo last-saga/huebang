@@ -109,3 +109,39 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: false   # upload only; internal testers need no Beta App Review
+
+  # Store page: texts in 8 App Store languages, screenshots (iPhone 6.9" and iPad 13"), categories
+  # and copyright, from fastlane/. Updates the version in "Prepare for Submission"; it uploads no build
+  # and does not submit for review. App Review contact details are entered in App Store Connect, not here.
+  store-metadata:
+    name: Huebang App Store page (fastlane deliver)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: SimtinWorld ASC
+    environment:
+      vars:
+        STORE_VERSION: "1.0"
+    scripts:
+      - name: API key file for fastlane
+        script: |
+          for v in APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_KEY_IDENTIFIER APP_STORE_CONNECT_PRIVATE_KEY; do
+            if [ -z "${!v}" ]; then echo "Missing $v"; else echo "$v is set"; fi
+          done
+          python3 -c 'import json,os; json.dump({"key_id":os.environ["APP_STORE_CONNECT_KEY_IDENTIFIER"],"issuer_id":os.environ["APP_STORE_CONNECT_ISSUER_ID"],"key":os.environ["APP_STORE_CONNECT_PRIVATE_KEY"],"in_house":False},open("/tmp/asc_key.json","w"))'
+      - name: Upload store page
+        script: |
+          fastlane --version | tail -2
+          fastlane deliver \
+            --api_key_path /tmp/asc_key.json \
+            --app_identifier com.huebang.game \
+            --platform ios \
+            --app_version "$STORE_VERSION" \
+            --metadata_path fastlane/metadata \
+            --screenshots_path fastlane/screenshots \
+            --skip_binary_upload true \
+            --overwrite_screenshots true \
+            --submit_for_review false \
+            --automatic_release false \
+            --run_precheck_before_submit false \
+            --force true

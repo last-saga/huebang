@@ -1,0 +1,32 @@
+Tek dokunuş. Tek kıvılcım. Bütün tahtanın renk renk parlamasını izle.
+
+Huebang bir renk zinciri bulmacası. Bir kez dokun, kıvılcım başlasın: halkalar kendi renklerinde patlar ve sıradakileri tetikler. Kırmızı, mavi ve sarı halkalar kesiştiğinde mor, yeşil ve turuncuya karışır, zincirine yeni yollar açar. Gökkuşağı baloncukları dokunduğu her şeyi patlatır.
+
+Her bölüm tek bir soru sorar: en uzun zincir için kıvılcımın nereye düşmeli?
+
+NASIL OYNANIR
+• Kıvılcımını yerleştirmek için tahtaya dokun
+• Halkalar kendi renginde patlar ve zinciri bir sonrakine aktarır
+• Kırmızı, mavi ve sarı kesiştikleri yerde yeni renklere karışır
+• Üç hedefin hepsini tamamla, bölümü geç; üç yıldız için daha yüksek puan yap
+• Her bölümün kendi yardımcısı var: hedef tut, bomba, prizma, şimşek, ekstra dokunuş ve daha fazlasını kazan
+
+İÇİNDE NELER VAR
+• 12 dünyada 300 bölüm
+• Her gün yeni bir Günün Bulmacası, herkes için aynı bulmaca
+• Günlük sonucunu çözümü ele vermeyen bir emoji kartıyla paylaş, serini sürdür
+• Her dünyada Sonsuz mod: durmadan patlatmak isteyenler için
+• Öğrenmesi kolay, sürprizlerle dolu renk karıştırma
+• Renk körlüğü modu: her rengi rahatça ayırt et
+• Türkçe dahil 7 dilde oynanır
+
+İSTEDİĞİN GİBİ OYNA
+• Tamamen çevrimdışı oynanır: uçakta, metroda, her yerde
+• Hesap yok, kayıt yok
+• Kısa bir mola için hızlı bölümler ya da tek oturumda bütün bir dünya
+• Her patlamada hafif titreşim
+
+Huebang hızlı düşünmek ve sakin anlar için: planlamak için birkaç saniye, tek dokunuş ve ardından bir renk şelalesi.
+
+İlerlemen cihazında saklanır. Huebang kişisel veri toplamaz.
+Gizlilik politikası: https://last-saga.github.io/huebang/privacy.html
