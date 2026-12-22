@@ -7,6 +7,16 @@
 <title>Huebang</title>
 <meta name="claude:search" content="Huebang, a one-tap colour chain-reaction puzzle game. Tap to spark a chain: red, blue and yellow rings pop their own colour, crossing rings mix into purple, green or orange, and rainbow bubbles pop everything. 150 levels in seven worlds (ice, paint, shadow, magnet, still water), a shared daily puzzle with an emoji share card and streak, and an endless mode per world. Neon bubbles on deep night colours.">
 <meta name="description" content="One tap. Colours chain and mix. A daily puzzle, 150 levels in seven worlds and endless modes.">
+<link rel="canonical" href="https://huebang.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Huebang">
+<meta property="og:url" content="https://huebang.com/">
+<meta property="og:title" content="Huebang: one tap, colours chain and mix">
+<meta property="og:description" content="A new puzzle every day. How many bubbles can you pop?">
+<meta property="og:image" content="https://huebang.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -60,6 +70,8 @@
   .stat{display:flex;gap:18px;justify-content:center;font-weight:800}
   .stat div{display:flex;flex-direction:column;align-items:center;font-size:24px}
   .stat small{font-size:11px;color:var(--dim);letter-spacing:.06em}
+  canvas.scard{position:static;flex:none;width:min(100%,42vh,352px);height:auto;aspect-ratio:4/5;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.12)}
+  .srow{display:flex;gap:10px;justify-content:center;width:min(100%,300px)} .srow button.sec{width:auto;min-width:0;flex:1 1 0;font-size:14px;padding:11px 8px}
   pre.card{font-family:inherit;background:rgba(255,255,255,.06);border-radius:14px;padding:12px 16px;margin:0;font-size:16px;line-height:1.35;
     text-align:start;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
   .stars{font-size:46px;letter-spacing:6px;line-height:1}
@@ -167,16 +179,10 @@
   </div>
 
   <div class="ov hide" id="result">
-    <div class="small" id="resTitle">Daily</div>
-    <div class="logo" style="font-size:44px" id="resBig">0 / 45</div>
-    <div class="stat">
-      <div id="rScore">0<small data-i18n="score">score</small></div>
-      <div id="rChain">0<small data-i18n="best_chain">best chain</small></div>
-      <div id="rStreak">0<small data-i18n="streak">streak</small></div>
-    </div>
+    <canvas class="scard" id="card" role="img"></canvas>
     <div class="small" id="resMile"></div>
-    <pre class="card" id="card"></pre>
     <button class="rb" id="bShare" data-i18n="share_result">Share result</button>
+    <div class="srow"><button class="sec" id="bCopy" data-i18n="copy_text">Copy text</button><button class="sec" id="bSave" data-i18n="save_img">Save picture</button></div>
     <button class="sec" id="bAfter" data-i18n="play_levels">Play levels</button>
     <button class="sec" id="resMenu" data-i18n="menu">Menu</button>
     <div class="small" id="nextL"></div>
@@ -212,12 +218,10 @@
   </div>
 
   <div class="ov hide" id="flowres">
-    <div class="small" id="frTitle">Endless</div>
-    <div class="logo" style="font-size:52px" id="frScore">0</div>
-    <div class="sub" id="frSub"></div>
-    <pre class="card" id="frCard"></pre>
+    <canvas class="scard" id="frCard" role="img"></canvas>
     <button class="rb" id="frAgain" data-i18n="play_again">Play again</button>
-    <button class="sec" id="frShare" data-i18n="share_score">Share score</button>
+    <button class="rb" id="frShare" data-i18n="share_score">Share score</button>
+    <div class="srow"><button class="sec" id="frCopy" data-i18n="copy_text">Copy text</button><button class="sec" id="frSave" data-i18n="save_img">Save picture</button></div>
     <button class="sec" id="frMenu" data-i18n="endless_worlds">Endless worlds</button>
   </div>
 
@@ -284,6 +288,7 @@
 </div></div>
 <script src="lang.js"></script>
 <script src="music.js"></script>
+<script src="share.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

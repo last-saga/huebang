@@ -4,6 +4,7 @@
 const LANGS = [['en', 'English'], ['tr', 'Türkçe'], ['es', 'Español'], ['ar', 'العربية'], ['ru', 'Русский'], ['zh', '中文'], ['ja', '日本語']];
 const STR = {
 en: {
+  sc_beat: 'Can you beat me?', sc_mixes: 'mixes', sc_pops: 'bubbles', copy_text: 'Copy text', save_img: 'Save picture',
   tagline: 'One tap. Colours chain and mix.', levels: 'Levels', endless: 'Endless ∞',
   score: 'score', best_chain: 'best chain', streak: 'streak', share_result: 'Share result', play_levels: 'Play levels', menu: 'Menu',
   play: 'Play', map: 'Map', retry: 'Retry', skip: 'Skip level →',
@@ -147,6 +148,7 @@ en: {
   rs_cancel: "Cancel"
 },
 tr: {
+  sc_beat: 'Beni geçebilir misin?', sc_mixes: 'karışım', sc_pops: 'balon', copy_text: 'Metni kopyala', save_img: 'Resmi kaydet',
   tagline: 'Tek dokunuş. Renkler zincirlenir ve karışır.', levels: 'Seviyeler', endless: 'Sonsuz ∞',
   score: 'puan', best_chain: 'en uzun zincir', streak: 'seri', share_result: 'Sonucu paylaş', play_levels: 'Seviyelere git', menu: 'Menü',
   play: 'Oyna', map: 'Harita', retry: 'Tekrar oyna', skip: 'Seviyeyi atla →',
@@ -290,6 +292,7 @@ tr: {
   rs_cancel: "Vazgeç"
 },
 es: {
+  sc_beat: '¿Puedes superarme?', sc_mixes: 'mezclas', sc_pops: 'burbujas', copy_text: 'Copiar texto', save_img: 'Guardar imagen',
   tagline: 'Un toque. Los colores se encadenan y se mezclan.', levels: 'Niveles', endless: 'Infinito ∞',
   score: 'puntos', best_chain: 'mejor cadena', streak: 'racha', share_result: 'Compartir resultado', play_levels: 'Ir a niveles', menu: 'Menú',
   play: 'Jugar', map: 'Mapa', retry: 'Repetir', skip: 'Saltar nivel →',
@@ -433,6 +436,7 @@ es: {
   rs_cancel: "Cancelar"
 },
 ar: {
+  sc_beat: 'هل يمكنك التفوق عليّ؟', sc_mixes: 'المزج', sc_pops: 'الفقاعات', copy_text: 'انسخ النص', save_img: 'احفظ الصورة',
   tagline: 'لمسة واحدة. الألوان تتسلسل وتمتزج.', levels: 'المراحل', endless: 'بلا نهاية ∞',
   score: 'النقاط', best_chain: 'أطول سلسلة', streak: 'السلسلة اليومية', share_result: 'شارك النتيجة', play_levels: 'إلى المراحل', menu: 'القائمة',
   play: 'العب', map: 'الخريطة', retry: 'أعد المحاولة', skip: 'تخطَّ المرحلة ←',
@@ -576,6 +580,7 @@ ar: {
   rs_cancel: "إلغاء"
 },
 ru: {
+  sc_beat: 'Сможешь лучше?', sc_mixes: 'смеси', sc_pops: 'пузыри', copy_text: 'Копировать текст', save_img: 'Сохранить картинку',
   tagline: 'Одно касание. Цвета сцепляются и смешиваются.', levels: 'Уровни', endless: 'Без конца ∞',
   score: 'очки', best_chain: 'лучшая цепочка', streak: 'серия', share_result: 'Поделиться', play_levels: 'К уровням', menu: 'Меню',
   play: 'Играть', map: 'Карта', retry: 'Ещё раз', skip: 'Пропустить уровень →',
@@ -719,6 +724,7 @@ ru: {
   rs_cancel: "Отмена"
 },
 zh: {
+  sc_beat: '你能超过我吗？', sc_mixes: '混色', sc_pops: '泡泡', copy_text: '复制文字', save_img: '保存图片',
   tagline: '轻点一下，颜色连锁又混合。', levels: '关卡', endless: '无尽模式 ∞',
   score: '得分', best_chain: '最长连锁', streak: '连续天数', share_result: '分享结果', play_levels: '去闯关', menu: '菜单',
   play: '开始', map: '地图', retry: '重玩', skip: '跳过本关 →',
@@ -862,6 +868,7 @@ zh: {
   rs_cancel: "取消"
 },
 ja: {
+  sc_beat: 'この記録を超えられる？', sc_mixes: 'ミックス', sc_pops: 'バブル', copy_text: 'テキストをコピー', save_img: '画像を保存',
   tagline: 'ワンタップで、色がつながり、まざる。', levels: 'レベル', endless: 'エンドレス ∞',
   score: 'スコア', best_chain: '最長チェーン', streak: '連続日数', share_result: '結果をシェア', play_levels: 'レベルへ', menu: 'メニュー',
   play: 'プレイ', map: 'マップ', retry: 'もう一度', skip: 'スキップ →',

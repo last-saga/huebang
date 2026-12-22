@@ -29,4 +29,4 @@ Huebangは色の連鎖反応パズルです。1回タップしてスパークを
 Huebangは、すばやく考えたいときにも、ひと息つきたいときにも。数秒で作戦を立てて、ワンタップで色の滝を。
 
 進行状況は端末に保存されます。Huebangは個人データを収集しません。
-プライバシーポリシー：https://last-saga.github.io/huebang/privacy.html
+プライバシーポリシー：https://huebang.com/privacy.html

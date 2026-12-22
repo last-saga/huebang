@@ -1187,14 +1187,14 @@ function finishDaily() {
 function shareText(d) {
   const rows = d.taps.map(p => { if (!p.length) return '⬛'; const k = Math.min(12, p.length), out = [];
     for (let i = 0; i < k; i++) out.push(EMOJI[p[Math.floor(i * p.length / k)]]); return out.join('') + (p.length > 12 ? ' +' + (p.length - 12) : ''); });
-  return `Huebang #${d.no} ${d.icon || ''} ${d.popped}/${d.n}${d.popped === d.n ? ' 🏆' : ''}\n${rows.join('\n')}\n⛓️ ${d.bestChain} · 🎨 ${d.mixes || 0} · 🔥 ${currentStreak()}\nhuebang.app`;
+  return `Huebang #${d.no} ${d.icon || ''} ${d.popped}/${d.n}${d.popped === d.n ? ' 🏆' : ''}\n${rows.join('\n')}\n⛓️ ${d.bestChain} · 🎨 ${d.mixes || 0} · 🔥 ${currentStreak()}\n${t('sc_beat')} ${SITE}`;
 }
 function showDailyResult() {
   const d = S.daily; if (!G) attract(0); G.over = true;
-  $('resTitle').textContent = t('daily_btn', { icon: d.icon || '', n: d.no });
-  $('resBig').textContent = d.popped + ' / ' + d.n + (d.popped === d.n ? ' 🏆' : '');
-  $('rScore').firstChild.textContent = d.score; $('rChain').firstChild.textContent = d.bestChain; $('rStreak').firstChild.textContent = currentStreak();
-  $('card').textContent = shareText(d); only('result'); tickNext();
+  const st0 = currentStreak();
+  CARD.show($('card'), { tag: t('daily_btn', { icon: d.icon || '', n: d.no }), big: d.popped + ' / ' + d.n, sub: d.popped === d.n ? '🏆 ' + t('r_perfect') : '', rows: d.taps, bg: ['#17183a', '#0b0d1f'], tint: '#3b3a9a',
+    stats: [[d.score, t('score')], [d.bestChain, '⛓️ ' + t('best_chain')], [d.mixes || 0, '🎨 ' + t('sc_mixes')], [st0, '🔥 ' + t('streak')]] }, shareText(d));
+  only('result'); tickNext();
   const st = currentStreak(); $('resMile').textContent = [3, 7, 14, 30, 50, 100].includes(st) ? t('milestone', { n: st }) + (st === 7 ? ' ' + t('freeze_earned') : '') : '';
 }
 function tickNext() {
@@ -1208,12 +1208,6 @@ async function copyText(txt, btn, label) {
     catch (e2) { btn.textContent = t('select_card'); } }
   setTimeout(() => btn.textContent = label, 1800);
 }
-async function share(txt, btn, label) {
-  try { const Sh = nativePlugin('Share');
-    if (Sh) { await Sh.share({ text: txt }); return; } if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  copyText(txt, btn, label);
-}
-
 /* ---------- level map ---------- */
 let curLevel = 1;
 function openMap(focus) {
@@ -1433,10 +1427,10 @@ function startFlow(ci) { G = makeRound(flowCfg(ci)); only(null); hint(true, t('f
 function finishFlow() {
   const ci = G.cfg.chapter, prev = S.flowBest[ci] || 0, best = G.score > prev;
   if (best) { S.flowBest[ci] = G.score; saveState(); fanfare(3); setTimeout(() => confetti($('flowres'), 50), 100); }
-  $('frTitle').textContent = t('f_title', { icon: CHAPTERS[ci].icon, name: CHAPTERS[ci].name });
-  $('frScore').textContent = G.score;
-  $('frSub').textContent = !prev ? t('f_first') : best ? t('f_newbest', { n: prev }) : t('f_togo', { b: prev, n: prev - G.score });
-  $('frCard').textContent = `Huebang ∞ ${CHAPTERS[ci].icon} ${G.score}${best ? ' 🏅' : ''}\n💥 ${G.popped} · ⛓️ ${G.bestChain} · 🎨 ${G.mixes}\nhuebang.app`;
+  const ch = CHAPTERS[ci], sub = !prev ? t('f_first') : best ? t('f_newbest', { n: prev }) : t('f_togo', { b: prev, n: prev - G.score });
+  CARD.show($('frCard'), { tag: t('f_title', { icon: ch.icon, name: ch.name }), big: String(G.score), sub: (best ? '🏅 ' : '') + sub, icon: ch.icon, bg: ch.bg, tint: ch.tint,
+    stats: [[G.popped, '💥 ' + t('sc_pops')], [G.bestChain, '⛓️ ' + t('best_chain')], [G.mixes, '🎨 ' + t('sc_mixes')]] },
+    `Huebang ∞ ${ch.icon} ${G.score}${best ? ' 🏅' : ''}\n💥 ${G.popped} · ⛓️ ${G.bestChain} · 🎨 ${G.mixes}\n${t('sc_beat')} ${SITE}`);
   $('frAgain').onclick = () => startFlow(ci);
   only('flowres');
 }
@@ -1499,13 +1493,15 @@ function wire() {
     SET[k] = !SET[k]; saveSettings(); openSettings(); });
   $('bAfter').onclick = () => openMap();
   $('resMenu').onclick = menu;
-  $('bShare').onclick = () => share(shareText(S.daily), $('bShare'), t('share_result'));
+  $('bShare').onclick = () => CARD.send($('bShare'), t('share_result'));
+  $('bCopy').onclick = () => CARD.copy($('bCopy'), t('copy_text')); $('frCopy').onclick = () => CARD.copy($('frCopy'), t('copy_text'));
+  ['bSave', 'frSave'].forEach(i => { $(i).onclick = CARD.save; $(i).classList.toggle('hide', !!nativePlugin('Share')); });     // in the app the share sheet saves pictures
   $('lrRetry').onclick = () => startLevel(curLevel);
   $('lrMap').onclick = () => openMap(curLevel);
   $('mBack').onclick = menu;
   $('fBack').onclick = menu;
   $('frMenu').onclick = openFlowPick;
-  $('frShare').onclick = () => share($('frCard').textContent, $('frShare'), t('share_score'));
+  $('frShare').onclick = () => CARD.send($('frShare'), t('share_score'));
   $('fList').addEventListener('click', e => { const b = e.target.closest('.frow'); if (!b) return; const i = +b.dataset.c;
     if (flowUnlocked(i)) { audioOn(); startFlow(i); } else try { b.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], 250); } catch (er) {} });
   $('mapInner').addEventListener('click', e => {

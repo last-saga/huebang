@@ -29,4 +29,4 @@ Huebang 是一款色彩连锁反应益智游戏。轻点一次放出火花，看
 Huebang 适合快速思考，也适合安静片刻：几秒钟规划，轻点一下，迎来一场色彩瀑布。
 
 你的进度保存在本设备上。Huebang 不收集个人数据。
-隐私政策：https://last-saga.github.io/huebang/privacy.html
+隐私政策：https://huebang.com/privacy.html

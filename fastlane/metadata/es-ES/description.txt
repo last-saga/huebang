@@ -29,4 +29,4 @@ JUEGA A TU MANERA
 Huebang está hecho para pensar rápido y para momentos tranquilos: unos segundos para planear, un toque y una cascada de color.
 
 Tu progreso se guarda en tu dispositivo. Huebang no recopila datos personales.
-Política de privacidad: https://last-saga.github.io/huebang/privacy.html
+Política de privacidad: https://huebang.com/privacy.html

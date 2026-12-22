@@ -66,5 +66,7 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves the picture of your result to your photos when you choose Save Image.</string>
 </dict>
 </plist>

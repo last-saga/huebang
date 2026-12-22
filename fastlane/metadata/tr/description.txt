@@ -29,4 +29,4 @@ NASIL OYNANIR
 Huebang hızlı düşünmek ve sakin anlar için: planlamak için birkaç saniye, tek dokunuş ve ardından bir renk şelalesi.
 
 İlerlemen cihazında saklanır. Huebang kişisel veri toplamaz.
-Gizlilik politikası: https://last-saga.github.io/huebang/privacy.html
+Gizlilik politikası: https://huebang.com/privacy.html

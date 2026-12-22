@@ -29,4 +29,4 @@ PLAY YOUR WAY
 Huebang is made for quick thinking and calm moments: a few seconds to plan, one tap, and a cascade of color.
 
 Your progress is saved on your device. Huebang does not collect personal data.
-Privacy policy: https://last-saga.github.io/huebang/privacy.html
+Privacy policy: https://huebang.com/privacy.html
