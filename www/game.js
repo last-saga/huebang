@@ -611,6 +611,7 @@ function beatK() {                               // 1 on a beat, decaying to 0: 
 }
 function wantedSong() {
   const c = G && G.cfg; if (!c) return 'theme';
+  if (c.mode === 'trial' || G.vt) return c.imp ? 'metal' : 'tension';
   if (c.mode === 'flow') return 'metal';                     // Overdrive: endless mode only
   return c.mode === 'level' && (c.hard || c.role === 'super') ? 'tension' : 'theme';   // the main theme everywhere else; Countdown on hard levels
 }
@@ -678,17 +679,20 @@ const S = {
   stars: store.get('stars', {}), flowBest: store.get('flowBest', {}),
   streak: store.get('streak', 0), best: store.get('bestStreak', 0), lastDaily: store.get('lastDaily', 0),
   freezes: store.get('freezes', 0), daily: store.get('dailyResult', null), seenTeach: store.get('seenTeach', {}),
-  tutorialDone: store.get('tutorialDone', false), winStreak: store.get('winStreak', 0), fails: store.get('fails', {}), skipped: store.get('skipped', {}), seen: store.get('seenTypes', {})
+  tutorialDone: store.get('tutorialDone', false), winStreak: store.get('winStreak', 0), fails: store.get('fails', {}), skipped: store.get('skipped', {}), seen: store.get('seenTypes', {}),
+  vault: store.get('vault', null)
 };
 function saveState() {
   store.set('stars', S.stars); store.set('flowBest', S.flowBest); store.set('streak', S.streak); store.set('bestStreak', S.best);
   store.set('seenTypes', S.seen); store.set('lastDaily', S.lastDaily); store.set('freezes', S.freezes); store.set('dailyResult', S.daily); store.set('seenTeach', S.seenTeach);
   store.set('tutorialDone', S.tutorialDone); store.set('winStreak', S.winStreak); store.set('fails', S.fails); store.set('skipped', S.skipped);
+  if (S.vault && !Vt.preview) store.set('vault', S.vault);
 }
 
 /* ---------- input ---------- */
 cv.addEventListener('pointerdown', e => {
   audioOn(); startMusic(); if (!G || G.over || G.paused || (G.tapsLeft <= 0 && !hasHelper(G)) || G.cfg.mode === 'attract') return;
+  if (G.cfg.mode === 'trial') { Vt.down(e); return; }
   if (G.busy && (G.cfg.mode !== 'flow' || G.t - (G.lastTap || 0) < 0.35)) return;   // endless: tap again mid-chain
   G.lastTap = G.t;
   const r = cv.getBoundingClientRect(), kx = cv.width / r.width, ky = cv.height / r.height;
@@ -813,7 +817,7 @@ function hits(r, b) {
 }
 function step(dt) {
   const g = G; g.t += dt;
-  const wantSlow = g.busy && g.chain >= 14 && !SET.calm ? 0.55 : 1; g.slow += (wantSlow - g.slow) * Math.min(1, dt * 4);
+  const wantSlow = g.busy && g.chain >= 14 && !SET.calm && g.cfg.mode !== 'trial' ? 0.55 : 1; g.slow += (wantSlow - g.slow) * Math.min(1, dt * 4);
   const d = dt * g.slow, flow = g.cfg.mode === 'flow';
   if (flow && !g.over) spawnFlow(g, d);
   // magnets pull for about a second
@@ -883,6 +887,7 @@ function step(dt) {
   if (g.busy && g.rings.length === 0 && g.magnets.length === 0 && !g.delayed.length) {      // tap resolved
     g.busy = false;
     if (flow) { hint(false); return; }
+    if (g.cfg.mode === 'trial') { Vt.resolved(g); return; }
     const left = remainingColour(g), helperLeft = hasHelper(g);
     if (left === 0 || (g.tapsLeft === 0 && !helperLeft)) { g.over = true; if (g.cfg.mode !== 'sim') setTimeout(finish, 650); }
     else hint(true, helperLeft ? t('h_helper') : g.tapsLeft === 1 ? t('h_last') : t('h_again'));
@@ -936,14 +941,14 @@ function drawGlyph(k, x, y, s) {               // colour-blind symbols
 function draw() {
   const g = G; cx.setTransform(1, 0, 0, 1, 0, 0);
   const ci = g.cfg.chapter || 0;
-  cx.drawImage(chapterBg(ci), 0, 0);
+  const vault = g.cfg.mode === 'trial' || !!g.vt; cx.drawImage(vault ? Vt.backdrop(!!(g.cfg.imp || (g.vt && g.vt.imp))) : chapterBg(ci), 0, 0);
   const beat = beatK(), heat = g.busy && !SET.calm ? Math.min(1, g.chain / 30) : 0;
   g.heat = (g.heat || 0) + (heat - (g.heat || 0)) * .08;
   fxLayers(ci, beat * .55, g.heat > .02 ? g.heat * .6 : 0, g.heatCol);   // full-screen glows live on GPU-composited layers, not the canvas
   const sh = SET.calm ? 0 : g.shake, sx = (Math.random() - .5) * sh, sy = (Math.random() - .5) * sh;
   cx.setTransform(scale, 0, 0, scale, offX + sx * scale, offY + sy * scale);
   cx.globalCompositeOperation = 'lighter';
-  ambient(ci, g.t);
+  if (vault) Vt.under(g); else ambient(ci, g.t);
   for (const m of g.magnets) { if (m.t > 1.1) continue; const k = 1 - m.t / 1.1;
     cx.strokeStyle = '#ffffff'; cx.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const rr = ((m.t * 220 + i * 55) % 165); cx.globalAlpha = .25 * k * (1 - rr / 165);
       cx.beginPath(); cx.arc(m.x, m.y, 170 - rr, 0, 6.283); cx.stroke(); } }
@@ -994,7 +999,7 @@ function draw() {
     if (b.t0 == null) b.t0 = g.t + (g.t < .3 && !SET.calm ? b.y / H * .5 + b.x / W * .1 : 0);   // boards ripple in from the top
     const born = Math.min(1, Math.max(0, (g.t - b.t0) / .34)); if (born <= 0) continue;
     const pop = born < 1 ? 1 + 2.2 * Math.pow(born - 1, 3) + 1.2 * Math.pow(born - 1, 2) : 1;        // ease-out-back
-    const pulse = (1 + Math.sin(b.ph) * .05) * (1 + beat * .045), rr = b.r * pulse * pop * (b.flash > 0 ? 1 + b.flash : 1);
+    const pulse = (1 + Math.sin(b.ph) * .05) * (1 + beat * .045), rr = b.r * (vault ? 1.2 : 1) * pulse * pop * (b.flash > 0 ? 1 + b.flash : 1);
     cx.globalAlpha = 1;
     if (b.pw) { drawHelperBubble(b, rr * (1 + Math.sin(b.ph * 2) * .06)); continue; }
     if (b.kind === RAINBOW) {
@@ -1065,7 +1070,7 @@ function draw() {
     else if (p.streak) { cx.strokeStyle = p.col; cx.lineWidth = 1.6 * k + .4; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * .05, p.y - p.vy * .05); cx.stroke(); }
     else { cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, 2.2 * k + .5, 0, 6.283); cx.fill(); } }
   cx.globalCompositeOperation = 'source-over';
-  drawCallout(g);
+  drawCallout(g); if (g.cfg.mode === 'trial') Vt.over(g);
   // floating chain numbers where bubbles pop
   if (g.floats && g.floats.length) {
     cx.textAlign = 'center';
@@ -1102,7 +1107,7 @@ function frame(ts) {
 }
 
 /* ---------- UI helpers ---------- */
-const OVERLAYS = ['menu', 'result', 'lvlres', 'intro', 'map', 'flowpick', 'flowres', 'settings', 'pause', 'help'];
+const OVERLAYS = ['menu', 'result', 'lvlres', 'intro', 'map', 'flowpick', 'flowres', 'settings', 'pause', 'help', 'vault', 'vaultres'];
 let helpFrom = 'menu';
 function openHelp(from) { helpFrom = from; only('help'); $('help').scrollTop = 0; }
 function only(id) {
@@ -1112,9 +1117,9 @@ function only(id) {
   $('bPause').classList.toggle('hide', !(id === null && G && G.cfg.mode !== 'attract'));
 }
 function openPause() {
-  if (!G || G.over || G.cfg.mode === 'attract') return; G.paused = true; if (ac) ac.suspend();
+  if (!G || G.over || G.cfg.mode === 'attract') return; G.paused = true; Vt.clearAim(); if (ac) ac.suspend();
   $('pSound').textContent = t('sound', { v: t(SET.sound ? 'on' : 'off') });
-  $('pRestart').textContent = t(G.cfg.mode === 'level' ? 'restart_level' : G.cfg.mode === 'flow' ? 'restart_run' : 'restart');
+  $('pRestart').textContent = t(G.cfg.mode === 'level' || G.cfg.mode === 'trial' ? 'restart_level' : G.cfg.mode === 'flow' ? 'restart_run' : 'restart');
   $('pRestart').classList.toggle('hide', G.cfg.mode === 'daily');
   only('pause');
 }
@@ -1129,6 +1134,7 @@ let goalsMet = [];
 function updHud(fromPop) {
   if (!G) return; const c = G.cfg;
   if (c.mode === 'attract') $('hud').style.visibility = 'hidden';
+  if (c.mode === 'trial') { Vt.hud(); return; }
   $('scoreL').textContent = G.score;
   if (c.mode === 'flow') {
     $('modeL').textContent = t('f_endless', { icon: CHAPTERS[c.chapter].icon }); $('progL').textContent = t('f_best', { n: S.flowBest[c.chapter] || 0 });
@@ -1156,6 +1162,7 @@ function attract(ci) { G = makeRound({ mode: 'attract', chapter: ci || 0, seed: 
 
 /* ---------- menu ---------- */
 function menu() {
+  $('bVault').classList.toggle('hide', !Vt.open()); $('bVault').textContent = (Vt.crown() ? '👑 ' : '🔮 ') + t('vt_name'); $('trBar').classList.add('hide');
   const no = todayNo(), played = S.daily && S.daily.no === no, th = dailyTheme(no);
   $('bDaily').textContent = played ? t('daily_done') : t('daily_btn', { icon: th.icon, n: no });
   $('dailyTheme').textContent = played ? t('daily_come') : t('daily_line', { name: th.name });
@@ -1216,7 +1223,7 @@ function openMap(focus) {
   const step = 96, head = 170, cur = unlocked();
   let y = 70; const ys = {}, bands = [];
   for (const ch of CHAPTERS) { const y0 = y; y += head; for (let L = ch.from; L <= ch.to; L++) { ys[L] = y; y += step; } bands.push({ ch, y0, y1: y - 40 }); }
-  const Hh = y + 20, X = L => 50 + 30 * Math.sin(L * 0.75), top = v => Hh - v;
+  const vy = y; y += 190; const Hh = y + 20, X = L => 50 + 30 * Math.sin(L * 0.75), top = v => Hh - v;
   let html = '';
   for (const b of bands) {
     const ch = b.ch, ci = CHAPTERS.indexOf(ch), open = cur >= ch.from, fl = flowUnlocked(ci);
@@ -1226,6 +1233,7 @@ function openMap(focus) {
       <b>${ch.icon} ${ch.name}</b><span class="small">${t('levels_range', { a: ch.from, b: ch.to, blurb: ch.blurb })}</span>
       ${open ? `<div class="bar"><i style="width:${Math.round(got / max * 100)}%"></i></div><span class="small">★ ${got} / ${max}</span>` : `<span class="small">${t('reach_level', { n: ch.from })}</span>`}</div>`;
   }
+  html += `<div class="band vband" style="top:0;height:${Hh - vy}px"></div><div class="bandhead vhead" style="top:26px">${Vt.mapBand()}</div>`;
   let path = ''; for (let L = 1; L <= LAST_LEVEL; L++) path += (L === 1 ? 'M' : 'L') + X(L).toFixed(2) + ' ' + top(ys[L]);
   html += `<svg style="position:absolute;left:0;top:0;width:100%;height:${Hh}px;pointer-events:none" viewBox="0 0 100 ${Hh}" preserveAspectRatio="none">
     <path d="${path}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
@@ -1393,7 +1401,7 @@ function finishLevel() {
   else if (stars < 3) pull += (pull ? ' · ' : '') + t('replay3');
   $('lrNext').textContent = pull;
   const canNext = stars && L < LAST_LEVEL, theEnd = stars && L === LAST_LEVEL;
-  if (theEnd) pull = t('the_end');
+  if (theEnd) pull = t('the_end') + ' ' + (Vt.open() ? '🔮 ' + t('vt_opened') : '🔮 ' + t('vt_name') + ': ' + t('vt_lock', { n: LAST_LEVEL, s: VAULT_STARS }));
   $('lrNext').textContent = pull;
   $('lrGo').textContent = canNext ? t('next_level', { n: L + 1 }) : theEnd ? t('play_endless') : t('try_again');
   $('lrGo').onclick = () => (canNext ? showIntro(L + 1) : theEnd ? openFlowPick() : startLevel(L));
@@ -1436,7 +1444,7 @@ function finishFlow() {
 }
 function finish() {
   if (!G) return; const m = G.cfg.mode;
-  if (m === 'daily') finishDaily(); else if (m === 'level') finishLevel(); else if (m === 'flow') finishFlow();
+  if (m === 'daily') finishDaily(); else if (m === 'level') finishLevel(); else if (m === 'flow') finishFlow(); else if (m === 'trial') Vt.end();
 }
 
 /* ---------- settings ---------- */
@@ -1479,11 +1487,11 @@ function wire() {
   $('pHelp').onclick = () => openHelp('pause');
   $('bHelp').onclick = () => openHelp('menu');
   $('helpBack').onclick = () => { if (helpFrom === 'pause' && G && G.paused) only('pause'); else menu(); };
-  $('pRestart').onclick = () => { const m = G.cfg.mode; G.paused = false; if (ac) ac.resume(); if (m === 'level') startLevel(curLevel); else if (m === 'flow') startFlow(G.cfg.chapter); };
-  $('pQuit').onclick = () => { const m = G.cfg.mode; G.paused = false; if (ac) ac.resume(); if (m === 'level') openMap(curLevel); else if (m === 'flow') openFlowPick(); else menu(); };
+  $('pRestart').onclick = () => { const m = G.cfg.mode; G.paused = false; if (ac) ac.resume(); if (m === 'level') startLevel(curLevel); else if (m === 'trial') Vt.start(G.cfg.room); else if (m === 'flow') startFlow(G.cfg.chapter); };
+  $('pQuit').onclick = () => { const m = G.cfg.mode; G.paused = false; if (ac) ac.resume(); if (m === 'level') openMap(curLevel); else if (m === 'trial') Vt.lobby(); else if (m === 'flow') openFlowPick(); else menu(); };
   $('pSound').onclick = () => { SET.sound = !SET.sound; SET.music = SET.sound; saveSettings(); $('pSound').textContent = t('sound', { v: t(SET.sound ? 'on' : 'off') }); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') { if (G && G.paused) closePause(); else if ($('bPause') && !$('bPause').classList.contains('hide')) openPause(); } });
-  $('setBack').onclick = menu;
+  $('setBack').onclick = menu; Vt.wire();
   $('setList').addEventListener('click', e => { const b = e.target.closest('.frow'); if (!b) return;
     if (b.dataset.style) { SET.style = b.dataset.style; SET.music = true; saveSettings(); audioOn(); startMusic(); if (ac) MIX.load(ac, SET.style); openSettings(); return; }     // plays at once, so you hear what you pick
     if (b.dataset.lang) { SET.lang = b.dataset.lang; saveSettings(); applyLang(); openSettings(); return; }
@@ -1506,6 +1514,7 @@ function wire() {
     if (flowUnlocked(i)) { audioOn(); startFlow(i); } else try { b.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], 250); } catch (er) {} });
   $('mapInner').addEventListener('click', e => {
     const fb = e.target.closest('.fbtn');
+    if (fb && fb.dataset.vault) { if (Vt.open()) { audioOn(); startMusic(); Vt.lobby(); } else hintMap('🔒 300 ✓ · 600 ★'); return; }
     if (fb) { const ci = +fb.dataset.flow; if (flowUnlocked(ci)) { audioOn(); startFlow(ci); } else hintMap(t('clear_unlock', { n: CHAPTERS[ci].from })); return; }
     const b = e.target.closest('.node'); if (!b) return; const L = +b.dataset.l;
     if (L > unlocked()) { hintMap(t('clear_first', { n: unlocked() })); try { b.animate([{ transform: 'translate(-50%,-50%) rotate(-8deg)' }, { transform: 'translate(-50%,-50%) rotate(8deg)' }, { transform: 'translate(-50%,-50%) rotate(0)' }], 260); } catch (er) {} return; }
@@ -1533,7 +1542,7 @@ function applyLang() {
 
 /* ---------- boot ---------- */
 applyLang(); wire(); resize(); saveSettings();
-if (!S.tutorialDone && !totalStars()) startLevel(1); else menu();
+if (Vt.preview) Vt.lobby(); else if (!S.tutorialDone && !totalStars()) startLevel(1); else menu();
 requestAnimationFrame(frame);
 try { const SB = nativePlugin('StatusBar'); if (SB) SB.hide().catch(() => {}); const SP = nativePlugin('SplashScreen'); if (SP) setTimeout(() => SP.hide().catch(() => {}), 300); } catch (e) {}
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|artifact/.test(location.host)) {

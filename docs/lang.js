@@ -4,6 +4,7 @@
 const LANGS = [['en', 'English'], ['tr', 'Türkçe'], ['es', 'Español'], ['ar', 'العربية'], ['ru', 'Русский'], ['zh', '中文'], ['ja', '日本語']];
 const STR = {
 en: {
+  vt_name: 'Prism Vault', vt_sub: 'Nothing moves. The sparks come in a fixed colour order. Clear every bubble, touch no shadow. Think first, then fire.', vt_sub2: 'All nine rooms are solved. One board is left.', vt_all: 'You solved everything there is. Respect.', vt_lock: 'Clear all {n} levels and collect {s} ★', vt_opened: 'The Prism Vault is open!', vt_prog: '{a} / {b} rooms solved', vt_room: 'Room {n}', vt_rooms: 'rooms', vt_rooms_btn: 'All rooms', vt_tries: 'tries', vt_order: 'Spark order', vt_left: 'bubbles left', vt_hint: 'Hold to aim, let go to fire', vt_undo: 'Undo', vt_restart: 'Start over', vt_shadow: 'A shadow popped.', vt_short: '{n} left, no sparks.', vt_goback: 'Undo or start over.', vt_solved: 'Solved!', vt_next: 'Next room', vt_open_imp: 'The last door is open…', vt_imp: 'IMPOSSIBLE', vt_imp_sub: 'One board. No undo. It can be solved.', vt_imp_lock: '{a} / {b} rooms: solve them all first', vt_imp_done: 'Solved. You are one of the very few.', vt_imp_win: 'You did the impossible!', vt_imp_fail: 'Not this time',
   sc_beat: 'Can you beat me?', sc_mixes: 'mixes', sc_pops: 'bubbles', copy_text: 'Copy text', save_img: 'Save picture',
   tagline: 'One tap. Colours chain and mix.', levels: 'Levels', endless: 'Endless ∞',
   score: 'score', best_chain: 'best chain', streak: 'streak', share_result: 'Share result', play_levels: 'Play levels', menu: 'Menu',
@@ -148,6 +149,7 @@ en: {
   rs_cancel: "Cancel"
 },
 tr: {
+  vt_name: 'Prizma Kasası', vt_sub: 'Hiçbir şey kıpırdamaz. Kıvılcımların rengi ve sırası belli. Bütün balonları temizle, gölgelere dokunma. Önce düşün, sonra ateşle.', vt_sub2: 'Dokuz oda da çözüldü. Geriye tek bir tahta kaldı.', vt_all: 'Çözülecek ne varsa çözdün. Helal olsun.', vt_lock: '{n} seviyenin hepsini geç ve {s} ★ topla', vt_opened: 'Prizma Kasası açıldı!', vt_prog: '{a} / {b} oda çözüldü', vt_room: '{n}. oda', vt_rooms: 'oda', vt_rooms_btn: 'Bütün odalar', vt_tries: 'deneme', vt_order: 'Kıvılcım sırası', vt_left: 'balon kaldı', vt_hint: 'Nişan almak için basılı tut, ateşlemek için bırak', vt_undo: 'Geri al', vt_restart: 'Baştan', vt_shadow: 'Gölge patladı.', vt_short: '{n} balon kaldı, kıvılcım bitti.', vt_goback: 'Geri al ya da baştan başla.', vt_solved: 'Çözdün!', vt_next: 'Sonraki oda', vt_open_imp: 'Son kapı açıldı…', vt_imp: 'İMKÂNSIZ', vt_imp_sub: 'Tek tahta. Geri alma yok. Ama çözümü var.', vt_imp_lock: '{a} / {b} oda: önce hepsini çöz', vt_imp_done: 'Çözüldü. Bunu başaran çok az kişiden birisin.', vt_imp_win: 'İmkânsızı başardın!', vt_imp_fail: 'Bu sefer olmadı',
   sc_beat: 'Beni geçebilir misin?', sc_mixes: 'karışım', sc_pops: 'balon', copy_text: 'Metni kopyala', save_img: 'Resmi kaydet',
   tagline: 'Tek dokunuş. Renkler zincirlenir ve karışır.', levels: 'Seviyeler', endless: 'Sonsuz ∞',
   score: 'puan', best_chain: 'en uzun zincir', streak: 'seri', share_result: 'Sonucu paylaş', play_levels: 'Seviyelere git', menu: 'Menü',
@@ -292,6 +294,7 @@ tr: {
   rs_cancel: "Vazgeç"
 },
 es: {
+  vt_name: 'Cámara del Prisma', vt_sub: 'Nada se mueve. Las chispas llegan en un orden de color fijo. Elimina todas las burbujas sin tocar las sombras. Piensa antes de disparar.', vt_sub2: 'Las nueve salas están resueltas. Queda un tablero.', vt_all: 'Has resuelto todo lo que hay. Respeto.', vt_lock: 'Supera los {n} niveles y reúne {s} ★', vt_opened: '¡La Cámara del Prisma está abierta!', vt_prog: '{a} / {b} salas resueltas', vt_room: 'Sala {n}', vt_rooms: 'salas', vt_rooms_btn: 'Todas las salas', vt_tries: 'intentos', vt_order: 'Orden de chispas', vt_left: 'burbujas quedan', vt_hint: 'Mantén para apuntar, suelta para disparar', vt_undo: 'Deshacer', vt_restart: 'Reiniciar', vt_shadow: 'Ha estallado una sombra.', vt_short: 'Quedan {n} y no hay chispas.', vt_goback: 'Deshaz o reinicia.', vt_solved: '¡Resuelto!', vt_next: 'Siguiente sala', vt_open_imp: 'La última puerta está abierta…', vt_imp: 'IMPOSIBLE', vt_imp_sub: 'Un tablero. Sin deshacer. Tiene solución.', vt_imp_lock: '{a} / {b} salas: resuélvelas todas antes', vt_imp_done: 'Resuelto. Eres de los poquísimos.', vt_imp_win: '¡Has hecho lo imposible!', vt_imp_fail: 'Esta vez no',
   sc_beat: '¿Puedes superarme?', sc_mixes: 'mezclas', sc_pops: 'burbujas', copy_text: 'Copiar texto', save_img: 'Guardar imagen',
   tagline: 'Un toque. Los colores se encadenan y se mezclan.', levels: 'Niveles', endless: 'Infinito ∞',
   score: 'puntos', best_chain: 'mejor cadena', streak: 'racha', share_result: 'Compartir resultado', play_levels: 'Ir a niveles', menu: 'Menú',
@@ -436,6 +439,7 @@ es: {
   rs_cancel: "Cancelar"
 },
 ar: {
+  vt_name: 'خزنة المنشور', vt_sub: 'لا شيء يتحرك. الشرارات تأتي بترتيب ألوان ثابت. أزل كل الفقاعات ولا تلمس الظلال. فكّر أولًا ثم أطلق.', vt_sub2: 'حُلّت الغرف التسع كلها. بقيت لوحة واحدة.', vt_all: 'حللت كل شيء. كل الاحترام.', vt_lock: 'اجتز كل المراحل الـ{n} واجمع {s} ★', vt_opened: 'فُتحت خزنة المنشور!', vt_prog: '{a} / {b} غرف محلولة', vt_room: 'الغرفة {n}', vt_rooms: 'غرف', vt_rooms_btn: 'كل الغرف', vt_tries: 'محاولات', vt_order: 'ترتيب الشرارات', vt_left: 'فقاعات متبقية', vt_hint: 'اضغط مطولًا للتصويب واترك للإطلاق', vt_undo: 'تراجع', vt_restart: 'من البداية', vt_shadow: 'انفجر ظل.', vt_short: 'بقي {n} ونفدت الشرارات.', vt_goback: 'تراجع أو ابدأ من جديد.', vt_solved: 'تم الحل!', vt_next: 'الغرفة التالية', vt_open_imp: 'فُتح الباب الأخير…', vt_imp: 'مستحيل', vt_imp_sub: 'لوحة واحدة. بلا تراجع. ولها حل.', vt_imp_lock: '{a} / {b} غرف: حُلّها كلها أولًا', vt_imp_done: 'تم الحل. أنت من القلة القليلة.', vt_imp_win: 'لقد حققت المستحيل!', vt_imp_fail: 'ليس هذه المرة',
   sc_beat: 'هل يمكنك التفوق عليّ؟', sc_mixes: 'المزج', sc_pops: 'الفقاعات', copy_text: 'انسخ النص', save_img: 'احفظ الصورة',
   tagline: 'لمسة واحدة. الألوان تتسلسل وتمتزج.', levels: 'المراحل', endless: 'بلا نهاية ∞',
   score: 'النقاط', best_chain: 'أطول سلسلة', streak: 'السلسلة اليومية', share_result: 'شارك النتيجة', play_levels: 'إلى المراحل', menu: 'القائمة',
@@ -580,6 +584,7 @@ ar: {
   rs_cancel: "إلغاء"
 },
 ru: {
+  vt_name: 'Хранилище призмы', vt_sub: 'Ничего не движется. Искры идут в заданном порядке цветов. Убери все пузыри и не тронь тени. Сначала думай, потом стреляй.', vt_sub2: 'Все девять комнат решены. Осталась одна доска.', vt_all: 'Ты решил всё, что было. Уважение.', vt_lock: 'Пройди все {n} уровней и собери {s} ★', vt_opened: 'Хранилище призмы открыто!', vt_prog: 'Решено комнат: {a} / {b}', vt_room: 'Комната {n}', vt_rooms: 'комнаты', vt_rooms_btn: 'Все комнаты', vt_tries: 'попытки', vt_order: 'Порядок искр', vt_left: 'осталось пузырей', vt_hint: 'Держи, чтобы целиться, отпусти, чтобы выстрелить', vt_undo: 'Отменить', vt_restart: 'Заново', vt_shadow: 'Лопнула тень.', vt_short: 'Осталось {n}, искр нет.', vt_goback: 'Отмени ход или начни заново.', vt_solved: 'Решено!', vt_next: 'Следующая комната', vt_open_imp: 'Последняя дверь открыта…', vt_imp: 'НЕВОЗМОЖНО', vt_imp_sub: 'Одна доска. Без отмены. Решение есть.', vt_imp_lock: '{a} / {b} комнат: сначала реши все', vt_imp_done: 'Решено. Таких, как ты, единицы.', vt_imp_win: 'Ты сделал невозможное!', vt_imp_fail: 'Не в этот раз',
   sc_beat: 'Сможешь лучше?', sc_mixes: 'смеси', sc_pops: 'пузыри', copy_text: 'Копировать текст', save_img: 'Сохранить картинку',
   tagline: 'Одно касание. Цвета сцепляются и смешиваются.', levels: 'Уровни', endless: 'Без конца ∞',
   score: 'очки', best_chain: 'лучшая цепочка', streak: 'серия', share_result: 'Поделиться', play_levels: 'К уровням', menu: 'Меню',
@@ -724,6 +729,7 @@ ru: {
   rs_cancel: "Отмена"
 },
 zh: {
+  vt_name: '棱镜宝库', vt_sub: '一切静止。火花的颜色顺序是固定的。清除所有泡泡，不要碰到暗影。先思考，再出手。', vt_sub2: '九个房间全部解开，只剩最后一块棋盘。', vt_all: '你已解开全部谜题，佩服。', vt_lock: '通过全部 {n} 关并收集 {s} ★', vt_opened: '棱镜宝库已开启！', vt_prog: '已解开 {a} / {b} 个房间', vt_room: '第 {n} 室', vt_rooms: '房间', vt_rooms_btn: '所有房间', vt_tries: '尝试', vt_order: '火花顺序', vt_left: '剩余泡泡', vt_hint: '按住瞄准，松开发射', vt_undo: '撤销', vt_restart: '重来', vt_shadow: '暗影爆了。', vt_short: '还剩 {n} 个，火花用完了。', vt_goback: '撤销或重来。', vt_solved: '解开了！', vt_next: '下一个房间', vt_open_imp: '最后一扇门打开了……', vt_imp: '不可能', vt_imp_sub: '一块棋盘，不能撤销，但确实有解。', vt_imp_lock: '{a} / {b} 个房间：先全部解开', vt_imp_done: '已解开。做到的人寥寥无几。', vt_imp_win: '你做到了不可能！', vt_imp_fail: '这次没成功',
   sc_beat: '你能超过我吗？', sc_mixes: '混色', sc_pops: '泡泡', copy_text: '复制文字', save_img: '保存图片',
   tagline: '轻点一下，颜色连锁又混合。', levels: '关卡', endless: '无尽模式 ∞',
   score: '得分', best_chain: '最长连锁', streak: '连续天数', share_result: '分享结果', play_levels: '去闯关', menu: '菜单',
@@ -868,6 +874,7 @@ zh: {
   rs_cancel: "取消"
 },
 ja: {
+  vt_name: 'プリズムの金庫', vt_sub: '何も動きません。火花の色の順番は決まっています。影に触れずにすべてのバブルを消そう。まず考えて、それから撃つ。', vt_sub2: '9つの部屋をすべて解いた。残る盤面はひとつ。', vt_all: 'すべてを解き明かしました。お見事。', vt_lock: '全{n}レベルをクリアして{s} ★を集めよう', vt_opened: 'プリズムの金庫が開いた！', vt_prog: '{a} / {b} 部屋クリア', vt_room: '第{n}室', vt_rooms: '部屋', vt_rooms_btn: '部屋一覧', vt_tries: '挑戦', vt_order: '火花の順番', vt_left: '残りバブル', vt_hint: '長押しでねらい、離して発射', vt_undo: '元に戻す', vt_restart: '最初から', vt_shadow: '影が弾けた。', vt_short: '残り{n}個、火花切れ。', vt_goback: '元に戻すか最初から。', vt_solved: '解けた！', vt_next: '次の部屋', vt_open_imp: '最後の扉が開いた…', vt_imp: '不可能', vt_imp_sub: '盤面はひとつ。やり直しなし。でも解はある。', vt_imp_lock: '{a} / {b} 部屋：先にすべて解こう', vt_imp_done: 'クリア済み。達成者はごくわずか。', vt_imp_win: '不可能を成し遂げた！', vt_imp_fail: '今回は届かず',
   sc_beat: 'この記録を超えられる？', sc_mixes: 'ミックス', sc_pops: 'バブル', copy_text: 'テキストをコピー', save_img: '画像を保存',
   tagline: 'ワンタップで、色がつながり、まざる。', levels: 'レベル', endless: 'エンドレス ∞',
   score: 'スコア', best_chain: '最長チェーン', streak: '連続日数', share_result: '結果をシェア', play_levels: 'レベルへ', menu: 'メニュー',

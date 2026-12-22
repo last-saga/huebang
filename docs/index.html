@@ -102,6 +102,22 @@
   .scorerow{color:var(--yellow)!important;font-weight:800}
   .frow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border-radius:18px;padding:14px 16px;font-size:16px;
     text-align:start;background:rgba(255,255,255,.08);color:#fff;min-width:0}
+  .sq{width:20px;height:20px;border-radius:50%;background:var(--c);opacity:.6;display:flex;align-items:center;justify-content:center;font-size:9px;color:rgba(11,13,31,.7);align-self:center}
+  .sq.now{width:32px;height:32px;opacity:1;font-size:14px;box-shadow:0 0 0 3px rgba(11,13,31,.7),0 0 0 5px #fff,0 0 18px var(--c)} .sq.used{background:transparent;border:2px solid var(--c);opacity:.25;color:transparent}
+  .taps:has(.sq:nth-child(5)){gap:4px} .taps .sq:nth-last-child(n+5),.taps .sq:nth-last-child(n+5)~.sq{width:16px;height:16px;font-size:7px} .taps .sq.now:nth-last-child(n+1){width:27px;height:27px;font-size:12px}
+  #vaultres{background:rgba(8,5,26,.72)}
+  .trbar{position:absolute;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+  .trbar button.sec{width:auto;min-width:118px;font-size:15px;padding:11px 16px;background:rgba(20,16,58,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)} .trbar button:disabled{opacity:.35}
+  .trbar .call{background:#ffd23f!important;color:#1a1636!important}
+  .vov{background:rgba(8,5,26,.42);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .vlogo{font-size:42px;background:linear-gradient(100deg,#b9a8ff,#8fe3ff 45%,#ffb3e6 80%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:4px 0;line-height:1.1}
+  .vbtn{background:linear-gradient(110deg,#5b3df0,#b14be8 55%,#ff5f9e);color:#fff;box-shadow:0 6px 26px rgba(130,80,255,.45)}
+  .vgrid{display:grid;grid-template-columns:repeat(3,92px);gap:10px 12px;justify-content:center;margin:4px 0}
+  .vr{min-width:0;width:92px;height:100px;padding:0;border-radius:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:linear-gradient(160deg,rgba(150,130,255,.55),rgba(60,40,160,.75));color:#fff}
+  .vr b{font-size:26px;font-weight:900;line-height:1} .vr span{display:flex;gap:4px} .vr i{width:9px;height:9px;border-radius:50%} .vr.lock{background:rgba(30,24,80,.75);color:#7d75b8} .vr.lock i{opacity:.35} .vr.done{background:linear-gradient(160deg,#ffe48a,#ff9d5c 60%,#ff5f9e);color:#2a1136}
+  .vimp{width:min(100%,312px);border-radius:20px;padding:15px 16px;color:#fff;background:linear-gradient(110deg,#7a0f2b,#d42a45 55%,#ff8a3c);display:flex;flex-direction:column;gap:3px;align-items:center} .vimp b{font-size:21px;font-weight:900;letter-spacing:.05em} .vimp small{font-size:12.5px;font-weight:700;opacity:.92}
+  .vimp.lock{background:rgba(60,14,34,.72);color:#c98a99;box-shadow:inset 0 0 0 1px rgba(255,90,120,.3)} .vimp.cur{box-shadow:0 0 34px rgba(255,60,80,.55)} .vimp.done{background:linear-gradient(110deg,#ffd23f,#ff9a3c)!important;color:#2a1136}
+  .band.vband{background:radial-gradient(ellipse 90% 90% at 50% 20%,rgba(122,92,255,.55),rgba(30,16,80,.35) 60%,transparent)} .vhead{box-shadow:inset 0 0 0 1px rgba(180,160,255,.4)}
   .mstl{width:100%;text-align:start;padding:2px 6px 0;margin-bottom:-4px;font-size:13px;font-weight:800;color:#c9c6ea} .mst{display:flex;gap:8px;width:100%} .mst .frow{flex:1 1 0;min-width:0;justify-content:center;text-align:center;padding:11px 6px;font-size:14px;opacity:.72} .mst .frow.on{opacity:1;box-shadow:inset 0 0 0 2px #ffd166}
   .frow small{display:block;font-size:12px;color:var(--dim);font-weight:700;margin-top:2px}
   .frow.lock{opacity:.45}
@@ -164,6 +180,7 @@
   </div>
   <button class="pausebtn hide" id="bPause" aria-label="Pause">❚❚</button>
   <div class="hint" id="hint"></div>
+  <div class="trbar hide" id="trBar"><button class="sec" id="trUndo"><span>↶</span> <span data-i18n="vt_undo">Undo</span></button><button class="sec" id="trRe"><span>⟲</span> <span data-i18n="vt_restart">Start over</span></button></div>
   <div class="toast" id="toast"></div>
 
   <div class="ov hide" id="menu">
@@ -174,6 +191,7 @@
     <button class="rb" id="bDaily">Daily</button>
     <div class="small" id="dailyTheme"></div>
     <button class="sec" id="bLevels"><span data-i18n="levels">Levels</span> · <span id="lvlL">★ 0</span></button>
+    <button class="vbtn hide" id="bVault">🔮 Prism Vault</button>
     <button class="sec" id="bFlow" data-i18n="endless">Endless ∞</button>
     <div class="small" id="streakL"></div>
   </div>
@@ -223,6 +241,24 @@
     <button class="rb" id="frShare" data-i18n="share_score">Share score</button>
     <div class="srow"><button class="sec" id="frCopy" data-i18n="copy_text">Copy text</button><button class="sec" id="frSave" data-i18n="save_img">Save picture</button></div>
     <button class="sec" id="frMenu" data-i18n="endless_worlds">Endless worlds</button>
+  </div>
+
+  <div class="ov vov hide" id="vault">
+    <div class="logo vlogo" data-i18n="vt_name">Prism Vault</div>
+    <div class="sub" id="vtSub"></div>
+    <div class="vgrid" id="vtGrid"></div>
+    <button class="vimp" id="vtImp"></button>
+    <button class="sec" id="vtBack" data-i18n="menu">Menu</button>
+  </div>
+
+  <div class="ov vov hide" id="vaultres">
+    <div class="small" id="vrTitle"></div>
+    <canvas class="scard hide" id="vrCard" role="img"></canvas>
+    <div class="logo" style="font-size:40px" id="vrBig"></div>
+    <div class="sub" id="vrSub"></div>
+    <button class="rb hide" id="vrShare" data-i18n="share_result">Share result</button>
+    <button class="rb" id="vrGo"></button>
+    <button class="sec" id="vrBack" data-i18n="vt_rooms_btn">All rooms</button>
   </div>
 
   <div class="ov hide" id="settings">
@@ -289,6 +325,7 @@
 <script src="lang.js"></script>
 <script src="music.js"></script>
 <script src="share.js"></script>
+<script src="trial.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
