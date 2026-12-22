@@ -130,13 +130,15 @@ workflows:
           done
           cat > /tmp/mkkey.py <<'PY'
           import json, os, re, textwrap
-          raw = os.environ["APP_STORE_CONNECT_PRIVATE_KEY"].replace("\\n", "\n")
+          raw0 = os.environ["APP_STORE_CONNECT_PRIVATE_KEY"]
+          print("shape: len", len(raw0), "newlines", raw0.count(chr(10)), "escaped", raw0.count(chr(92) + "n"), "header", raw0.strip()[:27] if raw0.strip().startswith("-----") else "none", "spaces", raw0.count(" "))
+          raw = raw0.replace("\\n", "\n")
           body = re.sub(r"-----(BEGIN|END) [A-Z ]*-----", "", raw)
           body = re.sub(r"\s+", "", body)
           pem = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n"
           json.dump({"key_id": os.environ["APP_STORE_CONNECT_KEY_IDENTIFIER"], "issuer_id": os.environ["APP_STORE_CONNECT_ISSUER_ID"],
                      "key": pem, "in_house": False}, open("/tmp/asc_key.json", "w"))
-          print("key lines:", pem.count("\n"))
+          print("key lines:", pem.count("\n"), "body chars:", len(body))
           PY
           python3 /tmp/mkkey.py
       - name: Upload store page
