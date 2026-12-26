@@ -318,7 +318,7 @@ function shade(hex, k) {                          // k > 0 lightens, k < 0 darke
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
-const SPR = 96, SPR_R = 40;                       // sprite size and the ball radius inside it
+const SPR = 96, SPR_R = 40, VIS = 1.12;        // VIS: bubbles are drawn 12% bigger than the size rings test against                       // sprite size and the ball radius inside it
 function makeSprite(key, paint) {
   if (sprites[key]) return sprites[key];
   const c = document.createElement('canvas'); c.width = c.height = SPR; const g = c.getContext('2d'); paint(g, SPR / 2, SPR / 2, SPR_R);
@@ -333,8 +333,15 @@ function gloss(g, x, y, r) {                      // the highlight that makes a 
 function ballSprite(color) {
   return makeSprite('ball' + color, (g, x, y, r) => {
     const bg = g.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r);
-    bg.addColorStop(0, shade(color, .55)); bg.addColorStop(.5, color); bg.addColorStop(1, shade(color, -.38));
-    g.fillStyle = bg; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); gloss(g, x, y, r);
+    bg.addColorStop(0, shade(color, .62)); bg.addColorStop(.42, color); bg.addColorStop(.82, shade(color, -.28)); bg.addColorStop(1, shade(color, -.5));
+    g.fillStyle = bg; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+    const rl = g.createRadialGradient(x + r * .1, y + r * .95, 0, x + r * .1, y + r * .95, r * .75);   // light bouncing back up from below
+    rl.addColorStop(0, shade(color, .5)); rl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); g.beginPath(); g.arc(x, y, r * .97, 0, 6.283); g.clip(); g.globalAlpha = .55; g.fillStyle = rl; g.fillRect(x - r, y, r * 2, r); g.restore();
+    g.strokeStyle = 'rgba(10,6,30,.32)'; g.lineWidth = r * .07; g.beginPath(); g.arc(x, y, r * .965, 0, 6.283); g.stroke();
+    gloss(g, x, y, r);
+    g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(x - r * .42, y - r * .5, r * .13, r * .09, -.6, 0, 6.283); g.fill();   // candy window glint
+    g.globalAlpha = .7; g.beginPath(); g.arc(x - r * .16, y - r * .66, r * .05, 0, 6.283); g.fill(); g.globalAlpha = 1;
   });
 }
 function gemSprite(color) {
@@ -372,6 +379,9 @@ function pxSprite(kind, rpx) {
     const hg = g.createRadialGradient(m, m, rpx * .6, m, m, m); hg.addColorStop(0, COLORS[kind] + '55'); hg.addColorStop(1, COLORS[kind] + '00');
     g.fillStyle = hg; g.fillRect(0, 0, D, D);
   }
+  { const sy = m + rpx * (PARENTS[kind] ? .95 : .62), sg = g.createRadialGradient(m, sy, 0, m, sy, rpx * .95);   // contact shadow
+    sg.addColorStop(0, 'rgba(4,2,16,.5)'); sg.addColorStop(1, 'rgba(4,2,16,0)'); g.fillStyle = sg;
+    g.save(); g.translate(m, sy); g.scale(1, .42); g.translate(-m, -sy); g.beginPath(); g.arc(m, sy, rpx * .95, 0, 6.283); g.fill(); g.restore(); }
   const art = kind === SHADOW ? shadowSprite() : PARENTS[kind] ? gemSprite(COLORS[kind]) : ballSprite(COLORS[kind]);
   const r = PARENTS[kind] ? rpx * 1.3 : rpx, d = r * SPR / SPR_R; g.drawImage(art, m - d / 2, m - d / 2, d, d);
   return (pxCache[key] = c);
@@ -763,6 +773,11 @@ function burst(x, y, col, n, spd) {
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = spd * (.3 + Math.random());
     G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .55 + Math.random() * .4, t: 0, col: col || COLORS[i % 3], streak: i % 3 === 0 }); }
 }
+function droplets(x, y, col, n) {                 // heavy drops of colour that arc up and fall: the "splash" of a pop
+  if (SET.calm || G.parts.length > 420) return;
+  for (let i = 0; i < n; i++) { const a = -1.571 + (Math.random() - .5) * 2.6, s = 70 + Math.random() * 110;
+    G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .6 + Math.random() * .35, t: 0, col, drop: 1.6 + Math.random() * 1.8, g: 520 }); }
+}
 function pop(b, depth) {
   b.alive = false;
   if (G.over && G.cfg.mode === 'flow') return;     // the run is over: rings may finish, the score is final
@@ -788,11 +803,13 @@ function pop(b, depth) {
   }
   if (b.magnet) { G.magnets.push({ x: b.x, y: b.y, t: 0 }); magnetSound(); }
   burst(b.x, b.y, b.kind === RAINBOW ? null : COLORS[b.kind], b.kind === RAINBOW ? 22 : 10, 120);
+  if (G.cfg.mode !== 'sim') droplets(b.x, b.y, b.kind === RAINBOW ? COLORS[G.popped % 3] : COLORS[b.kind], b.kind === RAINBOW ? 8 : 3);
   G.parts.push({ x: b.x, y: b.y, vx: 0, vy: 0, t: 0, life: .18, flash: b.r, col: b.kind === RAINBOW ? '#ffffff' : COLORS[b.kind] });
   G.heatCol = b.kind === RAINBOW ? '#ffffff' : COLORS[b.kind];
   if (!SET.calm && (b.kind === RAINBOW || [10, 20, 30, 45].includes(G.chain))) { (G.waves || (G.waves = [])).push({ x: b.x, y: b.y, t: 0, col: G.heatCol, max: b.kind === RAINBOW ? 230 : 150 + Math.min(G.chain, 45) * 3 }); G.shake = Math.max(G.shake, b.kind === RAINBOW ? 7 : 3 + G.chain / 10); }
   if (G.chain >= 3) (G.floats || (G.floats = [])).push({ x: b.x, y: b.y - 6, t: 0, n: G.chain, col: b.kind === RAINBOW ? '#ffffff' : COLORS[b.kind] });
   if (b.kind === RAINBOW && !SET.calm) G.flashT = .22;
+  if (b.kind === RAINBOW || [10, 20, 30, 45].includes(G.chain)) G.zoom = Math.max(G.zoom || 0, b.kind === RAINBOW ? .045 : .02 + Math.min(G.chain, 45) / 1500);
   note(G.chain - 1, b.kind === RAINBOW, b.kind);
   if (b.kind === RAINBOW) { if (!SET.calm) G.shake = Math.max(G.shake, 7); buzz(25); } else buzz(6);
   if (G.cfg.mode !== 'attract') {
@@ -880,9 +897,9 @@ function step(dt) {
     }
   }
   g.rings = g.rings.filter(r => r.t < T_RING);
-  for (const p of g.parts) { p.t += d; p.x += p.vx * d; p.y += p.vy * d; p.vx *= .96; p.vy *= .96; }
+  for (const p of g.parts) { p.t += d; p.x += p.vx * d; p.y += p.vy * d; if (p.g) { p.vy += p.g * d; p.vx *= .99; } else { p.vx *= .96; p.vy *= .96; } }
   g.parts = g.parts.filter(p => p.t < p.life);
-  g.shake *= Math.pow(0.02, dt);
+  g.shake *= Math.pow(0.02, dt); if (g.zoom) g.zoom = g.zoom < .002 ? 0 : g.zoom * Math.pow(.004, dt);
   if (g.busy && g.cfg.helper) grantHelpers(g);
   if (g.busy && g.rings.length === 0 && g.magnets.length === 0 && !g.delayed.length) {      // tap resolved
     g.busy = false;
@@ -946,7 +963,8 @@ function draw() {
   g.heat = (g.heat || 0) + (heat - (g.heat || 0)) * .08;
   fxLayers(ci, beat * .55, g.heat > .02 ? g.heat * .6 : 0, g.heatCol);   // full-screen glows live on GPU-composited layers, not the canvas
   const sh = SET.calm ? 0 : g.shake, sx = (Math.random() - .5) * sh, sy = (Math.random() - .5) * sh;
-  cx.setTransform(scale, 0, 0, scale, offX + sx * scale, offY + sy * scale);
+  const zk = SET.calm ? 0 : (g.zoom || 0), S2 = scale * (1 + zk), OX = offX - W / 2 * scale * zk + sx * S2, OY = offY - H * .5 * scale * zk + sy * S2;
+  cx.setTransform(S2, 0, 0, S2, OX, OY);
   cx.globalCompositeOperation = 'lighter';
   if (vault) Vt.under(g); else ambient(ci, g.t);
   for (const m of g.magnets) { if (m.t > 1.1) continue; const k = 1 - m.t / 1.1;
@@ -999,7 +1017,7 @@ function draw() {
     if (b.t0 == null) b.t0 = g.t + (g.t < .3 && !SET.calm ? b.y / H * .5 + b.x / W * .1 : 0);   // boards ripple in from the top
     const born = Math.min(1, Math.max(0, (g.t - b.t0) / .34)); if (born <= 0) continue;
     const pop = born < 1 ? 1 + 2.2 * Math.pow(born - 1, 3) + 1.2 * Math.pow(born - 1, 2) : 1;        // ease-out-back
-    const pulse = (1 + Math.sin(b.ph) * .05) * (1 + beat * .045), rr = b.r * (vault ? 1.2 : 1) * pulse * pop * (b.flash > 0 ? 1 + b.flash : 1);
+    const pulse = (1 + Math.sin(b.ph) * .05) * (1 + beat * .045), rr = b.r * VIS * (vault ? 1.2 : 1) * pulse * pop * (b.flash > 0 ? 1 + b.flash : 1);
     cx.globalAlpha = 1;
     if (b.pw) { drawHelperBubble(b, rr * (1 + Math.sin(b.ph * 2) * .06)); continue; }
     if (b.kind === RAINBOW) {
@@ -1008,11 +1026,11 @@ function draw() {
       drawSpr(glossSprite(), b.x, b.y, rr); continue;
     }
     {                                            // one unscaled blit in device pixels: halo + glass body
-      const rpx = Math.max(4, Math.round(rr * scale / 2) * 2), spr = pxSprite(b.kind, rpx);
-      const X = offX + (b.x + sx) * scale, Y = offY + (b.y + sy) * scale;
+      const rpx = Math.max(4, Math.round(rr * S2 / 2) * 2), spr = pxSprite(b.kind, rpx);
+      const X = OX + b.x * S2, Y = OY + b.y * S2;
       cx.setTransform(1, 0, 0, 1, 0, 0); if (b.kind === SHADOW) cx.globalAlpha = .85 + .15 * Math.sin(b.ph * 2);
       cx.drawImage(spr, Math.round(X - spr.width / 2), Math.round(Y - spr.height / 2));
-      cx.setTransform(scale, 0, 0, scale, offX + sx * scale, offY + sy * scale); cx.globalAlpha = 1;
+      cx.setTransform(S2, 0, 0, S2, OX, OY); cx.globalAlpha = 1;
     }
     if (b.kind === SHADOW) continue;
     if (PARENTS[b.kind]) {
@@ -1066,10 +1084,15 @@ function draw() {
     g.waves = g.waves.filter(w => w.t < .55);
   }
   for (const p of g.parts) { const k = 1 - p.t / p.life; cx.globalAlpha = k;
+    if (p.drop) continue;
     if (p.flash) { cx.globalAlpha = k * .55; cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, p.flash * (1 + (1 - k) * 1.6), 0, 6.283); cx.fill(); cx.globalAlpha = k * .8; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x, p.y, p.flash * .6 * k, 0, 6.283); cx.fill(); }
     else if (p.streak) { cx.strokeStyle = p.col; cx.lineWidth = 1.6 * k + .4; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * .05, p.y - p.vy * .05); cx.stroke(); }
     else { cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, 2.2 * k + .5, 0, 6.283); cx.fill(); } }
   cx.globalCompositeOperation = 'source-over';
+  for (const p of g.parts) { if (!p.drop) continue; const k = 1 - p.t / p.life, r = p.drop * (.55 + .45 * k);
+    cx.globalAlpha = Math.min(1, k * 1.6); cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 6.283); cx.fill();
+    cx.fillStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(p.x - r * .3, p.y - r * .35, r * .35, 0, 6.283); cx.fill(); }
+  cx.globalAlpha = 1;
   drawCallout(g); if (g.cfg.mode === 'trial') Vt.over(g);
   // floating chain numbers where bubbles pop
   if (g.floats && g.floats.length) {
@@ -1079,7 +1102,7 @@ function draw() {
       cx.fillStyle = '#0b0d1f'; cx.fillText('+' + f.n, f.x + 1, f.y - k * 22 + 1); cx.fillStyle = f.col; cx.fillText('+' + f.n, f.x, f.y - k * 22); }
     g.floats = g.floats.filter(f => f.t < .8);
   }
-  if (g.flashT > 0) { cx.globalAlpha = g.flashT * .8; cx.fillStyle = '#fff'; cx.fillRect(-offX / scale, -offY / scale, cv.width / scale, cv.height / scale); g.flashT -= 1 / 60; }
+  if (g.flashT > 0) { cx.globalAlpha = g.flashT * .8; cx.fillStyle = '#fff'; cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(S2, 0, 0, S2, OX, OY); g.flashT -= 1 / 60; }
   cx.globalAlpha = 1;
   if (g.cfg.mode === 'flow') { const f = flowAlive(g) / FLOW_CAP;
     if (f > .75) { cx.globalAlpha = Math.min(1, (f - .75) * 2.4 * (.6 + .4 * Math.sin(g.t * 8))); cx.strokeStyle = '#ff4d6d'; cx.lineWidth = 10; cx.strokeRect(0, 0, W, H); cx.globalAlpha = 1; } }
@@ -1112,6 +1135,7 @@ let helpFrom = 'menu';
 function openHelp(from) { helpFrom = from; only('help'); $('help').scrollTop = 0; }
 function only(id) {
   OVERLAYS.forEach(i => $(i).classList.toggle('hide', i !== id));
+  if (!G || G.cfg.mode !== 'trial') $('trBar').classList.add('hide');       // the vault's buttons never follow you out of the vault
   const playing = !id || id === 'pause' || (id === 'help' && G && G.paused);
   $('hud').style.visibility = playing && G && G.cfg.mode !== 'attract' ? 'visible' : 'hidden';
   $('bPause').classList.toggle('hide', !(id === null && G && G.cfg.mode !== 'attract'));
@@ -1127,8 +1151,10 @@ function closePause() { if (!G) return; G.paused = false; if (ac) ac.resume(); o
 function hint(on, text) { const h = $('hint'); if (text) h.textContent = text; h.style.opacity = on ? 1 : 0; }
 function toast(msg, col) {
   const el = $('toast'); el.textContent = msg; el.style.color = col;
-  try { el.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.1)', offset: .25 },
-    { opacity: 0, transform: 'translate(-50%,-60%) scale(1)' }], { duration: 1100, easing: 'ease-out' }); } catch (e) {}
+  try { el.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.3) rotate(-14deg)' },
+    { opacity: 1, transform: 'translate(-50%,-50%) scale(1.22) rotate(-5deg)', offset: .16 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-4deg)', offset: .3 },
+    { opacity: 1, transform: 'translate(-50%,-53%) scale(1) rotate(-4deg)', offset: .72 }, { opacity: 0, transform: 'translate(-50%,-66%) scale(1.06) rotate(-4deg)' }],
+    { duration: 1250, easing: 'ease-out' }); } catch (e) {}
 }
 let goalsMet = [];
 function updHud(fromPop) {
@@ -1177,7 +1203,7 @@ function startDaily() {
   const no = todayNo();
   if (S.daily && S.daily.no === no) { showDailyResult(); return; }
   const c = dailyCfg(no);
-  showIntroCard({ chap: t('daily_chap', { n: no, taps: c.taps }), title: `${c.theme.icon} ${c.theme.name}`, teach: c.theme.rule + ' ' + t('how_basic', { n: c.taps }),
+  showIntroCard({ icon: c.theme.icon, ci: c.chapter || 0, chap: t('daily_chap', { n: no, taps: c.taps }), title: `${c.theme.icon} ${c.theme.name}`, teach: c.theme.rule + ' ' + t('how_basic', { n: c.taps }),
     goals: `<div><span>${t('daily_goal')}</span><span></span></div>`, play: () => { G = makeRound(c); goalsMet = []; only(null); hint(true, t('h_tap')); updHud(); } });
 }
 function finishDaily() {
@@ -1216,31 +1242,47 @@ async function copyText(txt, btn, label) {
   setTimeout(() => btn.textContent = label, 1800);
 }
 /* ---------- level map ---------- */
+const WORLD_LOOK = [                               // a bright colour and a few scenery pieces for every world
+  ['#7b7cff', ['✨', '⭐', '🌟', '💫']], ['#b46bff', ['🎨', '🧪', '🫧', '⚗️']], ['#4fb8ff', ['❄️', '🧊', '⛄', '🏔️']],
+  ['#ff6fa3', ['🖌️', '🏮', '🎨', '🧵']], ['#8d7bd9', ['🌑', '🌿', '🦉', '🍄']], ['#ffb43c', ['🧲', '⚙️', '🔩', '🔧']],
+  ['#36d6c3', ['💧', '🌸', '🐟', '🐚']], ['#6f8bff', ['🌀', '🎡', '🌌', '🪐']], ['#5fd35a', ['🦎', '🌴', '🍃', '🌺']],
+  ['#4fd0e8', ['🌪️', '🌊', '⛵', '🐬']], ['#ffcc4d', ['🔐', '🗝️', '🏰', '🕯️']], ['#ff7ad9', ['👑', '💎', '🌈', '🦄']]];
+function worldVars(ci) {                           // CSS colours for a glossy world-coloured button
+  const c = WORLD_LOOK[ci % WORLD_LOOK.length][0];
+  return `--n1:${shade(c, .45)};--n2:${c};--n3:${shade(c, -.35)};--n4:${shade(c, -.6)};--wc:${c}`;
+}
 let curLevel = 1;
 function openMap(focus) {
   only('map'); hint(false); attract(chapterOf(Math.min(unlocked(), LAST_LEVEL)) ? CHAPTERS.indexOf(chapterOf(unlocked())) : 0);
   $('mStars').textContent = `★ ${totalStars()}`; $('mStreak').textContent = `🔥 ${currentStreak()}`;
   const step = 96, head = 170, cur = unlocked();
   let y = 70; const ys = {}, bands = [];
-  for (const ch of CHAPTERS) { const y0 = y; y += head; for (let L = ch.from; L <= ch.to; L++) { ys[L] = y; y += step; } bands.push({ ch, y0, y1: y - 40 }); }
+  for (const ch of CHAPTERS) { const y0 = y; y += head; for (let L = ch.from; L <= ch.to; L++) { ys[L] = y; y += step; } bands.push({ ch, y0, y1: y }); }
   const vy = y; y += 190; const Hh = y + 20, X = L => 50 + 30 * Math.sin(L * 0.75), top = v => Hh - v;
   let html = '';
   for (const b of bands) {
     const ch = b.ch, ci = CHAPTERS.indexOf(ch), open = cur >= ch.from, fl = flowUnlocked(ci);
     let got = 0; for (let L = ch.from; L <= ch.to; L++) got += S.stars[L] || 0; const max = (ch.to - ch.from + 1) * 3;
-    html += `<div class="band" style="top:${top(b.y1)}px;height:${b.y1 - b.y0}px;background:linear-gradient(${ch.tint}66,${ch.tint}22)"></div>`;
-    html += `<div class="bandhead" style="top:${top(b.y0 + head) + 50}px"><button class="${fl ? 'rb' : 'sec'} fbtn" data-flow="${ci}">${fl ? t('endless_btn') : '🔒 ∞'}</button>
-      <b>${ch.icon} ${ch.name}</b><span class="small">${t('levels_range', { a: ch.from, b: ch.to, blurb: ch.blurb })}</span>
+    const wc = WORLD_LOOK[ci % WORLD_LOOK.length], r = mulberry32(500 + ci), hgt = b.y1 - b.y0;
+    let deco = ''; for (let i = 0; i < Math.round(hgt / 260); i++) {        // scenery along both edges, clear of the path
+      const left = i % 2 ? 78 + r() * 14 : r() * 12, sz = 34 + r() * 40;
+      deco += `<span class="deco" style="left:${left.toFixed(1)}%;top:${(r() * (hgt - 80) + 20).toFixed(0)}px;font-size:${sz.toFixed(0)}px;--rot:${((r() - .5) * 40).toFixed(0)}deg;animation-delay:-${(r() * 6).toFixed(1)}s">${wc[1][Math.floor(r() * wc[1].length)]}</span>`; }
+    html += `<div class="band" style="top:${top(b.y1)}px;height:${hgt}px;background:radial-gradient(ellipse 70% 40% at 50% 50%,${wc[0]}40,transparent 70%),linear-gradient(${wc[0]}55,${ch.tint}88 50%,${wc[0]}30)">${deco}</div>`;
+    html += `<div class="bandhead" style="top:${top(b.y0 + head) + 50}px;${worldVars(ci)}"><button class="${fl ? 'rb' : 'sec'} fbtn" data-flow="${ci}">${fl ? t('endless_btn') : '🔒 ∞'}</button>
+      <b>${ch.icon} ${ch.name}</b><span class="small">${t('levels_range', { lo: ch.from, hi: ch.to, blurb: ch.blurb })}</span>
       ${open ? `<div class="bar"><i style="width:${Math.round(got / max * 100)}%"></i></div><span class="small">★ ${got} / ${max}</span>` : `<span class="small">${t('reach_level', { n: ch.from })}</span>`}</div>`;
   }
   html += `<div class="band vband" style="top:0;height:${Hh - vy}px"></div><div class="bandhead vhead" style="top:26px">${Vt.mapBand()}</div>`;
-  let path = ''; for (let L = 1; L <= LAST_LEVEL; L++) path += (L === 1 ? 'M' : 'L') + X(L).toFixed(2) + ' ' + top(ys[L]);
+  let path = '', done = ''; for (let L = 1; L <= LAST_LEVEL; L++) { const seg = (L === 1 ? 'M' : 'L') + X(L).toFixed(2) + ' ' + top(ys[L]); path += seg; if (L <= cur) done += seg; }
+  const ln = 'fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"';
   html += `<svg style="position:absolute;left:0;top:0;width:100%;height:${Hh}px;pointer-events:none" viewBox="0 0 100 ${Hh}" preserveAspectRatio="none">
-    <path d="${path}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+    <path d="${path}" ${ln} stroke="rgba(0,0,0,.35)" stroke-width="18"/><path d="${path}" ${ln} stroke="rgba(255,255,255,.1)" stroke-width="12"/>
+    <path d="${path}" ${ln} stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-dasharray="1 13"/>
+    <path d="${done}" ${ln} stroke="#ffd23f" stroke-width="5" stroke-dasharray="1 13" style="filter:drop-shadow(0 0 4px rgba(255,210,63,.8))"/></svg>`;
   for (let L = 1; L <= LAST_LEVEL; L++) {
     const st = S.stars[L] || 0, gift = isGift(L), hard = isHard(L), cls = st || (S.skipped[L] && L !== cur) ? 'done' : L === cur ? 'cur' : 'lock';
     const label = gift && !st ? '🎁' : L, sup = levelRole(L) === 'super';
-    html += `<button class="node ${cls}${gift ? ' gift' : ''}${hard ? ' hard' : ''}" data-l="${L}" style="left:${X(L)}%;top:${top(ys[L])}px">${label}${hard ? `<span class="tag">${(sup ? t('super_hard') : t('hard')).toUpperCase()}</span>` : ''}${st || L === cur ? `<span class="st">${'★'.repeat(st)}<span class="e">${'★'.repeat(3 - st)}</span></span>` : ''}</button>`;
+    html += `<button class="node ${cls}${gift ? ' gift' : ''}${hard ? ' hard' : ''}" data-l="${L}" style="left:${X(L)}%;top:${top(ys[L])}px;${cls === 'done' ? worldVars(CHAPTERS.indexOf(chapterOf(L))) : ''}">${L === cur ? '<span class="pin"></span>' : ''}${label}${hard ? `<span class="tag">${(sup ? t('super_hard') : t('hard')).toUpperCase()}</span>` : ''}${st || L === cur ? `<span class="st">${'★'.repeat(st)}<span class="e">${'★'.repeat(3 - st)}</span></span>` : ''}</button>`;
   }
   const inner = $('mapInner'); inner.style.height = Hh + 'px'; inner.innerHTML = html;
   const sc = $('mapScroll'); sc.scrollTop = Math.max(0, top(ys[focus || cur]) - sc.clientHeight * 0.6);
@@ -1248,7 +1290,7 @@ function openMap(focus) {
 function hintMap(t) { $('mStreak').textContent = t; clearTimeout(hintMap.t); hintMap.t = setTimeout(() => $('mStreak').textContent = `🔥 ${currentStreak()}`, 1800); }
 function scoreRow(c, sc) {
   if (!c.starScore) return ''; const [a, b] = c.starScore;
-  return `<div class="scorerow"><span>${t('st_score', { a, b })}</span><span>${sc != null ? sc : ''}</span></div>`;
+  return `<div class="scorerow"><span>${t('st_score', { p: a, q: b })}</span><span>${sc != null ? sc : ''}</span></div>`;
 }
 function goalRows(goals, vals) {
   return goals.map((g, i) => { const ok = vals && goalVal.length && vals[i] >= g.n;
@@ -1256,6 +1298,7 @@ function goalRows(goals, vals) {
 }
 function showIntroCard(o) {
   $('inChap').textContent = o.chap; $('inTitle').textContent = o.title; $('inGoals').innerHTML = o.goals;
+  const bd = $('inBadge'); bd.textContent = o.icon || '✨'; bd.style.cssText = worldVars(o.ci || 0);
   $('inTeach').textContent = o.teach || ''; $('inTeach').classList.toggle('hide', !o.teach);
   $('inHow').innerHTML = o.how || ''; $('inHow').classList.toggle('hide', !o.how); $('inPlay').textContent = t(o.playKey || 'play');
   $('inLegend').innerHTML = o.legend || ''; $('inLegend').classList.toggle('hide', !o.legend);
@@ -1272,7 +1315,7 @@ function showIntro(L) {
   const ws = Math.min(S.winStreak || 0, 3);
   if (ws >= 3) teach = (teach ? teach + ' ' : '') + t('ws', { n: ws }) + ' ' + t('ws1');
   const tapsNow = c.taps;
-  showIntroCard({ chap: `${ch.icon} ${ch.name} · ${t('taps_n', { n: tapsNow })}`, title: levelTitle(c),
+  showIntroCard({ icon: ch.icon, ci: c.chapter, chap: `${ch.icon} ${ch.name} · ${t('taps_n', { n: tapsNow })}`, title: levelTitle(c),
     teach, legend: legendRow(c), goals: goalRows(c.goals) + scoreRow(c), play: () => startLevel(L), back: () => openMap(L) });
   attract(c.chapter);
 }
@@ -1391,9 +1434,17 @@ function finishLevel() {
   $('lrTitle').textContent = levelTitle(c);
   $('lrBig').textContent = t(!stars ? 'r_close' : stars === 3 ? 'r_perfect' : stars === 2 ? 'r_great' : 'r_cleared');
   $('lrGoals').innerHTML = goalRows(c.goals, vals) + scoreRow(c, G.score);
+  $('lrBig').classList.toggle('win', !!stars); $('lrStars').classList.toggle('win', !!stars);
+  const scEl = $('lrGoals').querySelector('.scorerow span:last-child');
+  if (scEl && stars && !SET.calm) { const to = G.score, t0 = performance.now();                    // count the score up
+    const tick = now => { const k = Math.min(1, (now - t0) / 900); scEl.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); }
   const spans = $('lrStars').children; [...spans].forEach(sp => sp.classList.remove('on'));
   for (let i = 0; i < stars; i++) setTimeout(() => { spans[i].classList.add('on'); starDing(i);
-    try { spans[i].animate([{ transform: 'scale(.3)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 380); } catch (e) {} }, 350 + i * 380);
+    try { spans[i].animate([{ transform: `${i === 1 ? 'translateY(-10px) ' : ''}scale(2.6) rotate(-25deg)`, opacity: 0 },
+      { transform: `${i === 1 ? 'translateY(-10px) ' : ''}scale(.85) rotate(4deg)`, opacity: 1, offset: .55 },
+      { transform: `${i === 1 ? 'translateY(-10px) ' : ''}scale(1)` }], { duration: 420, easing: 'cubic-bezier(.3,.7,.4,1)' });
+      $('lrStars').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-2px)' }, { transform: 'translate(0,0)' }], 160); } catch (e) {} }, 350 + i * 380);
   const ch = chapterOf(L), nextCh = CHAPTERS.find(x => x.from > L), nextGift = ch.to;
   let pull = reward;
   if (!pull && stars && L === ch.to && nextCh) pull = t('ch_complete', { icon: ch.icon, name: ch.name, icon2: nextCh.icon, name2: nextCh.name });

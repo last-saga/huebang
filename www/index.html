@@ -171,6 +171,80 @@
   .mode b{font-size:16px}
   .tips{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55;font-weight:600;color:#e4e1fb}
   .helpback{position:sticky;bottom:0;align-self:center;margin-top:4px;box-shadow:0 -10px 24px rgba(11,13,31,.9)}
+
+  /* ---- 1.8 look: chunky glossy buttons, a readable HUD, praise words, a scenic map, a celebratory result ---- */
+  button{position:relative;box-shadow:0 5px 0 rgba(0,0,0,.32),0 9px 18px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.55)}
+  button:active{transform:translateY(3px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.32),0 4px 10px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.55)}
+  button.rb,button.vbtn{color:#1b1036;text-shadow:0 1px 0 rgba(255,255,255,.45);overflow:hidden}
+  button.rb::after,button.vbtn::after{content:'';position:absolute;left:6%;right:6%;top:3px;height:44%;border-radius:999px;pointer-events:none;
+    background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.05))}
+  button.rb::before{content:'';position:absolute;top:0;bottom:0;width:38%;left:-60%;pointer-events:none;transform:skewX(-20deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:shine 3.2s ease-in-out infinite}
+  @keyframes shine{0%,55%{left:-60%}85%,100%{left:130%}}
+  button.vbtn{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+  button.sec{box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08)}
+  .gear,.helpbtn,.pausebtn,.mapbar button,.node,.trbar button,.vr,.srow button.sec{box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+  .pausebtn:active{transform:translateX(-50%) translateY(2px) scale(.96)}
+  /* HUD */
+  .hud .big{font-size:28px;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 18px rgba(255,255,255,.18)}
+  .goals{background:rgba(8,6,26,.5);border-radius:12px;padding:6px 10px 6px 8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);align-self:flex-start}
+  .goal .s{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;font-size:10px;
+    background:rgba(255,255,255,.08);color:#77739f}
+  .goal.ok .s{background:linear-gradient(#7df0a0,#22b866);color:#06301a;box-shadow:0 0 8px rgba(80,230,140,.6)}
+  .goal.ok{animation:goalok .5s ease-out}
+  @keyframes goalok{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .tap{width:15px;height:15px;background:radial-gradient(circle at 35% 30%,#fff 0 22%,#dfe3ff 40%,#8f95e6 100%);box-shadow:0 0 10px rgba(255,255,255,.7),0 2px 0 rgba(0,0,0,.35)}
+  .tap.bonus{background:radial-gradient(circle at 35% 30%,#fff 0 22%,#9ff6ff 45%,#2bb5c9 100%)}
+  /* praise words: thick outline, drop shadow, a punchy pop */
+  .toast{font-size:48px;letter-spacing:.01em;
+    text-shadow:3px 0 #170c33,-3px 0 #170c33,0 3px #170c33,0 -3px #170c33,2px 2px #170c33,-2px 2px #170c33,2px -2px #170c33,-2px -2px #170c33,0 7px 0 rgba(0,0,0,.4),0 0 34px currentColor}
+  /* map */
+  .map{background:#0b0d1f}
+  .band{overflow:hidden}
+  .band .deco{position:absolute;pointer-events:none;line-height:1;opacity:.42;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));animation:bob 6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(-8px) rotate(var(--rot,0deg))}}
+  .bandhead{z-index:2;background:linear-gradient(135deg,rgba(14,10,40,.78),rgba(14,10,40,.55));box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.1);border-top:3px solid var(--wc,#7b7cff)}
+  .bandhead b{text-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .node{border:3px solid rgba(255,255,255,.9);text-shadow:0 2px 0 rgba(0,0,0,.35);overflow:visible}
+  .node::after{content:'';position:absolute;left:16%;top:7%;width:68%;height:38%;border-radius:50%;pointer-events:none;
+    background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0))}
+  .node.done{background:radial-gradient(circle at 50% 30%,var(--n1),var(--n2) 60%,var(--n3));color:#fff;box-shadow:0 5px 0 var(--n4),0 9px 16px rgba(0,0,0,.4)}
+  .node.cur{width:62px;height:62px;font-size:22px;color:#1b1036;border-color:#fff;
+    background:conic-gradient(from 200deg,#ff4d6d,#ffd23f,#36d68a,#3fa9ff,#b46bff,#ff4d6d);box-shadow:0 5px 0 rgba(0,0,0,.4),0 0 0 6px rgba(255,255,255,.18),0 0 30px rgba(255,255,255,.45)}
+  .node.cur::before{content:'';position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#f1edff);z-index:-0}
+  .node.cur{isolation:isolate} .node.cur::before{z-index:-1}
+  .node.lock{background:radial-gradient(circle at 50% 30%,#2b2c58,#16173a);color:#5b5890;border-color:rgba(255,255,255,.14);box-shadow:0 4px 0 rgba(0,0,0,.4)}
+  .node.lock::after{opacity:.25}
+  .node.hard{border-color:#ff4d6d}
+  .node.hard.done{box-shadow:0 5px 0 var(--n4),0 0 0 3px rgba(255,77,109,.55),0 9px 16px rgba(0,0,0,.4)}
+  .node .pin{position:absolute;left:50%;top:-44px;width:30px;height:30px;margin-left:-15px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+    background:linear-gradient(135deg,#ff6f8e,#ff4d6d);box-shadow:0 0 0 3px #fff,0 6px 10px rgba(0,0,0,.4);animation:pinb 1s ease-in-out infinite}
+  .node .pin::after{content:'';position:absolute;left:8px;top:8px;width:14px;height:14px;border-radius:50%;background:#fff}
+  @keyframes pinb{0%,100%{top:-44px}50%{top:-54px}}
+  .node .st{font-size:15px;letter-spacing:0;bottom:-19px;text-shadow:0 0 0 #000,1px 1px 0 #3a2400,-1px 1px 0 #3a2400,0 2px 3px rgba(0,0,0,.6);color:#ffd23f}
+  .node .st .e{color:rgba(20,18,50,.75);text-shadow:none}
+  .node .tag{box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  /* intro */
+  .wbadge{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:-4px;
+    background:radial-gradient(circle at 50% 30%,var(--n1,#9a9bff),var(--n2,#5d5ee0) 60%,var(--n3,#2c2d8a));border:3px solid rgba(255,255,255,.9);
+    box-shadow:0 5px 0 var(--n4,#1d1e5c),0 0 34px var(--n2,#5d5ee0);position:relative;flex:none}
+  .wbadge::after{content:'';position:absolute;left:16%;top:7%;width:68%;height:38%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0))}
+  .glist{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  /* level result */
+  #lvlres>*:not(.confetti){position:relative;z-index:1} #lvlres>.confetti{z-index:0}
+  .stars{position:relative;font-size:62px;letter-spacing:4px;margin:8px 0 2px}
+  .stars span{color:#24224a;text-shadow:0 4px 0 rgba(0,0,0,.4);transform-origin:50% 60%}
+  .stars span:nth-child(2){font-size:1.22em;transform:translateY(-10px)}
+  .stars span.on{color:#ffd23f;background:linear-gradient(#fff6b8,#ffd23f 45%,#ff9f1c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 4px 0 #8a4b00) drop-shadow(0 0 14px rgba(255,200,60,.7));text-shadow:none}
+  .stars.win::before{content:'';position:absolute;left:50%;top:50%;width:380px;height:380px;margin:-190px 0 0 -190px;border-radius:50%;z-index:-1;pointer-events:none;
+    background:repeating-conic-gradient(from 0deg,rgba(255,226,120,.22) 0 9deg,rgba(255,226,120,0) 9deg 22.5deg);
+    -webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);animation:spin 14s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #lrBig.win{background:linear-gradient(#ffffff,#ffe9a0 60%,#ffc94a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+  .scorerow span:last-child{font-variant-numeric:tabular-nums}
+  body.calm .stars.win::before{display:none}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -211,6 +285,7 @@
   </div>
 
   <div class="ov hide" id="intro">
+    <div class="wbadge" id="inBadge">✨</div>
     <div class="small" id="inChap"></div>
     <div class="logo" style="font-size:42px" id="inTitle">Level 1</div>
     <div class="inh">🎯 <span data-i18n="hp_goal_t">The goal</span></div>
@@ -329,10 +404,10 @@
     <div id="mapScroll"><div id="mapInner"></div></div>
   </div>
 </div></div>
-<script src="lang.js?v=1.8.3"></script>
-<script src="music.js?v=1.8.3"></script>
-<script src="share.js?v=1.8.3"></script>
-<script src="trial.js?v=1.8.3"></script>
-<script src="game.js?v=1.8.3"></script>
+<script src="lang.js?v=1.9.0"></script>
+<script src="music.js?v=1.9.0"></script>
+<script src="share.js?v=1.9.0"></script>
+<script src="trial.js?v=1.9.0"></script>
+<script src="game.js?v=1.9.0"></script>
 </body>
 </html>
