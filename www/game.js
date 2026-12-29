@@ -330,7 +330,14 @@ function gloss(g, x, y, r) {                      // the highlight that makes a 
   g.fillStyle = hg; g.beginPath(); g.ellipse(x - r * .3, y - r * .38, r * .55, r * .42, -.5, 0, 6.283); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = r * .08; g.beginPath(); g.arc(x, y, r * .86, .35, 1.9); g.stroke();   // rim light
 }
-function ballSprite(color) {
+/* bubble styles: unlocked with stars, chosen in the Trophies screen. Only the colour balls change; rainbows, gems and the rest keep their look */
+const SKINS = [['glass', 0], ['jelly', 30], ['neon', 100], ['pearl', 220], ['swirl', 400]];
+let SKIN = 'glass';
+function skinOk(id) { const k = SKINS.find(x => x[0] === id); return !!k && totalStars() >= k[1]; }
+function setSkin(id) { SKIN = id; store.set('skin', id); for (const k in pxCache) delete pxCache[k]; }
+function ballSprite(color, skin) {
+  skin = skin || SKIN;
+  if (skin !== 'glass') return makeSprite('ball' + skin + color, (g, x, y, r) => skinPaint(skin, g, x, y, r, color));
   return makeSprite('ball' + color, (g, x, y, r) => {
     const bg = g.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r);
     bg.addColorStop(0, shade(color, .62)); bg.addColorStop(.42, color); bg.addColorStop(.82, shade(color, -.28)); bg.addColorStop(1, shade(color, -.5));
@@ -343,6 +350,39 @@ function ballSprite(color) {
     g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(x - r * .42, y - r * .5, r * .13, r * .09, -.6, 0, 6.283); g.fill();   // candy window glint
     g.globalAlpha = .7; g.beginPath(); g.arc(x - r * .16, y - r * .66, r * .05, 0, 6.283); g.fill(); g.globalAlpha = 1;
   });
+}
+const al = (c, a) => c[0] === '#' ? c + Math.round(a * 255).toString(16).padStart(2, '0') : c.replace('rgb(', 'rgba(').replace(')', `,${a})`);   // a colour with alpha
+function skinPaint(skin, g, x, y, r, color) {
+  const disc = (rad, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill(); };
+  if (skin === 'jelly') {                           // see-through jelly with a darker core and tiny air bubbles
+    const bg = g.createRadialGradient(x - r * .2, y - r * .3, r * .1, x, y, r);
+    bg.addColorStop(0, al(shade(color, .5), 0.87)); bg.addColorStop(.6, color + 'cc'); bg.addColorStop(1, al(shade(color, -.35), 0.94)); disc(r, bg);
+    const core = g.createRadialGradient(x + r * .1, y + r * .2, 0, x + r * .1, y + r * .2, r * .6); core.addColorStop(0, al(shade(color, -.3), 0.67)); core.addColorStop(1, al(shade(color, -.3), 0.00)); disc(r, core);
+    g.strokeStyle = al(shade(color, .55), 0.80); g.lineWidth = r * .1; g.beginPath(); g.arc(x, y, r * .93, 0, 6.283); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.55)'; for (const [a, b, c] of [[.28, .3, .1], [.42, .05, .06], [-.1, .45, .05]]) { g.beginPath(); g.arc(x + r * a, y + r * b, r * c, 0, 6.283); g.fill(); }
+    const hg = g.createLinearGradient(0, y - r, 0, y - r * .1); hg.addColorStop(0, 'rgba(255,255,255,.85)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = hg; g.beginPath(); g.ellipse(x - r * .12, y - r * .5, r * .62, r * .36, -.25, 0, 6.283); g.fill();
+  } else if (skin === 'neon') {                     // arcade tube light: a dark core and a glowing rim
+    disc(r * .98, shade(color, -.78));
+    const ig = g.createRadialGradient(x, y, r * .2, x, y, r); ig.addColorStop(0, color + '00'); ig.addColorStop(.75, color + '55'); ig.addColorStop(1, color + 'cc'); disc(r * .98, ig);
+    g.save(); g.shadowColor = color; g.shadowBlur = r * .5; g.strokeStyle = shade(color, .25); g.lineWidth = r * .17; g.beginPath(); g.arc(x, y, r * .86, 0, 6.283); g.stroke(); g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = r * .05; g.beginPath(); g.arc(x, y, r * .86, 3.6, 5.2); g.stroke();
+    g.fillStyle = color; g.globalAlpha = .9; g.beginPath(); g.arc(x, y, r * .2, 0, 6.283); g.fill(); g.globalAlpha = 1;
+  } else if (skin === 'pearl') {                    // satin pearl with a soft rainbow sheen
+    const bg = g.createRadialGradient(x - r * .3, y - r * .35, r * .05, x, y, r);
+    bg.addColorStop(0, '#ffffff'); bg.addColorStop(.35, shade(color, .55)); bg.addColorStop(.85, color); bg.addColorStop(1, shade(color, -.35)); disc(r, bg);
+    if (g.createConicGradient) { const cg = g.createConicGradient(.8, x, y); ['#ff9ad6', '#9ae8ff', '#fff59a', '#b9a0ff', '#ff9ad6'].forEach((c, i) => cg.addColorStop(i / 4, c));
+      g.globalAlpha = .28; disc(r * .96, cg); g.globalAlpha = 1; }
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = r * .05; g.beginPath(); g.arc(x, y, r * .9, 3.4, 5.6); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(x - r * .35, y - r * .42, r * .26, r * .14, -.6, 0, 6.283); g.fill();
+  } else if (skin === 'swirl') {                    // peppermint candy: white stripes swirling round
+    const bg = g.createRadialGradient(x - r * .3, y - r * .35, r * .05, x, y, r); bg.addColorStop(0, shade(color, .45)); bg.addColorStop(1, shade(color, -.25)); disc(r, bg);
+    g.save(); g.beginPath(); g.arc(x, y, r * .95, 0, 6.283); g.clip(); g.fillStyle = 'rgba(255,255,255,.78)';
+    for (let i = 0; i < 5; i++) { const a0 = i * 1.2566; g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k <= 12; k++) { const a = a0 + k * .14, rad = r * k / 12; g.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); }
+      for (let k = 12; k >= 0; k--) { const a = a0 + .45 + k * .14, rad = r * k / 12; g.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); } g.fill(); }
+    g.restore(); g.strokeStyle = 'rgba(10,6,30,.28)'; g.lineWidth = r * .07; g.beginPath(); g.arc(x, y, r * .965, 0, 6.283); g.stroke(); gloss(g, x, y, r);
+  }
 }
 function gemSprite(color) {
   return makeSprite('gem' + color, (g, x, y, r) => {
@@ -690,14 +730,18 @@ const S = {
   streak: store.get('streak', 0), best: store.get('bestStreak', 0), lastDaily: store.get('lastDaily', 0),
   freezes: store.get('freezes', 0), daily: store.get('dailyResult', null), seenTeach: store.get('seenTeach', {}),
   tutorialDone: store.get('tutorialDone', false), winStreak: store.get('winStreak', 0), fails: store.get('fails', {}), skipped: store.get('skipped', {}), seen: store.get('seenTypes', {}),
-  vault: store.get('vault', null)
+  vault: store.get('vault', null),
+  stats: Object.assign({ pops: 0, rainbows: 0, helpers: 0, bestChain: 0, flows: 0 }, store.get('stats', {})),
+  trophies: store.get('trophies', null), skinsSeen: store.get('skinsSeen', { glass: 1 })
 };
 function saveState() {
   store.set('stars', S.stars); store.set('flowBest', S.flowBest); store.set('streak', S.streak); store.set('bestStreak', S.best);
   store.set('seenTypes', S.seen); store.set('lastDaily', S.lastDaily); store.set('freezes', S.freezes); store.set('dailyResult', S.daily); store.set('seenTeach', S.seenTeach);
   store.set('tutorialDone', S.tutorialDone); store.set('winStreak', S.winStreak); store.set('fails', S.fails); store.set('skipped', S.skipped);
   if (S.vault && !Vt.preview) store.set('vault', S.vault);
+  store.set('stats', S.stats); if (S.trophies) store.set('trophies', S.trophies); store.set('skinsSeen', S.skinsSeen);
 }
+{ const sk = store.get('skin', 'glass'); SKIN = skinOk(sk) ? sk : 'glass'; }     // a style stays only while its stars are still there (e.g. after a reset)
 
 /* ---------- input ---------- */
 cv.addEventListener('pointerdown', e => {
@@ -754,6 +798,7 @@ function applyHelper(g, id) {
 }
 function fireHelper(g, b) {
   b.alive = false; g.busy = true; g.chain = 0; g.cur = { pops: [], chain: 0 }; const id = b.pw, ui = g.cfg.mode !== 'sim';
+  if (ui && g.cfg.mode !== 'trial') S.stats.helpers++;
   const live = g.bubbles.filter(o => o.alive && !o.pw && o.kind !== SHADOW);
   if (id === 'bomb') g.rings.push({ id: ++ringSeq, x: b.x, y: b.y, kind: 'spark', R: RING.bomb, t: 0, depth: 0, hit: new Set(), big: true });
   else if (id === 'prism') { const cnt = {}; for (const o of live) if (isColour(o.kind)) cnt[o.kind] = (cnt[o.kind] || 0) + 1;
@@ -787,7 +832,8 @@ function pop(b, depth) {
     if (G.shadowPops === 1 && G.cfg.mode !== 'attract') toast(t('t_shadow'), '#9d8cff');
     updHud(true); return;
   }
-  G.popped++; G.chain++; G.cur.chain = G.chain; G.byKind[b.kind]++; if (b.kind >= 4 && b.kind <= 6) G.gems++; if (b.iced) G.iceBroken++;
+  G.popped++; G.chain++; G.cur.chain = G.chain; G.byKind[b.kind]++;
+  if (G.cfg.mode === 'level' || G.cfg.mode === 'daily' || G.cfg.mode === 'flow') { const st = S.stats; st.pops++; if (b.kind === RAINBOW) st.rainbows++; if (G.chain > st.bestChain) st.bestChain = G.chain; } if (b.kind >= 4 && b.kind <= 6) G.gems++; if (b.iced) G.iceBroken++;
   if (b.lock) G.locksPopped++;
   if (b.key && !G.unlocked) { G.unlocked = true;
     for (const o of G.bubbles) if (o.alive && o.lock) { o.flash = .5; if (G.cfg.mode !== 'sim') burst(o.x, o.y, '#ffd23f', 6, 70); }
@@ -1130,11 +1176,15 @@ function frame(ts) {
 }
 
 /* ---------- UI helpers ---------- */
-const OVERLAYS = ['menu', 'result', 'lvlres', 'intro', 'map', 'flowpick', 'flowres', 'settings', 'pause', 'help', 'vault', 'vaultres'];
+const OVERLAYS = ['menu', 'result', 'lvlres', 'intro', 'map', 'flowpick', 'flowres', 'settings', 'pause', 'help', 'vault', 'vaultres', 'prof'];
+let lastOv = null;
 let helpFrom = 'menu';
 function openHelp(from) { helpFrom = from; only('help'); $('help').scrollTop = 0; }
 function only(id) {
   OVERLAYS.forEach(i => $(i).classList.toggle('hide', i !== id));
+  if (id && id !== lastOv && !SET.calm) try {       // screens glide in instead of cutting
+    $(id).animate([{ opacity: 0, transform: 'translateY(14px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (e) {}
+  lastOv = id;
   if (!G || G.cfg.mode !== 'trial') $('trBar').classList.add('hide');       // the vault's buttons never follow you out of the vault
   const playing = !id || id === 'pause' || (id === 'help' && G && G.paused);
   $('hud').style.visibility = playing && G && G.cfg.mode !== 'attract' ? 'visible' : 'hidden';
@@ -1186,6 +1236,63 @@ function unlocked() { let L = 1; while ((S.stars[L] > 0 || S.skipped[L]) && L < 
 function currentStreak() { const no = todayNo(); return (S.lastDaily >= no - 1 || (S.lastDaily === no - 2 && S.freezes > 0)) ? S.streak : 0; }
 function attract(ci) { G = makeRound({ mode: 'attract', chapter: ci || 0, seed: 7 + (ci || 0), n: 28, rainbows: 2, gems: 5, colors: 3, taps: 0, speed: 16 }); updHud(); }
 
+/* ---------- trophies ---------- */
+const levelsDone = (a, b) => { let n = 0; for (let L = a; L <= b; L++) if (S.stars[L] > 0) n++; return n; };
+function bestWorldPerfect() {                      // [3-star levels, levels] of the world closest to all-perfect
+  let best = [0, 30]; for (const ch of CHAPTERS) { let n = 0; for (let L = ch.from; L <= ch.to; L++) if (S.stars[L] === 3) n++;
+    if (n / (ch.to - ch.from + 1) > best[0] / best[1]) best = [n, ch.to - ch.from + 1]; } return best;
+}
+const TROPHIES = [
+  ['first', '🎉', () => [S.stars[1] ? 1 : 0, 1]], ['star3', '⭐', () => [Object.keys(S.stars).some(k => +k > 0 && S.stars[k] === 3) ? 1 : 0, 1]],
+  ['chain20', '🔗', () => [S.stats.bestChain, 20]], ['chain35', '⛓️', () => [S.stats.bestChain, 35]], ['chain50', '💥', () => [S.stats.bestChain, 50]],
+  ['world1', '🏁', () => [levelsDone(1, 30), 30]], ['half', '🗺️', () => [levelsDone(1, 150), 150]], ['all', '🏆', () => [levelsDone(1, LAST_LEVEL), LAST_LEVEL]],
+  ['stars100', '🌟', () => [totalStars(), 100]], ['stars300', '✨', () => [totalStars(), 300]], ['stars600', '👑', () => [totalStars(), 600]],
+  ['perfect', '💯', bestWorldPerfect], ['daily7', '📅', () => [Math.max(S.best || 0, currentStreak()), 7]],
+  ['rain100', '🌈', () => [S.stats.rainbows, 100]], ['help25', '🪄', () => [S.stats.helpers, 25]], ['flow1', '♾️', () => [S.stats.flows, 1]],
+  ['pops10k', '🫧', () => [S.stats.pops, 10000]]];
+const trophyDone = tr => { const [a, b] = tr[2](); return a >= b; };
+function checkTrophies() {
+  const quiet = !S.trophies;                       // first run of this version: earn what is already deserved without a flood of banners
+  if (quiet) S.trophies = {};
+  let any = quiet;
+  for (const tr of TROPHIES) if (!S.trophies[tr[0]] && trophyDone(tr)) { S.trophies[tr[0]] = Date.now(); any = true; if (!quiet) banner(tr[1], t('tr_unlocked'), t('tr_' + tr[0])); }
+  const ts = totalStars();
+  for (const [id, need] of SKINS) if (!S.skinsSeen[id] && ts >= need) { S.skinsSeen[id] = 1; any = true; if (!quiet) banner('🫧', t('sk_new'), t('sk_' + id)); }
+  if (any) saveState();
+  $('bProf').dataset.n = Object.keys(S.trophies).length;
+}
+const bannerQ = []; let bannerOn = false;
+function banner(icon, title, name) { bannerQ.push([icon, title, name]); if (!bannerOn) nextBanner(); }
+function nextBanner() {
+  const b = bannerQ.shift(), el = $('banner'); if (!b) { bannerOn = false; return; }
+  bannerOn = true; el.innerHTML = `<span class="bi">${b[0]}</span><span class="bt"><small>${b[1]}</small><b>${b[2]}</b></span>`;
+  el.classList.remove('hide'); starDing(2); buzz(25);
+  const done = () => { el.classList.add('hide'); setTimeout(nextBanner, 180); };
+  try { el.animate([{ transform: 'translate(-50%,-150%)' }, { transform: 'translate(-50%,0)', offset: .12 }, { transform: 'translate(-50%,0)', offset: .88 }, { transform: 'translate(-50%,-150%)' }],
+    { duration: 3000, easing: 'cubic-bezier(.3,.8,.3,1)' }).onfinish = done; } catch (e) { setTimeout(done, 3000); }
+}
+let profTab = 'tr', profFrom = 'menu';
+function openProf(tab) {
+  if (tab) profTab = tab; checkTrophies();
+  const got = Object.keys(S.trophies).length;
+  $('pfStats').innerHTML = [[levelsDone(1, LAST_LEVEL), t('pf_levels')], ['★ ' + totalStars(), t('pf_stars')], [S.stats.bestChain, t('pf_chain')], [`${got}/${TROPHIES.length}`, t('pf_title')]]
+    .map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
+  $('tabTr').classList.toggle('on', profTab === 'tr'); $('tabSk').classList.toggle('on', profTab === 'sk');
+  if (profTab === 'tr') {
+    $('pfList').className = 'pflist';
+    $('pfList').innerHTML = TROPHIES.map(tr => { const [a, b] = tr[2](), done = !!S.trophies[tr[0]], k = Math.min(1, a / b);
+      return `<div class="tro ${done ? 'got' : ''}"><span class="ti">${tr[1]}</span><span class="tx"><b>${t('tr_' + tr[0])}</b><small>${t('tr_' + tr[0] + '_d')}</small>` +
+        (!done && b > 1 ? `<i class="bar"><i style="width:${(k * 100).toFixed(1)}%"></i></i><small class="pc">${Math.min(a, b).toLocaleString()} / ${b.toLocaleString()}</small>` : '') + `</span>${done ? '<span class="ok">✓</span>' : ''}</div>`; }).join('');
+  } else {
+    $('pfList').className = 'pflist skins';
+    $('pfList').innerHTML = SKINS.map(([id, need]) => { const ok = skinOk(id), on = SKIN === id;
+      return `<div role="button" tabindex="0" class="skin ${ok ? '' : 'lock'} ${on ? 'on' : ''}" data-skin="${id}"><canvas width="216" height="84" data-prev="${id}"></canvas><b>${t('sk_' + id)}</b><small>${on ? t('sk_on') : ok ? t('sk_use') : '🔒 ' + t('sk_need', { n: need })}</small></div>`; }).join('');
+    $('pfList').querySelectorAll('canvas[data-prev]').forEach(c => { const g = c.getContext('2d'), id = c.dataset.prev;
+      [0, 1, 2].forEach(k => g.drawImage(ballSprite(COLORS[k], id), k * 66, 0, 84, 84)); });
+  }
+  only('prof');
+}
+
 /* ---------- menu ---------- */
 function menu() {
   $('bVault').classList.toggle('hide', !Vt.open()); $('bVault').textContent = (Vt.crown() ? '👑 ' : '🔮 ') + t('vt_name'); $('trBar').classList.add('hide');
@@ -1195,7 +1302,7 @@ function menu() {
   $('lvlL').textContent = `★ ${totalStars()}`;
   const st = currentStreak();
   $('streakL').textContent = st ? t('streak_on', { n: st }) + (S.freezes ? ` · 🧊 ${S.freezes}` : '') : t('streak_none');
-  only('menu'); hint(false); attract(0);
+  only('menu'); hint(false); attract(0); checkTrophies();
 }
 
 /* ---------- daily ---------- */
@@ -1207,7 +1314,7 @@ function startDaily() {
     goals: `<div><span>${t('daily_goal')}</span><span></span></div>`, play: () => { G = makeRound(c); goalsMet = []; only(null); hint(true, t('h_tap')); updHud(); } });
 }
 function finishDaily() {
-  const c = G.cfg;
+  const c = G.cfg; setTimeout(checkTrophies, 1500);
   if (S.lastDaily === c.no - 1) S.streak++;
   else if (S.lastDaily === c.no - 2 && S.freezes > 0) { S.freezes--; S.streak++; }
   else if (S.lastDaily !== c.no) S.streak = 1;
@@ -1464,6 +1571,16 @@ function finishLevel() {
   $('lrSkip').onclick = () => { S.skipped[L] = true; saveState(); showIntro(L + 1); };
   only('lvlres');
   if (stars) for (let i = 0; i < 18; i++) burst(W / 2, H * .32, null, 1, 260);
+  const worldFirst = stars && !before && L === ch.to;
+  setTimeout(() => { if (worldFirst) worldDone(ch, nextCh); checkTrophies(); }, 350 + stars * 380 + 500);
+}
+function worldDone(ch, nextCh) {                   // a full-screen moment the first time a world is finished
+  const ci = CHAPTERS.indexOf(ch), el = $('wdone');
+  $('wdBadge').textContent = ch.icon; $('wdBadge').style.cssText = worldVars(ci); $('wdName').textContent = ch.name;
+  $('wdNext').innerHTML = nextCh ? `<small>${t('wc_next')}</small><span class="wbadge mini" style="${worldVars(ci + 1)}">${nextCh.icon}</span><b>${nextCh.name}</b>` : '';
+  el.classList.remove('hide'); fanfare(3); confetti(el, 90); buzz(40);
+  try { $('wdBadge').animate([{ transform: 'scale(0) rotate(-200deg)' }, { transform: 'scale(1.25) rotate(10deg)', offset: .7 }, { transform: 'scale(1) rotate(0)' }], { duration: 800, easing: 'ease-out' });
+    el.animate([{ opacity: 0 }, { opacity: 1 }], 300); } catch (e) {}
 }
 function tipFor(c, met) {
   const k = (c.goals.find((g, i) => met && !met[i]) || c.goals[0]).t;
@@ -1484,9 +1601,10 @@ function openFlowPick() {
     return `<button class="frow ${ok ? '' : 'lock'}" data-c="${i}"><span>${ch.icon} ${ch.name}<small>${sub}</small></span><span>${ok ? '▶' : '🔒'}</span></button>`; }).join('');
   only('flowpick'); attract(0);
 }
-function startFlow(ci) { G = makeRound(flowCfg(ci)); only(null); hint(true, t('f_hint')); updHud(); }
+function startFlow(ci) { S.stats.flows++; G = makeRound(flowCfg(ci)); only(null); hint(true, t('f_hint')); updHud(); }
 function finishFlow() {
   const ci = G.cfg.chapter, prev = S.flowBest[ci] || 0, best = G.score > prev;
+  saveState(); setTimeout(checkTrophies, 1200);
   if (best) { S.flowBest[ci] = G.score; saveState(); fanfare(3); setTimeout(() => confetti($('flowres'), 50), 100); }
   const ch = CHAPTERS[ci], sub = !prev ? t('f_first') : best ? t('f_newbest', { n: prev }) : t('f_togo', { b: prev, n: prev - G.score });
   CARD.show($('frCard'), { tag: t('f_title', { icon: ch.icon, name: ch.name }), big: String(G.score), sub: (best ? '🏅 ' : '') + sub, icon: ch.icon, bg: ch.bg, tint: ch.tint,
@@ -1535,6 +1653,13 @@ function wire() {
   $('bLevels').onclick = () => { audioOn(); startMusic(); openMap(); };
   $('bFlow').onclick = () => { audioOn(); startMusic(); openFlowPick(); };
   $('bSet').onclick = () => openSettings();
+  $('bProf').onclick = () => openProf();
+  $('tabTr').onclick = () => openProf('tr'); $('tabSk').onclick = () => openProf('sk');
+  $('pfBack').onclick = () => menu();
+  $('pfList').addEventListener('click', e => { const b = e.target.closest('.skin'); if (!b) return; const id = b.dataset.skin;
+    if (!skinOk(id)) { try { b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], 220); } catch (er) {} buzz(30); return; }
+    setSkin(id); starDing(1); buzz(15); openProf('sk'); });
+  $('wdGo').onclick = () => { $('wdone').classList.add('hide'); $('wdone').querySelectorAll('.confetti').forEach(c => c.remove()); };
   $('bPause').onclick = openPause;
   $('pResume').onclick = closePause;
   $('pHelp').onclick = () => openHelp('pause');
@@ -1602,4 +1727,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|a
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 window.__huebang = { placeTap, helperFor, hasHelper, levelRole, get G() { return G; }, set G(v) { G = v; }, step, tapAt, todayNo, dailyCfg, dailyTheme, levelCfg, genLevel, goalVal, makeRound,
-  shareText, openMap, showIntro, startLevel, startFlow, openFlowPick, flowCfg, finish, S, SET, CHAPTERS, LAST_LEVEL, LEVEL_TARGETS, flowAlive };
+  shareText, openMap, showIntro, startLevel, startFlow, openFlowPick, flowCfg, finish, S, SET, CHAPTERS, LAST_LEVEL, LEVEL_TARGETS, flowAlive, menu, openProf, checkTrophies, TROPHIES, SKINS };

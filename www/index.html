@@ -245,6 +245,61 @@
     filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
   .scorerow span:last-child{font-variant-numeric:tabular-nums}
   body.calm .stars.win::before{display:none}
+  @font-face{font-family:'Nunito';font-style:normal;font-display:swap;font-weight:200 1000;src:url(fonts/nunito-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116}
+  @font-face{font-family:'Nunito';font-style:normal;font-display:swap;font-weight:200 1000;src:url(fonts/nunito-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20, U+A0, U+100-130, U+132, U+134-151, U+154-17E, U+181, U+18A, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1B3-1B4, U+1C4-1CE, U+1D4, U+1E5-1E7, U+1E9-1EB, U+1EF, U+1FA-21B, U+21F, U+226-228, U+22A-22D, U+230-233, U+237, U+253, U+257, U+259, U+292, U+2B9-2BA, U+2BC, U+2BE-2BF, U+2C7-2CC, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E08-1E09, U+1E0C-1E0F, U+1E14-1E17, U+1E1C-1E1D, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E2E-1E2F, U+1E36-1E37, U+1E3A-1E3B, U+1E42-1E49, U+1E4C-1E53, U+1E5A-1E5B, U+1E5E-1E69, U+1E6C-1E6F, U+1E78-1E7B, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A3-20A4, U+20A6-20A7, U+20A9, U+20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20BD, U+2113}
+  @font-face{font-family:'Nunito';font-style:normal;font-display:swap;font-weight:200 1000;src:url(fonts/nunito-latin-wght-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215}
+
+  /* ---- 1.9 premium: trophies, bubble styles, world-complete card, trophy banner ---- */
+  .trophybtn{position:absolute;top:calc(12px + env(safe-area-inset-top));right:70px;min-width:0;width:46px;height:46px;padding:0;font-size:21px;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+  .trophybtn::after{content:attr(data-n);position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;border-radius:9px;padding:0 4px;box-sizing:border-box;
+    background:linear-gradient(#ffe27a,#ffb21c);color:#3a2300;font-size:11px;font-weight:900;line-height:18px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .trophybtn[data-n="0"]::after,.trophybtn:not([data-n])::after{display:none}
+  #banner{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:60;transform:translate(-50%,-150%);display:flex;align-items:center;gap:12px;
+    min-width:250px;max-width:calc(100% - 28px);box-sizing:border-box;padding:10px 18px 10px 10px;border-radius:20px;pointer-events:none;
+    background:linear-gradient(135deg,rgba(40,28,92,.97),rgba(22,16,56,.97));box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,214,90,.55)}
+  #banner .bi{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;flex:none;
+    background:radial-gradient(circle at 50% 30%,#fff1b0,#ffc83d 60%,#c27800);box-shadow:0 3px 0 #7a4600,0 0 18px rgba(255,200,60,.6)}
+  #banner .bt{display:flex;flex-direction:column;text-align:start}
+  #banner small{color:#ffd23f;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  #banner b{font-size:17px}
+  #prof{justify-content:flex-start;padding-top:calc(22px + env(safe-area-inset-top));gap:12px}
+  #prof h2{margin:0;font-size:28px}
+  .pfstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(92vw,420px)}
+  .pfstats div{background:rgba(255,255,255,.06);border-radius:14px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+  .pfstats b{font-size:19px} .pfstats small{font-size:10.5px;color:#a39fce;text-align:center;line-height:1.15;margin-top:2px}
+  .tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:16px}
+  .tabs button{min-width:0;padding:9px 16px;font-size:15px;box-shadow:none;background:transparent}
+  .tabs button.on{background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+  .pflist{width:min(92vw,420px);flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+  .tro{flex:none;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border-radius:16px;padding:10px 12px;text-align:start;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .tro .ti{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;background:#1d1b42;filter:grayscale(1);opacity:.55}
+  .tro.got{background:linear-gradient(135deg,rgba(255,210,63,.14),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,210,63,.35)}
+  .tro.got .ti{filter:none;opacity:1;background:radial-gradient(circle at 50% 30%,#fff1b0,#ffc83d 60%,#c27800);box-shadow:0 3px 0 #7a4600}
+  .tro .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .tro .tx b{font-size:15.5px} .tro .tx small{color:#a39fce;font-size:12.5px}
+  .tro .bar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.09);margin-top:4px;overflow:hidden}
+  .tro .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3fa9ff,#b46bff)}
+  .tro .pc{font-size:11px !important}
+  .tro .ok{color:#ffd23f;font-size:20px;font-weight:900}
+  .pflist.skins{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;align-content:start}
+  .skin{cursor:pointer;font-weight:900;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border-radius:18px;background:rgba(255,255,255,.06);color:#fff}
+  .skin canvas{position:static;display:block;width:150px;height:58px;max-width:100%;object-fit:contain}
+  .skin b{font-size:16px} .skin small{font-size:12px;color:#a39fce}
+  .skin:active{transform:scale(.97)} .skin.on{background:linear-gradient(135deg,rgba(63,169,255,.25),rgba(180,107,255,.2));box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 0 0 2px #8fd0ff}
+  .skin.on small{color:#9ff0c0}
+  .skin.lock canvas{filter:grayscale(.85) brightness(.6)}
+  #wdone{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;
+    background:radial-gradient(circle at 50% 38%,#46329f,#0a081e 70%);text-align:center;overflow:hidden}
+  #wdone::before{content:'';position:absolute;left:50%;top:38%;width:900px;height:900px;margin:-450px 0 0 -450px;pointer-events:none;
+    background:repeating-conic-gradient(rgba(255,230,140,.13) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%);animation:spin 20s linear infinite}
+  #wdBadge{width:128px;height:128px;font-size:66px;border-width:5px}
+  #wdone h2{margin:6px 0 0;font-size:38px;background:linear-gradient(#fff,#ffe9a0 60%,#ffc94a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+  #wdName{font-size:20px;font-weight:800;color:#d8d4ff;margin-top:-6px}
+  #wdNext{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);padding:8px 16px 8px 10px;border-radius:999px;margin:6px 0}
+  #wdNext:empty{display:none}
+  #wdNext small{color:#a39fce;font-size:13px}
+  .wbadge.mini{width:38px;height:38px;font-size:20px;border-width:2px;margin:0;box-shadow:0 3px 0 var(--n4)}
+  #wdone>*{position:relative;z-index:1} #wdone>.confetti{z-index:0}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -264,6 +319,7 @@
   <div class="ov hide" id="menu">
     <button class="sec gear" id="bSet" aria-label="Settings">⚙</button>
     <button class="sec helpbtn" id="bHelp" aria-label="How to play">?</button>
+    <button class="sec trophybtn" id="bProf" aria-label="Trophies">🏆</button>
     <div class="logo brand"><span>H</span><span>u</span><span>e</span><span>bang</span></div>
     <div class="sub" data-i18n="tagline">One tap. Colours chain and mix.</div>
     <button class="rb" id="bDaily">Daily</button>
@@ -273,6 +329,22 @@
     <button class="sec" id="bFlow" data-i18n="endless">Endless ∞</button>
     <div class="small" id="streakL"></div>
   </div>
+
+  <div class="ov hide" id="prof">
+    <h2 data-i18n="pf_title">Trophies</h2>
+    <div class="pfstats" id="pfStats"></div>
+    <div class="tabs"><button class="sec on" id="tabTr" data-i18n="pf_title">Trophies</button><button class="sec" id="tabSk" data-i18n="tab_sk">Bubble styles</button></div>
+    <div class="pflist" id="pfList"></div>
+    <button class="sec" id="pfBack" data-i18n="pf_back">Back</button>
+  </div>
+  <div class="hide" id="wdone">
+    <div class="wbadge" id="wdBadge">✨</div>
+    <h2 data-i18n="wc_title">World complete!</h2>
+    <div id="wdName"></div>
+    <div id="wdNext"></div>
+    <button class="rb" id="wdGo" data-i18n="wc_go">Continue</button>
+  </div>
+  <div class="hide" id="banner"></div>
 
   <div class="ov hide" id="result">
     <canvas class="scard" id="card" role="img"></canvas>
@@ -404,10 +476,10 @@
     <div id="mapScroll"><div id="mapInner"></div></div>
   </div>
 </div></div>
-<script src="lang.js?v=1.9.0"></script>
-<script src="music.js?v=1.9.0"></script>
-<script src="share.js?v=1.9.0"></script>
-<script src="trial.js?v=1.9.0"></script>
-<script src="game.js?v=1.9.0"></script>
+<script src="lang.js?v=1.9.1"></script>
+<script src="music.js?v=1.9.1"></script>
+<script src="share.js?v=1.9.1"></script>
+<script src="trial.js?v=1.9.1"></script>
+<script src="game.js?v=1.9.1"></script>
 </body>
 </html>
