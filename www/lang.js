@@ -39,7 +39,7 @@ en: {
   teach_super: 'Super hard! Watch the board for a few seconds before you tap.',
   teach_hard: 'Hard level. Watch where the colours drift before you tap.',
   ws: '🔥 Win streak ×{n}:', ws1: 'bigger first spark.', ws2: 'bigger spark and one extra tap.', ws3: 'bigger spark, one extra tap and a rainbow.',
-  g_pop: 'Pop {n} bubble{s}', g_chain: 'Make {a} {n}-chain', g_mixes: 'Make {n} mix{es}', g_gems: 'Pop {n} gem{s}', g_rainbows: 'Pop all {n} 🌈',
+  g_pop: 'Pop {n} bubble{s}', g_chain: 'Make {a} {n}-chain', g_mixes: 'Make {n} mix{es}', g_gems: 'Pop {n} gem{s}', g_rainbows: 'Pop {n} 🌈',
   g_ice: 'Pop {n} frozen bubble{s}', g_paint: 'Repaint {n} bubble{s}', g_clean: 'Pop no 🖤', g_clear: 'Clear every bubble', g_color: 'Pop {n} {c}',
   red: 'red', blue: 'blue', yellow: 'yellow',
   r_close: 'So close…', r_perfect: 'Perfect!', r_great: 'Great!', r_cleared: 'Cleared!', next_level: 'Level {n} →', try_again: 'Try again', play_endless: 'Play Endless ∞',
@@ -185,7 +185,7 @@ tr: {
   teach_super: 'Çok zor! Dokunmadan önce tahtayı birkaç saniye izle.',
   teach_hard: 'Zor seviye. Dokunmadan önce renklerin nereye kaydığına bak.',
   ws: '🔥 Galibiyet serisi ×{n}:', ws1: 'daha büyük ilk kıvılcım.', ws2: 'daha büyük kıvılcım ve bir ekstra dokunuş.', ws3: 'daha büyük kıvılcım, bir ekstra dokunuş ve bir gökkuşağı.',
-  g_pop: '{n} balon patlat', g_chain: '{n}\'lik zincir kur', g_mixes: '{n} karışım yap', g_gems: '{n} taş patlat', g_rainbows: '{n} gökkuşağının hepsini patlat',
+  g_pop: '{n} balon patlat', g_chain: '{n}\'lik zincir kur', g_mixes: '{n} karışım yap', g_gems: '{n} taş patlat', g_rainbows: '{n} gökkuşağı patlat',
   g_ice: '{n} donmuş balon patlat', g_paint: '{n} balonu boya', g_clean: 'Hiç 🖤 patlatma', g_clear: 'Bütün balonları temizle', g_color: '{n} {c} balon patlat',
   red: 'kırmızı', blue: 'mavi', yellow: 'sarı',
   r_close: 'Az kaldı…', r_perfect: 'Mükemmel!', r_great: 'Harika!', r_cleared: 'Geçtin!', next_level: 'Seviye {n} →', try_again: 'Tekrar dene', play_endless: 'Sonsuz modu oyna ∞',
@@ -331,7 +331,7 @@ es: {
   teach_super: '¡Muy difícil! Observa el tablero unos segundos antes de tocar.',
   teach_hard: 'Nivel difícil. Mira hacia dónde se mueven los colores antes de tocar.',
   ws: '🔥 Racha de victorias ×{n}:', ws1: 'primera chispa más grande.', ws2: 'chispa más grande y un toque extra.', ws3: 'chispa más grande, un toque extra y un arcoíris.',
-  g_pop: 'Burbujas reventadas: {n}', g_chain: 'Cadena de {n}', g_mixes: 'Mezclas: {n}', g_gems: 'Gemas reventadas: {n}', g_rainbows: 'Revienta los {n} 🌈',
+  g_pop: 'Burbujas reventadas: {n}', g_chain: 'Cadena de {n}', g_mixes: 'Mezclas: {n}', g_gems: 'Gemas reventadas: {n}', g_rainbows: 'Revienta {n} 🌈',
   g_ice: 'Burbujas congeladas: {n}', g_paint: 'Burbujas repintadas: {n}', g_clean: 'No revientes ninguna 🖤', g_clear: 'Limpia todo el tablero', g_color: 'Burbujas de color {c}: {n}',
   red: 'rojo', blue: 'azul', yellow: 'amarillo',
   r_close: '¡Casi!', r_perfect: '¡Perfecto!', r_great: '¡Genial!', r_cleared: '¡Superado!', next_level: 'Nivel {n} →', try_again: 'Inténtalo otra vez', play_endless: 'Jugar infinito ∞',
@@ -477,7 +477,7 @@ ar: {
   teach_super: 'صعبة جدًا! راقب اللوحة بضع ثوانٍ قبل أن تلمس.',
   teach_hard: 'مرحلة صعبة. لاحظ اتجاه حركة الألوان قبل أن تلمس.',
   ws: '🔥 سلسلة انتصارات ×{n}:', ws1: 'شرارة أولى أكبر.', ws2: 'شرارة أكبر ولمسة إضافية.', ws3: 'شرارة أكبر ولمسة إضافية وقوس قزح.',
-  g_pop: 'فقاعات مفجّرة: {n}', g_chain: 'سلسلة من {n}', g_mixes: 'مزج: {n}', g_gems: 'أحجار مفجّرة: {n}', g_rainbows: 'فجّر كل أقواس قزح ({n}) 🌈',
+  g_pop: 'فقاعات مفجّرة: {n}', g_chain: 'سلسلة من {n}', g_mixes: 'مزج: {n}', g_gems: 'أحجار مفجّرة: {n}', g_rainbows: 'فجّر {n} من أقواس قزح 🌈',
   g_ice: 'فقاعات متجمدة: {n}', g_paint: 'فقاعات ملوّنة: {n}', g_clean: 'لا تفجّر أي 🖤', g_clear: 'نظّف اللوحة بالكامل', g_color: 'فقاعات {c}: {n}',
   red: 'حمراء', blue: 'زرقاء', yellow: 'صفراء',
   r_close: 'اقتربت!', r_perfect: 'ممتاز!', r_great: 'رائع!', r_cleared: 'نجحت!', next_level: 'المرحلة {n} ←', try_again: 'حاول مجددًا', play_endless: 'العب بلا نهاية ∞',
@@ -623,7 +623,7 @@ ru: {
   teach_super: 'Очень сложно! Понаблюдай за полем несколько секунд, прежде чем касаться.',
   teach_hard: 'Сложный уровень. Посмотри, куда плывут цвета, прежде чем касаться.',
   ws: '🔥 Серия побед ×{n}:', ws1: 'первая искра больше.', ws2: 'искра больше и одно лишнее касание.', ws3: 'искра больше, лишнее касание и радуга.',
-  g_pop: 'Лопнуть пузырей: {n}', g_chain: 'Цепочка из {n}', g_mixes: 'Смешиваний: {n}', g_gems: 'Лопнуть кристаллов: {n}', g_rainbows: 'Лопнуть все радуги ({n}) 🌈',
+  g_pop: 'Лопнуть пузырей: {n}', g_chain: 'Цепочка из {n}', g_mixes: 'Смешиваний: {n}', g_gems: 'Лопнуть кристаллов: {n}', g_rainbows: 'Лопнуть радуг: {n} 🌈',
   g_ice: 'Лопнуть замёрзших: {n}', g_paint: 'Перекрасить пузырей: {n}', g_clean: 'Не лопнуть ни одного 🖤', g_clear: 'Очистить всё поле', g_color: 'Лопнуть ({c}): {n}',
   red: 'красные', blue: 'синие', yellow: 'жёлтые',
   r_close: 'Почти!', r_perfect: 'Идеально!', r_great: 'Отлично!', r_cleared: 'Пройдено!', next_level: 'Уровень {n} →', try_again: 'Попробовать снова', play_endless: 'Бесконечный режим ∞',
@@ -769,7 +769,7 @@ zh: {
   teach_super: '超难！点击前先观察棋盘几秒钟。',
   teach_hard: '困难关卡。点击前先看看颜色往哪儿漂。',
   ws: '🔥 连胜 ×{n}：', ws1: '第一道火花更大。', ws2: '火花更大，并多一次点击。', ws3: '火花更大，多一次点击，再送一个彩虹。',
-  g_pop: '消除 {n} 个泡泡', g_chain: '达成 {n} 连锁', g_mixes: '混色 {n} 次', g_gems: '消除 {n} 颗宝石', g_rainbows: '消除全部 {n} 个 🌈',
+  g_pop: '消除 {n} 个泡泡', g_chain: '达成 {n} 连锁', g_mixes: '混色 {n} 次', g_gems: '消除 {n} 颗宝石', g_rainbows: '消除 {n} 个 🌈',
   g_ice: '消除 {n} 个冰冻泡泡', g_paint: '染色 {n} 个泡泡', g_clean: '不碰任何 🖤', g_clear: '清空所有泡泡', g_color: '消除 {n} 个{c}泡泡',
   red: '红色', blue: '蓝色', yellow: '黄色',
   r_close: '差一点！', r_perfect: '完美！', r_great: '太棒了！', r_cleared: '过关！', next_level: '第 {n} 关 →', try_again: '再试一次', play_endless: '玩无尽模式 ∞',
@@ -915,7 +915,7 @@ ja: {
   teach_super: 'スーパーハード！タップする前に数秒、盤面をよく見よう。',
   teach_hard: 'ハードレベル。色がどこへ流れるか見てからタップしよう。',
   ws: '🔥 連勝 ×{n}：', ws1: '最初のスパークが大きくなる。', ws2: 'スパークが大きくなり、1タップ追加。', ws3: 'スパークが大きくなり、1タップ追加、さらに虹が1つ。',
-  g_pop: 'バブルを{n}個割る', g_chain: '{n}チェーンを作る', g_mixes: '{n}回まぜる', g_gems: 'ジェムを{n}個割る', g_rainbows: '🌈を{n}個すべて割る',
+  g_pop: 'バブルを{n}個割る', g_chain: '{n}チェーンを作る', g_mixes: '{n}回まぜる', g_gems: 'ジェムを{n}個割る', g_rainbows: '🌈を{n}個割る',
   g_ice: '凍ったバブルを{n}個割る', g_paint: 'バブルを{n}個塗り替える', g_clean: '🖤を1つも割らない', g_clear: 'バブルを全部消す', g_color: '{c}のバブルを{n}個割る',
   red: '赤', blue: '青', yellow: '黄',
   r_close: 'おしい…', r_perfect: 'パーフェクト！', r_great: 'すごい！', r_cleared: 'クリア！', next_level: 'レベル{n} →', try_again: 'もう一度', play_endless: 'エンドレスで遊ぶ ∞',
@@ -1035,6 +1035,15 @@ Object.assign(STR.ar, {"pf_title": "الجوائز", "tab_sk": "أنماط ال�
 Object.assign(STR.ru, {"pf_title": "Трофеи", "tab_sk": "Стили шаров", "pf_levels": "Уровни", "pf_stars": "Звёзды", "pf_chain": "Лучшая цепь", "pf_back": "Назад", "tr_unlocked": "Новый трофей!", "sk_new": "Новый стиль шаров!", "sk_use": "Нажми, чтобы выбрать", "sk_on": "Выбран ✓", "sk_need": "Откроется за {n} ★", "sk_glass": "Стекло", "sk_jelly": "Желе", "sk_neon": "Неон", "sk_pearl": "Жемчуг", "sk_swirl": "Карамельный вихрь", "wc_title": "Мир пройден!", "wc_next": "Следующий мир", "wc_go": "Дальше", "tr_first": "Первый хлопок", "tr_first_d": "Пройди уровень 1", "tr_star3": "Перфекционист", "tr_star3_d": "Получи 3 звезды на любом уровне", "tr_chain20": "Цепная реакция", "tr_chain20_d": "Собери цепь из 20", "tr_chain35": "Мастер домино", "tr_chain35_d": "Собери цепь из 35", "tr_chain50": "Сверхновая", "tr_chain50_d": "Собери цепь из 50", "tr_world1": "Первый мир", "tr_world1_d": "Пройди 30 уровней первого мира", "tr_half": "Полпути", "tr_half_d": "Пройди 150 уровней", "tr_all": "Легенда Huebang", "tr_all_d": "Пройди все 300 уровней", "tr_stars100": "Собиратель звёзд", "tr_stars100_d": "Собери 100 звёзд", "tr_stars300": "Созвездие", "tr_stars300_d": "Собери 300 звёзд", "tr_stars600": "Галактика", "tr_stars600_d": "Собери 600 звёзд", "tr_perfect": "Безупречный мир", "tr_perfect_d": "3 звезды на всех уровнях одного мира", "tr_daily7": "Недельный ритуал", "tr_daily7_d": "Играй в головоломку дня 7 дней подряд", "tr_rain100": "Охотник за радугой", "tr_rain100_d": "Лопни 100 радуг", "tr_help25": "Рука помощи", "tr_help25_d": "Используй 25 помощников", "tr_flow1": "В бесконечность", "tr_flow1_d": "Сыграй в бесконечный режим", "tr_pops10k": "Звезда хлопков", "tr_pops10k_d": "Лопни 10 000 шаров"});
 Object.assign(STR.zh, {"pf_title": "奖杯", "tab_sk": "泡泡样式", "pf_levels": "关卡", "pf_stars": "星星", "pf_chain": "最长连锁", "pf_back": "返回", "tr_unlocked": "获得奖杯！", "sk_new": "新泡泡样式！", "sk_use": "点按使用", "sk_on": "使用中 ✓", "sk_need": "{n} ★ 解锁", "sk_glass": "玻璃", "sk_jelly": "果冻", "sk_neon": "霓虹", "sk_pearl": "珍珠", "sk_swirl": "糖果漩涡", "wc_title": "世界通关！", "wc_next": "下一个世界", "wc_go": "继续", "tr_first": "初次爆破", "tr_first_d": "通过第1关", "tr_star3": "完美主义者", "tr_star3_d": "在任意关卡获得3星", "tr_chain20": "连锁反应", "tr_chain20_d": "达成20连锁", "tr_chain35": "多米诺大师", "tr_chain35_d": "达成35连锁", "tr_chain50": "超新星", "tr_chain50_d": "达成50连锁", "tr_world1": "第一个世界", "tr_world1_d": "通过第一个世界的30关", "tr_half": "半程", "tr_half_d": "通过150关", "tr_all": "Huebang 传奇", "tr_all_d": "通过全部300关", "tr_stars100": "收星者", "tr_stars100_d": "收集100颗星", "tr_stars300": "星座", "tr_stars300_d": "收集300颗星", "tr_stars600": "银河", "tr_stars600_d": "收集600颗星", "tr_perfect": "完美世界", "tr_perfect_d": "在一个世界的每一关都获得3星", "tr_daily7": "每周仪式", "tr_daily7_d": "连续7天玩每日谜题", "tr_rain100": "彩虹猎人", "tr_rain100_d": "引爆100个彩虹", "tr_help25": "援手", "tr_help25_d": "使用25个助手", "tr_flow1": "进入无尽", "tr_flow1_d": "玩一次无尽模式", "tr_pops10k": "爆破之星", "tr_pops10k_d": "引爆10,000个泡泡"});
 Object.assign(STR.ja, {"pf_title": "トロフィー", "tab_sk": "バブルスタイル", "pf_levels": "レベル", "pf_stars": "スター", "pf_chain": "最高チェーン", "pf_back": "戻る", "tr_unlocked": "トロフィー獲得！", "sk_new": "新しいバブルスタイル！", "sk_use": "タップで使う", "sk_on": "使用中 ✓", "sk_need": "{n} ★ で解放", "sk_glass": "ガラス", "sk_jelly": "ゼリー", "sk_neon": "ネオン", "sk_pearl": "パール", "sk_swirl": "キャンディ渦巻き", "wc_title": "ワールドクリア！", "wc_next": "次のワールド", "wc_go": "続ける", "tr_first": "はじめてのポップ", "tr_first_d": "レベル1をクリア", "tr_star3": "完璧主義者", "tr_star3_d": "どれかのレベルで星3つ", "tr_chain20": "連鎖反応", "tr_chain20_d": "20チェーンを出す", "tr_chain35": "ドミノマスター", "tr_chain35_d": "35チェーンを出す", "tr_chain50": "超新星", "tr_chain50_d": "50チェーンを出す", "tr_world1": "最初のワールド", "tr_world1_d": "最初のワールドの30レベルをクリア", "tr_half": "折り返し", "tr_half_d": "150レベルをクリア", "tr_all": "Huebang レジェンド", "tr_all_d": "300レベルすべてクリア", "tr_stars100": "スターコレクター", "tr_stars100_d": "スターを100個集める", "tr_stars300": "星座", "tr_stars300_d": "スターを300個集める", "tr_stars600": "銀河", "tr_stars600_d": "スターを600個集める", "tr_perfect": "パーフェクトワールド", "tr_perfect_d": "1つのワールドの全レベルで星3つ", "tr_daily7": "毎週の習慣", "tr_daily7_d": "デイリーパズルを7日連続でプレイ", "tr_rain100": "虹ハンター", "tr_rain100_d": "虹を100個はじけさせる", "tr_help25": "お助け名人", "tr_help25_d": "お助けを25回使う", "tr_flow1": "エンドレスへ", "tr_flow1_d": "エンドレスモードを遊ぶ", "tr_pops10k": "ポップスター", "tr_pops10k_d": "バブルを10,000個はじけさせる"});
+
+/* 2.0: second chance, hold to aim, puzzle levels */
+Object.assign(STR.en, {"t_second": "So close! +1 tap", "h_aim": "Hold to aim, release to pop", "h_puz": "Nothing moves. Hold to aim, then release", "puz": "Puzzle", "teach_puz": "Puzzle level: nothing moves here. Take your time, hold your finger down to see what the spark will reach, and find the tap that sets off the whole picture."});
+Object.assign(STR.tr, {"t_second": "Az kaldı! +1 dokunuş", "h_aim": "Basılı tut: nişan al, bırak: patlat", "h_puz": "Hiçbir şey kıpırdamıyor. Basılı tutup nişan al", "puz": "Bulmaca", "teach_puz": "Bulmaca seviyesi: burada hiçbir şey kıpırdamıyor. Acele etme; parmağını basılı tutunca kıvılcımın nereye ulaşacağını görürsün. Bütün resmi tutuşturacak dokunuşu bul."});
+Object.assign(STR.es, {"t_second": "¡Casi! +1 toque", "h_aim": "Mantén para apuntar, suelta para estallar", "h_puz": "Nada se mueve. Mantén para apuntar y suelta", "puz": "Puzle", "teach_puz": "Nivel puzle: aquí nada se mueve. Tómate tu tiempo, mantén el dedo para ver qué alcanzará la chispa y encuentra el toque que lo enciende todo."});
+Object.assign(STR.ar, {"t_second": "اقتربت! +1 لمسة", "h_aim": "اضغط مطولًا للتصويب، ثم ارفع إصبعك", "h_puz": "لا شيء يتحرك. اضغط مطولًا للتصويب", "puz": "لغز", "teach_puz": "مستوى اللغز: لا شيء يتحرك هنا. خذ وقتك، واضغط مطولًا لترى ما ستصل إليه الشرارة، ثم ابحث عن اللمسة التي تشعل اللوحة كلها."});
+Object.assign(STR.ru, {"t_second": "Почти! +1 касание", "h_aim": "Удерживай, чтобы прицелиться, отпусти — хлопок", "h_puz": "Ничего не движется. Удерживай и целься", "puz": "Головоломка", "teach_puz": "Уровень-головоломка: здесь ничего не движется. Не спеши: удерживай палец, чтобы увидеть, куда достанет искра, и найди касание, которое запустит всё."});
+Object.assign(STR.zh, {"t_second": "差一点！+1 次点击", "h_aim": "按住瞄准，松开引爆", "h_puz": "一切静止。按住瞄准再松开", "puz": "谜题", "teach_puz": "谜题关卡：这里一切静止。慢慢来，按住手指查看火花能触及的范围，找到能引爆全局的那一下。"});
+Object.assign(STR.ja, {"t_second": "あと少し！+1タップ", "h_aim": "長押しで狙い、離してポップ", "h_puz": "何も動きません。長押しで狙って離そう", "puz": "パズル", "teach_puz": "パズルレベル：ここでは何も動きません。あわてず、指を押したままスパークの届く範囲を確かめて、全体に火をつける一手を見つけよう。"});
 
 function t(key, p) {
   const s = (STR[LANG] && STR[LANG][key]) != null ? STR[LANG][key] : STR.en[key] != null ? STR.en[key] : key;

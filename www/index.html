@@ -304,6 +304,11 @@
     background:radial-gradient(circle at 50% 30%,#ffffff,#e4e0ff 70%,#c9c2ff);box-shadow:0 4px 0 rgba(0,0,0,.4),0 0 0 3px rgba(255,255,255,.18),0 0 18px rgba(255,255,255,.35)}
   #mBack svg{margin-left:-2px} [dir=rtl] #mBack svg{transform:scaleX(-1);margin:0 -2px 0 0}
   #mBack:active{transform:translateY(3px) scale(.95);box-shadow:0 1px 0 rgba(0,0,0,.4),0 0 0 3px rgba(255,255,255,.18)}
+  .inh.fold{width:auto;margin-bottom:0;cursor:pointer;opacity:.75;align-self:center;background:rgba(255,255,255,.07);padding:6px 14px;border-radius:999px;font-size:13px}
+  .inh.fold::after{content:' ▾'} .inh.fold.open::after{content:' ▴'}
+  .node .tag.pz{background:#3fa9ff;font-size:11px;padding:1px 5px}
+  .toast{width:max-content;max-width:92vw;text-align:center;line-height:1.08}
+  .toast.long{font-size:30px;max-width:min(92vw,330px);white-space:normal}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -366,7 +371,7 @@
     <div class="logo" style="font-size:42px" id="inTitle">Level 1</div>
     <div class="inh">🎯 <span data-i18n="hp_goal_t">The goal</span></div>
     <div class="glist" id="inGoals"></div>
-    <div class="inh">👆 <span data-i18n="how_to_play">How to play</span></div>
+    <div class="inh" id="inHowH">👆 <span data-i18n="how_to_play">How to play</span></div>
     <div class="teach hide" id="inTeach"></div>
     <div class="how hide" id="inHow"></div>
     <div class="legend hide" id="inLegend"></div>
@@ -480,10 +485,10 @@
     <div id="mapScroll"><div id="mapInner"></div></div>
   </div>
 </div></div>
-<script src="lang.js?v=1.9.1"></script>
-<script src="music.js?v=1.9.1"></script>
-<script src="share.js?v=1.9.1"></script>
-<script src="trial.js?v=1.9.1"></script>
-<script src="game.js?v=1.9.1"></script>
+<script src="lang.js?v=1.9.2"></script>
+<script src="music.js?v=1.9.2"></script>
+<script src="share.js?v=1.9.2"></script>
+<script src="trial.js?v=1.9.2"></script>
+<script src="game.js?v=1.9.2"></script>
 </body>
 </html>
