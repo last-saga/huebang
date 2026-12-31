@@ -309,6 +309,13 @@
   .node .tag.pz{background:#3fa9ff;font-size:11px;padding:1px 5px}
   .toast{width:max-content;max-width:92vw;text-align:center;line-height:1.08}
   .toast.long{font-size:30px;max-width:min(92vw,330px);white-space:normal}
+  #remind{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(6,5,20,.72)}
+  .rmcard{width:min(88vw,340px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 20px 18px;border-radius:26px;
+    background:linear-gradient(160deg,#2a1f66,#17123c);box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,255,255,.12)}
+  .rmbell{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;
+    background:radial-gradient(circle at 50% 30%,#fff1b0,#ffc83d 60%,#c27800);box-shadow:0 4px 0 #7a4600,0 0 24px rgba(255,200,60,.5)}
+  .rmcard b{font-size:21px} .rmcard p{margin:0 0 6px;color:#c9c5ee;font-size:14.5px;line-height:1.4}
+  .rmcard button{width:100%}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -352,6 +359,15 @@
     <div id="wdName"></div>
     <div id="wdNext"></div>
     <button class="rb" id="wdGo" data-i18n="wc_go">Continue</button>
+  </div>
+  <div class="hide" id="remind">
+    <div class="rmcard">
+      <div class="rmbell">🔔</div>
+      <b data-i18n="rm_title">A new puzzle every day</b>
+      <p data-i18n="rm_body">Want a reminder when today's puzzle is ready? One notification a day at most.</p>
+      <button class="rb" id="rmYes" data-i18n="rm_yes">Yes, remind me</button>
+      <button class="sec" id="rmNo" data-i18n="rm_no">Not now</button>
+    </div>
   </div>
   <div class="hide" id="banner"></div>
 
@@ -427,7 +443,7 @@
   <div class="ov hide" id="settings">
     <div class="logo" style="font-size:40px" data-i18n="settings">Settings</div>
     <div class="flist" id="setList"></div>
-    <div class="small" data-i18n="settings_note">Progress is saved on this device only.</div>
+    <div class="small" id="setNote" data-i18n="settings_note">Progress is saved on this device only.</div>
     <button class="sec" id="setBack" data-i18n="done">Done</button>
   </div>
 
@@ -485,10 +501,10 @@
     <div id="mapScroll"><div id="mapInner"></div></div>
   </div>
 </div></div>
-<script src="lang.js?v=1.9.2"></script>
-<script src="music.js?v=1.9.2"></script>
-<script src="share.js?v=1.9.2"></script>
-<script src="trial.js?v=1.9.2"></script>
-<script src="game.js?v=1.9.2"></script>
+<script src="lang.js?v=1.9.3"></script>
+<script src="music.js?v=1.9.3"></script>
+<script src="share.js?v=1.9.3"></script>
+<script src="trial.js?v=1.9.3"></script>
+<script src="game.js?v=1.9.3"></script>
 </body>
 </html>

@@ -39,7 +39,7 @@ function nativePlugin(name) { const c = window.Capacitor; return c && c.isNative
   const P = nativePlugin('Preferences'); if (!P) return;
   let empty = true; try { empty = localStorage.getItem(SAVE + 'stars') == null && localStorage.getItem(SAVE + 'streak') == null; } catch (e) {}
   if (!empty) return;
-  P.keys().then(r => { const ks = (r.keys || []).filter(k => k.startsWith(SAVE)); if (!ks.length) return;
+  P.keys().then(r => { const ks = (r.keys || []).filter(k => k.startsWith(SAVE)); if (!ks.some(k => k === SAVE + 'stars' || k === SAVE + 'streak')) return;   // nothing worth restoring (e.g. right after a reset)
     return Promise.all(ks.map(k => P.get({ key: k }).then(x => { try { localStorage.setItem(k, x.value); } catch (e) {} }))).then(() => location.reload());
   }).catch(() => {});
 })();
@@ -843,7 +843,8 @@ const S = {
   tutorialDone: store.get('tutorialDone', false), winStreak: store.get('winStreak', 0), fails: store.get('fails', {}), skipped: store.get('skipped', {}), seen: store.get('seenTypes', {}),
   vault: store.get('vault', null),
   stats: Object.assign({ pops: 0, rainbows: 0, helpers: 0, bestChain: 0, flows: 0 }, store.get('stats', {})),
-  trophies: store.get('trophies', null), skinsSeen: store.get('skinsSeen', { glass: 1 })
+  trophies: store.get('trophies', null), skinsSeen: store.get('skinsSeen', { glass: 1 }),
+  epoch: store.get('epoch', 0), review: store.get('review', { n: 0, last: 0 }), askedRemind: store.get('askedRemind', false)
 };
 function saveState() {
   store.set('stars', S.stars); store.set('flowBest', S.flowBest); store.set('streak', S.streak); store.set('bestStreak', S.best);
@@ -851,6 +852,8 @@ function saveState() {
   store.set('tutorialDone', S.tutorialDone); store.set('winStreak', S.winStreak); store.set('fails', S.fails); store.set('skipped', S.skipped);
   if (S.vault && !Vt.preview) store.set('vault', S.vault);
   store.set('stats', S.stats); if (S.trophies) store.set('trophies', S.trophies); store.set('skinsSeen', S.skinsSeen);
+  store.set('epoch', S.epoch); store.set('review', S.review); store.set('askedRemind', S.askedRemind);
+  cloudPush();
 }
 { const sk = store.get('skin', 'glass'); SKIN = skinOk(sk) ? sk : 'glass'; }     // a style stays only while its stars are still there (e.g. after a reset)
 
@@ -1384,6 +1387,90 @@ function unlocked() { let L = 1; while ((S.stars[L] > 0 || S.skipped[L]) && L < 
 function currentStreak() { const no = todayNo(); return (S.lastDaily >= no - 1 || (S.lastDaily === no - 2 && S.freezes > 0)) ? S.streak : 0; }
 function attract(ci) { G = makeRound({ mode: 'attract', chapter: ci || 0, seed: 7 + (ci || 0), n: 28, rainbows: 2, gems: 5, colors: 3, taps: 0, speed: 16 }); updHud(); }
 
+/* ---------- in the app only: iCloud copy of the save, a daily reminder, the App Store rating sheet ---------- */
+/* iCloud key-value store: one JSON value. Devices merge instead of overwriting: the best of each star, score and count is kept. A full reset raises
+   the "epoch", and the device with the higher epoch wins outright, so a reset on one phone is not undone by another. */
+let cloudReady = false, cloudT = 0, cloudBusy = false, cloudOff = false;
+const cloudPlugin = () => (/HuebangCloud/.test(navigator.userAgent) ? nativePlugin('ICloudKV') : null);   // the build marks itself when it carries the iCloud entitlement
+function cloudData() {
+  return { v: 1, epoch: S.epoch || 0, ts: Date.now(), stars: S.stars, skipped: S.skipped, flowBest: S.flowBest, streak: S.streak, best: S.best, lastDaily: S.lastDaily,
+    freezes: S.freezes, tutorialDone: S.tutorialDone, vault: Vt.preview ? null : S.vault, stats: S.stats, trophies: S.trophies, skinsSeen: S.skinsSeen, seen: S.seen, skin: SKIN };
+}
+function cloudMerge(c) {                             // true when this device learned something new
+  if (!c || c.v !== 1) return false; const le = S.epoch || 0, ce = c.epoch || 0; if (ce < le) return false;
+  if (ce > le) {                                     // the save was reset on another device: take that state whole
+    S.epoch = ce; S.stars = c.stars || {}; S.skipped = c.skipped || {}; S.flowBest = c.flowBest || {}; S.streak = c.streak || 0; S.best = c.best || 0; S.lastDaily = c.lastDaily || 0;
+    S.freezes = c.freezes || 0; S.vault = c.vault || null; S.stats = Object.assign({ pops: 0, rainbows: 0, helpers: 0, bestChain: 0, flows: 0 }, c.stats || {});
+    S.trophies = c.trophies || {}; S.skinsSeen = c.skinsSeen || { glass: 1 }; S.daily = null; S.fails = {}; S.winStreak = 0; S.tutorialDone = !!c.tutorialDone; return true; }
+  let ch = false;
+  const maxInto = (dst, src) => { for (const k in src || {}) if ((+src[k] || 0) > (+dst[k] || 0)) { dst[k] = src[k]; ch = true; } };
+  const orInto = (dst, src) => { for (const k in src || {}) if (src[k] && !dst[k]) { dst[k] = src[k]; ch = true; } };
+  maxInto(S.stars, c.stars); maxInto(S.flowBest, c.flowBest); maxInto(S.stats, c.stats); orInto(S.skipped, c.skipped); orInto(S.skinsSeen, c.skinsSeen); orInto(S.seen, c.seen);
+  if (c.trophies) { if (!S.trophies) S.trophies = {}; orInto(S.trophies, c.trophies); }
+  if ((c.best || 0) > S.best) { S.best = c.best; ch = true; }
+  if (c.tutorialDone && !S.tutorialDone) { S.tutorialDone = true; ch = true; }
+  if ((c.lastDaily || 0) > S.lastDaily || (c.lastDaily === S.lastDaily && (c.streak || 0) > S.streak)) { S.lastDaily = c.lastDaily; S.streak = c.streak || 0; S.freezes = c.freezes || 0; ch = true; }
+  if (c.vault && !Vt.preview) { if (!S.vault) { S.vault = c.vault; ch = true; }
+    else { orInto(S.vault.done, c.vault.done); if ((c.vault.tries || 0) > (S.vault.tries || 0)) { S.vault.tries = c.vault.tries; ch = true; } if (c.vault.seen && !S.vault.seen) { S.vault.seen = true; ch = true; } } }
+  return ch;
+}
+function cloudPull(then) {
+  const K = cloudPlugin(); if (!K) { cloudReady = true; return; }
+  K.get({ key: 'save' }).then(r => { let c = null; try { c = r && r.value ? JSON.parse(r.value) : null; } catch (e) {}
+    const ch = cloudMerge(c); cloudReady = true;
+    if (ch) { saveState(); { const sk = c && c.skin; if (sk && skinOk(sk) && SKIN === 'glass') setSkin(sk); }
+      if (!$('menu').classList.contains('hide')) menu(); else if (!$('map').classList.contains('hide')) openMap();
+      else if (G && G.cfg.mode === 'level' && G.cfg.level === 1 && !G.tapLog.length && totalStars() > 0) menu(); }     // a returning player on a new phone skips the first-run level
+    else cloudPush();                                 // nothing new up there: make sure what this device has is stored
+    if (then) then();
+  }).catch(() => { cloudReady = true; });
+}
+function cloudPush() {                               // a moment after every save: read, merge, write, so nothing a second device added is lost
+  const K = cloudPlugin(); if (!K || !cloudReady || cloudBusy) return;
+  clearTimeout(cloudT); cloudT = setTimeout(() => { cloudBusy = true;
+    K.get({ key: 'save' }).then(r => { let c = null; try { c = r && r.value ? JSON.parse(r.value) : null; } catch (e) {}
+      if (cloudOff) return;                           // a reset is under way: it writes the cloud copy itself
+      if (cloudMerge(c)) saveState();                 // (cloudBusy is set, so this save does not start another push)
+      return K.set({ key: 'save', value: JSON.stringify(cloudData()) }); }).catch(() => {}).then(() => { cloudBusy = false; }); }, 1500);
+}
+function cloudInit() {
+  const K = cloudPlugin(); if (!K) { cloudReady = true; return; }
+  try { K.addListener('change', () => cloudPull()); } catch (e) {}
+  cloudPull();
+  try { const App = nativePlugin('App'); if (App) App.addListener('appStateChange', st => { if (st && st.isActive) { cloudPull(); notifPlan(); } }); } catch (e) {}
+}
+/* daily reminder: local notifications at 19:00 on the days the daily puzzle has not been played. Re-planned at every start and after every daily,
+   so someone who already played today hears nothing, and someone who stays away hears less and less (days 1, 2, 3, 5, 7, then silence). */
+const NOTIF_IDS = [9101, 9102, 9103, 9104, 9105, 9106], NOTIF_HOUR = 19;
+function notifPlan() {
+  const N = nativePlugin('LocalNotifications'); if (!N) return;
+  N.cancel({ notifications: NOTIF_IDS.map(id => ({ id })) }).catch(() => {}).then(() => {
+    if (!SET.remind) return; const now = new Date(), played = S.lastDaily === todayNo(), streak = currentStreak(), list = [];
+    [0, 1, 2, 3, 5, 7].forEach((off, i) => { const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off, NOTIF_HOUR, 0, 0);
+      if (off === 0 && (played || at - now < 15 * 60000)) return;
+      const first = !list.length, body = first && streak >= 2 ? t('nt_streak', { n: streak }) : t('nt_' + (1 + (i + now.getDate()) % 3));
+      list.push({ id: NOTIF_IDS[i], title: 'Huebang', body, schedule: { at, allowWhileIdle: true } }); });
+    return N.schedule({ notifications: list }); }).catch(() => {});
+}
+function setRemind(on, quiet) {                       // turning it on asks the phone for permission the first time
+  const N = nativePlugin('LocalNotifications'); if (!N) return Promise.resolve(false);
+  if (!on) { SET.remind = false; saveSettings(); notifPlan(); return Promise.resolve(false); }
+  return N.requestPermissions().then(r => { const ok = r && r.display === 'granted'; SET.remind = ok; saveSettings(); notifPlan();
+    if (!ok && !quiet) toast(t('rm_denied'), '#ffb35c'); return ok; }).catch(() => false);
+}
+let askedThisRun = false;
+function maybeAskRemind() {                           // once, after a first daily or eight finished levels: our own question first, the system prompt only on a yes
+  if (askedThisRun || S.askedRemind || SET.remind != null || !nativePlugin('LocalNotifications')) return;
+  if (!(S.lastDaily > 0 || levelsDone(1, LAST_LEVEL) >= 8)) return;
+  askedThisRun = true; S.askedRemind = true; saveState();
+  setTimeout(() => { $('remind').classList.remove('hide'); try { $('remind').animate([{ opacity: 0 }, { opacity: 1 }], 220); } catch (e) {} }, 1800);
+}
+function maybeAskReview(stars) {                      // Apple's own rating sheet, only at a happy moment and rarely (Apple also caps it at three a year)
+  const R = nativePlugin('InAppReview'); if (!R || askedThisRun || stars < 3) return;
+  const rv = S.review, now = Date.now(); if (levelsDone(1, LAST_LEVEL) < 12 || (S.winStreak || 0) < 2 || rv.n >= 3 || now - (rv.last || 0) < 60 * 86400000) return;
+  askedThisRun = true; rv.n++; rv.last = now; saveState(); setTimeout(() => { try { R.requestReview().catch(() => {}); } catch (e) {} }, 2600);
+}
+
 /* ---------- trophies ---------- */
 const levelsDone = (a, b) => { let n = 0; for (let L = a; L <= b; L++) if (S.stars[L] > 0) n++; return n; };
 function bestWorldPerfect() {                      // [3-star levels, levels] of the world closest to all-perfect
@@ -1470,7 +1557,7 @@ function finishDaily() {
   if (S.streak % 7 === 0) S.freezes = Math.min(2, S.freezes + 1);
   S.daily = { no: c.no, popped: G.popped, n: c.n - (c.shadow || 0), score: G.score, bestChain: G.bestChain, mixes: G.mixes,
     icon: c.theme.icon, taps: G.tapLog.map(t => t.pops) };
-  saveState(); fanfare(3); showDailyResult(); confetti($('result'), 50);
+  saveState(); fanfare(3); showDailyResult(); confetti($('result'), 50); notifPlan(); maybeAskRemind();
 }
 function shareText(d) {
   const rows = d.taps.map(p => { if (!p.length) return '⬛'; const k = Math.min(12, p.length), out = [];
@@ -1724,6 +1811,7 @@ function finishLevel() {
   if (stars) for (let i = 0; i < 18; i++) burst(W / 2, H * .32, null, 1, 260);
   const worldFirst = stars && !before && L === ch.to;
   setTimeout(() => { if (worldFirst) worldDone(ch, nextCh); checkTrophies(); }, 350 + stars * 380 + 500);
+  if (stars && !worldFirst) { maybeAskRemind(); maybeAskReview(stars); }
 }
 function worldDone(ch, nextCh) {                   // a full-screen moment the first time a world is finished
   const ci = CHAPTERS.indexOf(ch), el = $('wdone');
@@ -1779,8 +1867,10 @@ function openSettings(langs) {
       [['sound', 'set_sound'], ['music', 'set_music'], ['haptics', 'set_haptics'], ['symbols', 'set_symbols'], ['calm', 'set_calm']]
       .map(([k, l]) => `<button class="frow" data-k="${k}"><span>${t(l)}</span><span>${t(SET[k] ? 'on' : 'off')}</span></button>` +
         (k === 'music' ? `<div class="mstl">🎵 ${t('set_style')}</div><div class="mst" role="radiogroup" aria-label="${t('set_style')}">` + MUSIC_STYLES.map(s => `<button class="frow${SET.music && s === SET.style ? ' on' : ''}" role="radio" aria-checked="${SET.music && s === SET.style}" data-style="${s}"><span>${t('st_' + s)}</span></button>`).join('') + '</div>' : '')).join('') +
+      (nativePlugin('LocalNotifications') ? `<button class="frow" data-k="remind"><span>🔔 ${t('set_remind')}</span><span>${t(SET.remind ? 'on' : 'off')}</span></button>` : '') +
       `<button class="frow danger" data-k="reset"><span>🗑️ ${t('set_reset')}</span><span>›</span></button>`;
   }
+  $('setNote').textContent = t(cloudPlugin() ? 'settings_note_cloud' : 'settings_note');
   only('settings');
 }
 /* reset all progress: asked three times, then everything but the settings is wiped */
@@ -1792,9 +1882,13 @@ function resetAsk(step) {
 function resetAll() {
   const keep = SAVE + 'settings', P = nativePlugin('Preferences');
   try { Object.keys(localStorage).filter(k => k.startsWith(SAVE) && k !== keep).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  const epoch = (S.epoch || 0) + 1, K = cloudPlugin(); cloudOff = true; clearTimeout(cloudT);
+  try { localStorage.setItem(SAVE + 'epoch', String(epoch)); } catch (e) {}
   const done = () => location.reload();
-  if (!P) return done();
-  P.keys().then(r => Promise.all((r.keys || []).filter(k => k.startsWith(SAVE) && k !== keep).map(k => P.remove({ key: k })))).then(done, done);
+  const cloud = () => (K ? K.set({ key: 'save', value: JSON.stringify({ v: 1, epoch, ts: Date.now(), stars: {} }) }).catch(() => {}) : Promise.resolve());
+  if (!P) return cloud().then(done, done);
+  P.keys().then(r => Promise.all((r.keys || []).filter(k => k.startsWith(SAVE) && k !== keep).map(k => P.remove({ key: k }))))
+    .then(() => P.set({ key: SAVE + 'epoch', value: String(epoch) })).then(cloud).then(done, done);
 }
 
 /* ---------- wiring ---------- */
@@ -1805,6 +1899,9 @@ function wire() {
   $('bFlow').onclick = () => { audioOn(); startMusic(); openFlowPick(); };
   $('bSet').onclick = () => openSettings();
   $('bProf').onclick = () => openProf();
+  $('rmYes').onclick = () => { $('remind').classList.add('hide'); setRemind(true, true); };
+  $('rmNo').onclick = () => { $('remind').classList.add('hide'); SET.remind = false; saveSettings(); };
+  cloudInit(); notifPlan();
   $('tabTr').onclick = () => openProf('tr'); $('tabSk').onclick = () => openProf('sk');
   $('pfBack').onclick = () => menu();
   $('pfList').addEventListener('click', e => { const b = e.target.closest('.skin'); if (!b) return; const id = b.dataset.skin;
@@ -1827,6 +1924,7 @@ function wire() {
     if (b.dataset.rs) { const n = +b.dataset.rs; if (n < 3) resetAsk(n + 1); else resetAll(); return; }
     const k = b.dataset.k; if (k === 'lang') { openSettings(true); return; }
     if (k === 'reset') { resetAsk(1); return; } if (k === 'cancelreset') { openSettings(); return; }
+    if (k === 'remind') { setRemind(!SET.remind).then(() => openSettings()); return; }
     SET[k] = !SET[k]; saveSettings(); openSettings(); });
   $('bAfter').onclick = () => openMap();
   $('resMenu').onclick = menu;
@@ -1878,4 +1976,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|a
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 window.__huebang = { placeTap, helperFor, hasHelper, levelRole, get G() { return G; }, set G(v) { G = v; }, step, tapAt, todayNo, dailyCfg, dailyTheme, levelCfg, genLevel, goalVal, makeRound,
-  shareText, openMap, showIntro, startLevel, startFlow, openFlowPick, flowCfg, finish, S, SET, CHAPTERS, LAST_LEVEL, LEVEL_TARGETS, flowAlive, menu, openProf, checkTrophies, TROPHIES, SKINS };
+  shareText, openMap, showIntro, startLevel, startFlow, openFlowPick, flowCfg, finish, S, SET, CHAPTERS, LAST_LEVEL, LEVEL_TARGETS, flowAlive, menu, openProf, checkTrophies, TROPHIES, SKINS, saveState, notifPlan, resetAll, cloudMerge };

@@ -91,6 +91,27 @@ workflows:
         script: npx cap sync ios
       - name: Set up code signing
         script: xcode-project use-profiles
+      - name: iCloud save (switched on only when the App ID has the iCloud capability)
+        script: |
+          # The progress copy in iCloud needs the "iCloud" capability on the App ID com.huebang.game (Apple Developer > Identifiers).
+          # Until that is ticked, the provisioning profile has no key-value-store entitlement and the app is built without it,
+          # exactly as before. Once it is ticked, this step adds the entitlement and tells the game (through the user agent) to use iCloud.
+          HAS=0
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            for p in "$d"/*.mobileprovision; do
+              [ -f "$p" ] || continue
+              if security cms -D -i "$p" 2>/dev/null | grep -q "ubiquity-kvstore-identifier"; then HAS=1; fi
+            done
+          done
+          if [ "$HAS" = "1" ]; then
+            cd "$CM_BUILD_DIR"
+            sed -i '' 's|INFOPLIST_FILE = App/Info.plist;|INFOPLIST_FILE = App/Info.plist; CODE_SIGN_ENTITLEMENTS = App/App.entitlements;|' ios/App/App.xcodeproj/project.pbxproj
+            python3 -c "import json; p='ios/App/App/capacitor.config.json'; c=json.load(open(p)); c.setdefault('ios',{})['appendUserAgent']=' HuebangCloud'; json.dump(c,open(p,'w'),indent=2)"
+            echo "iCloud save: ON (entitlement added)"
+            grep -c "CODE_SIGN_ENTITLEMENTS" ios/App/App.xcodeproj/project.pbxproj
+          else
+            echo "iCloud save: OFF (the App ID has no iCloud capability yet; the game keeps its save on the device)"
+          fi
       - name: Set build number
         script: |
           # Uses Codemagic's build counter. Alternative from Codemagic docs:
