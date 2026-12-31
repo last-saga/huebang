@@ -11,3 +11,7 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# Made by pod install
+App/Podfile.lock
+App/App.xcworkspace/contents.xcworkspacedata

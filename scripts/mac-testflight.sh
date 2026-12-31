@@ -11,6 +11,11 @@ ROOT="$PWD"; OUT="$ROOT/ios/App/output"; PROJ="ios/App/App.xcodeproj/project.pbx
 ICLOUD="${ICLOUD:-1}"; UPLOAD="${UPLOAD:-1}"; BUILD="${BUILD:-$(date +%y%m%d.%H%M)}"
 die() { echo "ERROR: $*" >&2; exit 1; }
 
+# CocoaPods needs a UTF-8 locale, and `gem install --user-install` puts it in a folder that is not on the PATH
+export LANG="${LANG:-en_US.UTF-8}"; case "$LANG" in *UTF-8*|*utf8*) ;; *) export LANG=en_US.UTF-8;; esac
+for d in /opt/homebrew/bin /usr/local/bin "$HOME"/.gem/ruby/*/bin "$HOME"/.local/share/gem/ruby/*/bin; do
+  if ! command -v pod >/dev/null && [ -x "$d/pod" ]; then export PATH="$d:$PATH"; fi
+done
 command -v xcodebuild >/dev/null || die "Xcode is missing. Install it from the App Store and open it once."
 xcodebuild -version >/dev/null 2>&1 || die "Xcode is not selected or its licence is not accepted. Run: sudo xcode-select -s /Applications/Xcode.app && sudo xcodebuild -license"
 command -v node >/dev/null || die "Node is missing (22 or newer): brew install node"
