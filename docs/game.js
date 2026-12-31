@@ -39,7 +39,7 @@ function nativePlugin(name) { const c = window.Capacitor; return c && c.isNative
   const P = nativePlugin('Preferences'); if (!P) return;
   let empty = true; try { empty = localStorage.getItem(SAVE + 'stars') == null && localStorage.getItem(SAVE + 'streak') == null; } catch (e) {}
   if (!empty) return;
-  P.keys().then(r => { const ks = (r.keys || []).filter(k => k.startsWith(SAVE)); if (!ks.length) return;
+  P.keys().then(r => { const ks = (r.keys || []).filter(k => k.startsWith(SAVE)); if (!ks.some(k => k === SAVE + 'stars' || k === SAVE + 'streak')) return;   // nothing worth restoring (e.g. right after a reset)
     return Promise.all(ks.map(k => P.get({ key: k }).then(x => { try { localStorage.setItem(k, x.value); } catch (e) {} }))).then(() => location.reload());
   }).catch(() => {});
 })();
@@ -149,13 +149,66 @@ function genLevel(L) {
   if (finale) { c.taps = ci >= 7 ? 4 : 3; c.rainbows += 2; c.n = Math.min(ci >= 7 ? 70 : 64, c.n + 8); }        // victory lap: a big, generous spectacle
   if (hard) c.speed += 3;
   if (role === 'super') { c.speed += 3; c.rainbows = Math.max(1, c.rainbows - 1); }
+  // formations: about one level in three starts in a shape that moves as a shape, so the board can be read at a glance
+  if (ci !== 6 && L > 4 && role !== 'teach') {
+    const k = idx % 6;
+    if (k === 1 || k === 4) c.layout = LAYOUTS[(ci * 2 + Math.floor(idx / 6) * 2 + (k === 4 ? 1 : 0)) % LAYOUTS.length];
+    if (ci > 0 && idx % 10 === 6 && (role === 'easy' || role === 'medium')) {       // puzzle levels: nothing moves, the answer is in the picture
+      c.puzzle = true; c.still = true; c.speed = 0; c.wind = 0; c.layout = PUZZLE_LAYOUTS[(ci + Math.floor(idx / 10)) % PUZZLE_LAYOUTS.length]; }
+  }
   const cyc = MAIN_CYCLE[ci]; const main = hard ? (idx % 2 ? 'chain' : 'pop') : cyc[idx % cyc.length];   // spikes test the core skill
-  const s1 = STAR1[ci] || (idx % 2 ? 'chain' : 'pop');
-  const s2 = ci === 0 ? (c.rainbows ? 'rainbows' : main === 'chain' ? 'pop' : 'chain') : main === 'pop' ? 'chain' : 'pop';
-  c.kinds = [main, s1 === main ? (main === 'pop' ? 'chain' : 'pop') : s1, s2];
+  if (ci === 0) {
+    const s1 = idx % 2 ? 'chain' : 'pop', s2 = c.rainbows ? 'rainbows' : main === 'chain' ? 'pop' : 'chain';
+    c.kinds = [main, s1 === main ? (main === 'pop' ? 'chain' : 'pop') : s1, s2];
+  } else {                                             // one core goal, one goal from the world's own rule or a rotating extra, one counter-goal
+    const core = ['red', 'blue'].includes(main) || !['pop', 'chain'].includes(main) ? (idx % 2 ? 'chain' : 'pop') : main;
+    const own = { 1: 'mixes', 2: c.ice >= 3 ? 'ice' : null, 3: c.paint ? 'paint' : null, 7: c.portals ? 'portals' : null, 10: c.locks ? 'locks' : null }[ci];
+    const extra = ['gems', NAMES[(ci + Math.floor(idx / 6)) % 3], 'rainbows', 'gems', 'mixes', NAMES[(ci + Math.floor(idx / 6) + 1) % 3]][idx % 6];
+    const second = own && idx % 2 === 0 ? own : extra === 'rainbows' && c.rainbows < 3 ? 'gems' : extra;
+    c.kinds = [core, second, core === 'pop' ? 'chain' : 'pop'];
+  }
   return c;
 }
-const LEVEL_TARGETS = /*TARGETS*/{"1":[{"t":"pop","n":17},{"t":"chain","n":17},{"t":"red","n":17},{"t":"score","n":[357,446]}],"2":[{"t":"pop","n":20},{"t":"chain","n":20},{"t":"red","n":20},{"t":"score","n":[492,615]}],"3":[{"t":"pop","n":5},{"t":"chain","n":5},{"t":"mixes","n":1},{"t":"score","n":[40,50]}],"4":[{"t":"chain","n":23},{"t":"pop","n":23},{"t":"mixes","n":3},{"t":"score","n":[392,435]}],"5":[{"t":"pop","n":16},{"t":"chain","n":14},{"t":"rainbows","n":2},{"t":"score","n":[203,241]}],"6":[{"t":"red","n":5},{"t":"chain","n":12},{"t":"rainbows","n":2},{"t":"score","n":[198,234]}],"7":[{"t":"chain","n":6},{"t":"pop","n":12},{"t":"mixes","n":4},{"t":"score","n":[93,110]}],"8":[{"t":"pop","n":22},{"t":"chain","n":19},{"t":"rainbows","n":3},{"t":"score","n":[279,310]}],"9":[{"t":"blue","n":6},{"t":"pop","n":15},{"t":"chain","n":9},{"t":"score","n":[146,173]}],"10":[{"t":"pop","n":24},{"t":"chain","n":22},{"t":"rainbows","n":6},{"t":"score","n":[625,782]}],"11":[{"t":"mixes","n":2},{"t":"gems","n":1},{"t":"pop","n":12},{"t":"score","n":[119,148]}],"12":[{"t":"gems","n":1},{"t":"pop","n":16},{"t":"chain","n":8},{"t":"score","n":[163,204]}],"13":[{"t":"pop","n":11},{"t":"gems","n":1},{"t":"chain","n":6},{"t":"score","n":[114,142]}],"14":[{"t":"gems","n":1},{"t":"pop","n":30},{"t":"chain","n":13},{"t":"score","n":[228,253]}],"15":[{"t":"chain","n":18},{"t":"gems","n":1},{"t":"pop","n":27},{"t":"score","n":[367,434]}],"16":[{"t":"mixes","n":6},{"t":"gems","n":3},{"t":"pop","n":21},{"t":"score","n":[195,231]}],"17":[{"t":"pop","n":21},{"t":"gems","n":1},{"t":"chain","n":13},{"t":"score","n":[171,202]}],"18":[{"t":"mixes","n":2},{"t":"gems","n":2},{"t":"pop","n":34},{"t":"score","n":[322,358]}],"19":[{"t":"gems","n":3},{"t":"pop","n":24},{"t":"chain","n":21},{"t":"score","n":[226,268]}],"20":[{"t":"pop","n":18},{"t":"gems","n":3},{"t":"chain","n":10},{"t":"score","n":[186,220]}],"21":[{"t":"gems","n":1},{"t":"pop","n":24},{"t":"chain","n":20},{"t":"score","n":[220,260]}],"22":[{"t":"chain","n":28},{"t":"gems","n":3},{"t":"pop","n":45},{"t":"score","n":[268,298]}],"23":[{"t":"mixes","n":6},{"t":"gems","n":1},{"t":"pop","n":22},{"t":"score","n":[262,310]}],"24":[{"t":"pop","n":24},{"t":"gems","n":2},{"t":"chain","n":20},{"t":"score","n":[230,272]}],"25":[{"t":"mixes","n":6},{"t":"gems","n":2},{"t":"pop","n":27},{"t":"score","n":[347,410]}],"26":[{"t":"gems","n":5},{"t":"pop","n":26},{"t":"chain","n":18},{"t":"score","n":[260,289]}],"27":[{"t":"pop","n":22},{"t":"gems","n":2},{"t":"chain","n":18},{"t":"score","n":[198,235]}],"28":[{"t":"gems","n":5},{"t":"pop","n":21},{"t":"chain","n":17},{"t":"score","n":[276,326]}],"29":[{"t":"chain","n":26},{"t":"gems","n":4},{"t":"pop","n":27},{"t":"score","n":[499,590]}],"30":[{"t":"mixes","n":8},{"t":"gems","n":4},{"t":"pop","n":32},{"t":"score","n":[481,602]}],"31":[{"t":"pop","n":10},{"t":"chain","n":6},{"t":"gems","n":2},{"t":"score","n":[101,127]}],"32":[{"t":"pop","n":9},{"t":"chain","n":6},{"t":"gems","n":2},{"t":"score","n":[79,99]}],"33":[{"t":"ice","n":1},{"t":"pop","n":8},{"t":"chain","n":6},{"t":"score","n":[78,98]}],"34":[{"t":"chain","n":11},{"t":"ice","n":4},{"t":"pop","n":29},{"t":"score","n":[177,197]}],"35":[{"t":"ice","n":1},{"t":"pop","n":7},{"t":"chain","n":5},{"t":"score","n":[66,79]}],"36":[{"t":"gems","n":2},{"t":"ice","n":1},{"t":"pop","n":16},{"t":"score","n":[156,184]}],"37":[{"t":"ice","n":1},{"t":"pop","n":21},{"t":"chain","n":18},{"t":"score","n":[248,293]}],"38":[{"t":"pop","n":27},{"t":"ice","n":2},{"t":"chain","n":17},{"t":"score","n":[254,282]}],"39":[{"t":"pop","n":19},{"t":"ice","n":1},{"t":"chain","n":11},{"t":"score","n":[204,208]}],"40":[{"t":"chain","n":7},{"t":"ice","n":1},{"t":"pop","n":11},{"t":"score","n":[109,129]}],"41":[{"t":"ice","n":1},{"t":"pop","n":21},{"t":"chain","n":12},{"t":"score","n":[74,87]}],"42":[{"t":"gems","n":1},{"t":"ice","n":1},{"t":"pop","n":30},{"t":"score","n":[161,179]}],"43":[{"t":"ice","n":3},{"t":"pop","n":25},{"t":"chain","n":22},{"t":"score","n":[362,429]}],"44":[{"t":"pop","n":15},{"t":"ice","n":1},{"t":"chain","n":11},{"t":"score","n":[87,103]}],"45":[{"t":"ice","n":5},{"t":"pop","n":27},{"t":"chain","n":22},{"t":"score","n":[424,501]}],"46":[{"t":"chain","n":13},{"t":"ice","n":1},{"t":"pop","n":34},{"t":"score","n":[154,157]}],"47":[{"t":"ice","n":4},{"t":"pop","n":20},{"t":"chain","n":13},{"t":"score","n":[138,163]}],"48":[{"t":"gems","n":3},{"t":"ice","n":5},{"t":"pop","n":17},{"t":"score","n":[120,142]}],"49":[{"t":"ice","n":3},{"t":"pop","n":27},{"t":"chain","n":24},{"t":"score","n":[315,372]}],"50":[{"t":"pop","n":25},{"t":"ice","n":6},{"t":"chain","n":15},{"t":"score","n":[220,244]}],"51":[{"t":"ice","n":2},{"t":"pop","n":18},{"t":"chain","n":9},{"t":"score","n":[103,122]}],"52":[{"t":"chain","n":12},{"t":"ice","n":5},{"t":"pop","n":19},{"t":"score","n":[157,185]}],"53":[{"t":"ice","n":6},{"t":"pop","n":19},{"t":"chain","n":13},{"t":"score","n":[177,210]}],"54":[{"t":"chain","n":15},{"t":"ice","n":3},{"t":"pop","n":22},{"t":"score","n":[178,180]}],"55":[{"t":"ice","n":6},{"t":"pop","n":22},{"t":"chain","n":17},{"t":"score","n":[531,664]}],"56":[{"t":"paint","n":1},{"t":"pop","n":6},{"t":"chain","n":5},{"t":"score","n":[303,379]}],"57":[{"t":"pop","n":16},{"t":"paint","n":4},{"t":"chain","n":16},{"t":"score","n":[299,374]}],"58":[{"t":"chain","n":6},{"t":"pop","n":8},{"t":"mixes","n":2},{"t":"score","n":[82,102]}],"59":[{"t":"paint","n":4},{"t":"pop","n":26},{"t":"chain","n":22},{"t":"score","n":[388,431]}],"60":[{"t":"gems","n":3},{"t":"paint","n":1},{"t":"pop","n":35},{"t":"score","n":[286,339]}],"61":[{"t":"paint","n":6},{"t":"pop","n":18},{"t":"chain","n":16},{"t":"score","n":[245,290]}],"62":[{"t":"pop","n":23},{"t":"paint","n":2},{"t":"chain","n":18},{"t":"score","n":[405,479]}],"63":[{"t":"chain","n":12},{"t":"paint","n":7},{"t":"pop","n":24},{"t":"score","n":[249,277]}],"64":[{"t":"pop","n":26},{"t":"paint","n":4},{"t":"chain","n":9},{"t":"score","n":[208,212]}],"65":[{"t":"gems","n":1},{"t":"paint","n":7},{"t":"pop","n":32},{"t":"score","n":[490,580]}],"66":[{"t":"paint","n":7},{"t":"pop","n":22},{"t":"chain","n":20},{"t":"score","n":[315,372]}],"67":[{"t":"pop","n":44},{"t":"paint","n":3},{"t":"chain","n":20},{"t":"score","n":[391,434]}],"68":[{"t":"chain","n":17},{"t":"paint","n":4},{"t":"pop","n":31},{"t":"score","n":[156,184]}],"69":[{"t":"paint","n":3},{"t":"pop","n":26},{"t":"chain","n":21},{"t":"score","n":[322,381]}],"70":[{"t":"gems","n":1},{"t":"paint","n":7},{"t":"pop","n":26},{"t":"score","n":[586,694]}],"71":[{"t":"chain","n":31},{"t":"paint","n":9},{"t":"pop","n":37},{"t":"score","n":[683,697]}],"72":[{"t":"pop","n":22},{"t":"paint","n":8},{"t":"chain","n":16},{"t":"score","n":[202,239]}],"73":[{"t":"chain","n":27},{"t":"pop","n":30},{"t":"gems","n":2},{"t":"score","n":[350,414]}],"74":[{"t":"paint","n":9},{"t":"pop","n":34},{"t":"chain","n":21},{"t":"score","n":[437,517]}],"75":[{"t":"gems","n":2},{"t":"paint","n":6},{"t":"pop","n":38},{"t":"score","n":[711,790]}],"76":[{"t":"paint","n":9},{"t":"pop","n":28},{"t":"chain","n":25},{"t":"score","n":[444,525]}],"77":[{"t":"pop","n":20},{"t":"paint","n":6},{"t":"chain","n":10},{"t":"score","n":[312,370]}],"78":[{"t":"chain","n":13},{"t":"paint","n":1},{"t":"pop","n":17},{"t":"score","n":[153,180]}],"79":[{"t":"chain","n":26},{"t":"paint","n":10},{"t":"pop","n":40},{"t":"score","n":[567,569]}],"80":[{"t":"gems","n":3},{"t":"paint","n":4},{"t":"pop","n":39},{"t":"score","n":[964,1205]}],"81":[{"t":"pop","n":16},{"t":"chain","n":14},{"t":"gems","n":2},{"t":"score","n":[266,333]}],"82":[{"t":"chain","n":6},{"t":"pop","n":12},{"t":"gems","n":1},{"t":"score","n":[95,119]}],"83":[{"t":"pop","n":18},{"t":"chain","n":10},{"t":"gems","n":3},{"t":"score","n":[208,260]}],"84":[{"t":"gems","n":3},{"t":"pop","n":22},{"t":"chain","n":17},{"t":"score","n":[392,436]}],"85":[{"t":"pop","n":25},{"t":"chain","n":13},{"t":"gems","n":2},{"t":"score","n":[203,241]}],"86":[{"t":"chain","n":10},{"t":"pop","n":13},{"t":"gems","n":1},{"t":"score","n":[95,113]}],"87":[{"t":"pop","n":21},{"t":"clean","n":1},{"t":"chain","n":17},{"t":"score","n":[199,236]}],"88":[{"t":"gems","n":6},{"t":"pop","n":29},{"t":"chain","n":11},{"t":"score","n":[215,239]}],"89":[{"t":"pop","n":23},{"t":"chain","n":14},{"t":"gems","n":1},{"t":"score","n":[296,302]}],"90":[{"t":"chain","n":24},{"t":"pop","n":30},{"t":"gems","n":1},{"t":"score","n":[259,307]}],"91":[{"t":"pop","n":31},{"t":"chain","n":20},{"t":"gems","n":2},{"t":"score","n":[372,440]}],"92":[{"t":"gems","n":2},{"t":"pop","n":39},{"t":"chain","n":32},{"t":"score","n":[489,543]}],"93":[{"t":"pop","n":14},{"t":"chain","n":11},{"t":"gems","n":2},{"t":"score","n":[139,165]}],"94":[{"t":"chain","n":25},{"t":"pop","n":27},{"t":"gems","n":3},{"t":"score","n":[715,846]}],"95":[{"t":"pop","n":14},{"t":"clean","n":1},{"t":"chain","n":9},{"t":"score","n":[120,142]}],"96":[{"t":"chain","n":13},{"t":"pop","n":22},{"t":"mixes","n":4},{"t":"score","n":[190,194]}],"97":[{"t":"pop","n":18},{"t":"chain","n":14},{"t":"mixes","n":3},{"t":"score","n":[157,185]}],"98":[{"t":"chain","n":13},{"t":"pop","n":26},{"t":"gems","n":3},{"t":"score","n":[223,264]}],"99":[{"t":"pop","n":20},{"t":"chain","n":12},{"t":"gems","n":1},{"t":"score","n":[106,125]}],"100":[{"t":"gems","n":2},{"t":"pop","n":28},{"t":"chain","n":12},{"t":"score","n":[169,188]}],"101":[{"t":"pop","n":22},{"t":"clean","n":1},{"t":"chain","n":16},{"t":"score","n":[321,379]}],"102":[{"t":"chain","n":4},{"t":"clean","n":1},{"t":"pop","n":6},{"t":"score","n":[84,100]}],"103":[{"t":"pop","n":30},{"t":"chain","n":27},{"t":"gems","n":1},{"t":"score","n":[393,465]}],"104":[{"t":"chain","n":19},{"t":"pop","n":34},{"t":"gems","n":3},{"t":"score","n":[186,188]}],"105":[{"t":"pop","n":38},{"t":"chain","n":31},{"t":"gems","n":2},{"t":"score","n":[494,618]}],"106":[{"t":"chain","n":10},{"t":"pop","n":19},{"t":"gems","n":3},{"t":"score","n":[229,286]}],"107":[{"t":"pop","n":19},{"t":"chain","n":16},{"t":"gems","n":2},{"t":"score","n":[432,540]}],"108":[{"t":"chain","n":12},{"t":"pop","n":14},{"t":"gems","n":2},{"t":"score","n":[257,321]}],"109":[{"t":"gems","n":3},{"t":"chain","n":18},{"t":"pop","n":36},{"t":"score","n":[268,298]}],"110":[{"t":"pop","n":25},{"t":"chain","n":13},{"t":"gems","n":3},{"t":"score","n":[265,313]}],"111":[{"t":"chain","n":34},{"t":"pop","n":38},{"t":"gems","n":3},{"t":"score","n":[640,757]}],"112":[{"t":"pop","n":34},{"t":"chain","n":30},{"t":"gems","n":3},{"t":"score","n":[621,734]}],"113":[{"t":"chain","n":32},{"t":"pop","n":44},{"t":"gems","n":2},{"t":"score","n":[740,822]}],"114":[{"t":"pop","n":35},{"t":"chain","n":18},{"t":"gems","n":5},{"t":"score","n":[339,346]}],"115":[{"t":"pop","n":27},{"t":"chain","n":24},{"t":"gems","n":4},{"t":"score","n":[488,577]}],"116":[{"t":"chain","n":23},{"t":"pop","n":27},{"t":"gems","n":2},{"t":"score","n":[448,530]}],"117":[{"t":"pop","n":31},{"t":"chain","n":23},{"t":"gems","n":3},{"t":"score","n":[552,613]}],"118":[{"t":"chain","n":38},{"t":"pop","n":43},{"t":"gems","n":1},{"t":"score","n":[784,927]}],"119":[{"t":"gems","n":3},{"t":"chain","n":16},{"t":"pop","n":26},{"t":"score","n":[285,338]}],"120":[{"t":"pop","n":35},{"t":"chain","n":30},{"t":"gems","n":2},{"t":"score","n":[620,733]}],"121":[{"t":"chain","n":40},{"t":"pop","n":44},{"t":"gems","n":2},{"t":"score","n":[1046,1067]}],"122":[{"t":"pop","n":31},{"t":"chain","n":28},{"t":"gems","n":2},{"t":"score","n":[567,671]}],"123":[{"t":"chain","n":38},{"t":"pop","n":40},{"t":"gems","n":2},{"t":"score","n":[735,869]}],"124":[{"t":"gems","n":2},{"t":"chain","n":26},{"t":"pop","n":26},{"t":"score","n":[950,1124]}],"125":[{"t":"pop","n":38},{"t":"chain","n":35},{"t":"gems","n":5},{"t":"score","n":[886,985]}],"126":[{"t":"chain","n":31},{"t":"pop","n":34},{"t":"gems","n":4},{"t":"score","n":[656,776]}],"127":[{"t":"pop","n":27},{"t":"chain","n":22},{"t":"gems","n":2},{"t":"score","n":[374,442]}],"128":[{"t":"chain","n":39},{"t":"pop","n":39},{"t":"gems","n":6},{"t":"score","n":[956,1131]}],"129":[{"t":"chain","n":27},{"t":"pop","n":40},{"t":"gems","n":5},{"t":"score","n":[509,511]}],"130":[{"t":"pop","n":39},{"t":"chain","n":27},{"t":"gems","n":3},{"t":"score","n":[721,901]}],"131":[{"t":"pop","n":14},{"t":"chain","n":12},{"t":"gems","n":2},{"t":"score","n":[275,344]}],"132":[{"t":"pop","n":12},{"t":"chain","n":6},{"t":"gems","n":2},{"t":"score","n":[112,140]}],"133":[{"t":"chain","n":8},{"t":"pop","n":12},{"t":"gems","n":2},{"t":"score","n":[98,123]}],"134":[{"t":"pop","n":23},{"t":"chain","n":17},{"t":"gems","n":3},{"t":"score","n":[240,267]}],"135":[{"t":"pop","n":28},{"t":"chain","n":22},{"t":"gems","n":4},{"t":"score","n":[327,387]}],"136":[{"t":"pop","n":28},{"t":"chain","n":15},{"t":"gems","n":1},{"t":"score","n":[127,150]}],"137":[{"t":"chain","n":24},{"t":"pop","n":28},{"t":"gems","n":4},{"t":"score","n":[303,359]}],"138":[{"t":"pop","n":31},{"t":"chain","n":18},{"t":"gems","n":3},{"t":"score","n":[241,268]}],"139":[{"t":"pop","n":16},{"t":"chain","n":9},{"t":"gems","n":2},{"t":"score","n":[158,161]}],"140":[{"t":"pop","n":22},{"t":"chain","n":17},{"t":"gems","n":2},{"t":"score","n":[153,180]}],"141":[{"t":"chain","n":13},{"t":"pop","n":27},{"t":"gems","n":2},{"t":"score","n":[167,198]}],"142":[{"t":"pop","n":31},{"t":"chain","n":15},{"t":"gems","n":3},{"t":"score","n":[206,229]}],"143":[{"t":"pop","n":30},{"t":"chain","n":30},{"t":"gems","n":7},{"t":"score","n":[436,516]}],"144":[{"t":"pop","n":21},{"t":"chain","n":17},{"t":"gems","n":4},{"t":"score","n":[213,252]}],"145":[{"t":"chain","n":12},{"t":"pop","n":22},{"t":"gems","n":5},{"t":"score","n":[193,228]}],"146":[{"t":"chain","n":28},{"t":"pop","n":28},{"t":"gems","n":6},{"t":"score","n":[540,551]}],"147":[{"t":"pop","n":27},{"t":"chain","n":13},{"t":"gems","n":3},{"t":"score","n":[194,229]}],"148":[{"t":"pop","n":30},{"t":"chain","n":30},{"t":"gems","n":7},{"t":"score","n":[556,658]}],"149":[{"t":"pop","n":18},{"t":"chain","n":10},{"t":"gems","n":3},{"t":"score","n":[106,108]}],"150":[{"t":"pop","n":40},{"t":"chain","n":25},{"t":"gems","n":4},{"t":"score","n":[430,538]}],"151":[{"t":"portals","n":1},{"t":"gems","n":4},{"t":"pop","n":18},{"t":"score","n":[299,374]}],"152":[{"t":"pop","n":16},{"t":"gems","n":2},{"t":"chain","n":9},{"t":"score","n":[142,178]}],"153":[{"t":"chain","n":15},{"t":"gems","n":2},{"t":"pop","n":18},{"t":"score","n":[272,340]}],"154":[{"t":"portals","n":2},{"t":"gems","n":4},{"t":"pop","n":40},{"t":"score","n":[492,547]}],"155":[{"t":"gems","n":2},{"t":"pop","n":28},{"t":"chain","n":25},{"t":"score","n":[720,852]}],"156":[{"t":"portals","n":2},{"t":"gems","n":2},{"t":"pop","n":35},{"t":"score","n":[330,391]}],"157":[{"t":"pop","n":30},{"t":"gems","n":4},{"t":"chain","n":21},{"t":"score","n":[327,387]}],"158":[{"t":"chain","n":24},{"t":"gems","n":3},{"t":"pop","n":43},{"t":"score","n":[416,462]}],"159":[{"t":"pop","n":38},{"t":"gems","n":7},{"t":"chain","n":26},{"t":"score","n":[477,487]}],"160":[{"t":"gems","n":3},{"t":"pop","n":26},{"t":"chain","n":21},{"t":"score","n":[562,664]}],"161":[{"t":"portals","n":2},{"t":"gems","n":9},{"t":"pop","n":46},{"t":"score","n":[806,954]}],"162":[{"t":"pop","n":44},{"t":"gems","n":4},{"t":"chain","n":37},{"t":"score","n":[825,917]}],"163":[{"t":"chain","n":25},{"t":"gems","n":2},{"t":"pop","n":31},{"t":"score","n":[385,456]}],"164":[{"t":"portals","n":1},{"t":"gems","n":1},{"t":"pop","n":40},{"t":"score","n":[582,689]}],"165":[{"t":"gems","n":2},{"t":"pop","n":28},{"t":"chain","n":25},{"t":"score","n":[699,826]}],"166":[{"t":"chain","n":35},{"t":"gems","n":5},{"t":"pop","n":43},{"t":"score","n":[822,839]}],"167":[{"t":"pop","n":39},{"t":"gems","n":3},{"t":"chain","n":28},{"t":"score","n":[614,727]}],"168":[{"t":"chain","n":44},{"t":"gems","n":8},{"t":"pop","n":46},{"t":"score","n":[1014,1199]}],"169":[{"t":"portals","n":2},{"t":"gems","n":3},{"t":"pop","n":50},{"t":"score","n":[910,1077]}],"170":[{"t":"gems","n":7},{"t":"pop","n":41},{"t":"chain","n":28},{"t":"score","n":[486,540]}],"171":[{"t":"portals","n":2},{"t":"gems","n":1},{"t":"pop","n":46},{"t":"score","n":[862,1019]}],"172":[{"t":"pop","n":49},{"t":"gems","n":7},{"t":"chain","n":44},{"t":"score","n":[1012,1197]}],"173":[{"t":"pop","n":41},{"t":"gems","n":3},{"t":"chain","n":35},{"t":"score","n":[817,834]}],"174":[{"t":"portals","n":2},{"t":"gems","n":8},{"t":"pop","n":55},{"t":"score","n":[829,921]}],"175":[{"t":"gems","n":1},{"t":"pop","n":27},{"t":"chain","n":11},{"t":"score","n":[230,273]}],"176":[{"t":"portals","n":3},{"t":"gems","n":1},{"t":"pop","n":46},{"t":"score","n":[962,1138]}],"177":[{"t":"pop","n":45},{"t":"gems","n":3},{"t":"chain","n":43},{"t":"score","n":[909,1075]}],"178":[{"t":"chain","n":34},{"t":"gems","n":7},{"t":"pop","n":39},{"t":"score","n":[824,915]}],"179":[{"t":"pop","n":43},{"t":"gems","n":4},{"t":"chain","n":33},{"t":"score","n":[910,912]}],"180":[{"t":"gems","n":2},{"t":"pop","n":60},{"t":"chain","n":55},{"t":"score","n":[1384,1730]}],"181":[{"t":"pop","n":16},{"t":"chain","n":8},{"t":"gems","n":3},{"t":"score","n":[173,217]}],"182":[{"t":"chain","n":8},{"t":"pop","n":14},{"t":"gems","n":3},{"t":"score","n":[115,143]}],"183":[{"t":"gems","n":2},{"t":"chain","n":9},{"t":"pop","n":17},{"t":"score","n":[161,201]}],"184":[{"t":"pop","n":36},{"t":"chain","n":20},{"t":"gems","n":4},{"t":"score","n":[316,351]}],"185":[{"t":"pop","n":30},{"t":"chain","n":26},{"t":"gems","n":1},{"t":"score","n":[621,734]}],"186":[{"t":"chain","n":13},{"t":"pop","n":35},{"t":"gems","n":3},{"t":"score","n":[226,268]}],"187":[{"t":"gems","n":1},{"t":"chain","n":21},{"t":"pop","n":24},{"t":"score","n":[479,566]}],"188":[{"t":"pop","n":31},{"t":"chain","n":22},{"t":"gems","n":5},{"t":"score","n":[389,432]}],"189":[{"t":"pop","n":35},{"t":"chain","n":22},{"t":"gems","n":6},{"t":"score","n":[492,502]}],"190":[{"t":"chain","n":19},{"t":"pop","n":30},{"t":"gems","n":3},{"t":"score","n":[468,554]}],"191":[{"t":"gems","n":2},{"t":"chain","n":19},{"t":"pop","n":39},{"t":"score","n":[376,444]}],"192":[{"t":"pop","n":41},{"t":"chain","n":19},{"t":"gems","n":6},{"t":"score","n":[397,441]}],"193":[{"t":"pop","n":35},{"t":"chain","n":18},{"t":"gems","n":3},{"t":"score","n":[431,510]}],"194":[{"t":"chain","n":17},{"t":"pop","n":34},{"t":"mixes","n":9},{"t":"score","n":[317,374]}],"195":[{"t":"gems","n":6},{"t":"chain","n":18},{"t":"pop","n":34},{"t":"score","n":[480,567]}],"196":[{"t":"chain","n":22},{"t":"pop","n":38},{"t":"gems","n":2},{"t":"score","n":[380,388]}],"197":[{"t":"pop","n":27},{"t":"chain","n":19},{"t":"gems","n":4},{"t":"score","n":[342,404]}],"198":[{"t":"chain","n":28},{"t":"pop","n":38},{"t":"gems","n":8},{"t":"score","n":[605,716]}],"199":[{"t":"gems","n":7},{"t":"chain","n":21},{"t":"pop","n":39},{"t":"score","n":[517,611]}],"200":[{"t":"pop","n":47},{"t":"chain","n":34},{"t":"gems","n":3},{"t":"score","n":[715,794]}],"201":[{"t":"pop","n":27},{"t":"chain","n":18},{"t":"gems","n":3},{"t":"score","n":[339,402]}],"202":[{"t":"chain","n":28},{"t":"pop","n":44},{"t":"gems","n":2},{"t":"score","n":[545,645]}],"203":[{"t":"pop","n":41},{"t":"chain","n":22},{"t":"gems","n":7},{"t":"score","n":[609,621]}],"204":[{"t":"pop","n":41},{"t":"chain","n":27},{"t":"gems","n":7},{"t":"score","n":[561,623]}],"205":[{"t":"pop","n":45},{"t":"chain","n":40},{"t":"gems","n":2},{"t":"score","n":[856,1013]}],"206":[{"t":"chain","n":41},{"t":"pop","n":46},{"t":"gems","n":3},{"t":"score","n":[894,1057]}],"207":[{"t":"gems","n":6},{"t":"chain","n":28},{"t":"pop","n":38},{"t":"score","n":[594,702]}],"208":[{"t":"pop","n":40},{"t":"chain","n":24},{"t":"gems","n":6},{"t":"score","n":[515,572]}],"209":[{"t":"pop","n":47},{"t":"chain","n":18},{"t":"gems","n":3},{"t":"score","n":[404,406]}],"210":[{"t":"chain","n":28},{"t":"pop","n":35},{"t":"gems","n":1},{"t":"score","n":[907,1134]}],"211":[{"t":"chain","n":17},{"t":"pop","n":19},{"t":"gems","n":1},{"t":"score","n":[499,624]}],"212":[{"t":"pop","n":24},{"t":"chain","n":16},{"t":"gems","n":2},{"t":"score","n":[367,459]}],"213":[{"t":"chain","n":17},{"t":"pop","n":21},{"t":"gems","n":4},{"t":"score","n":[512,640]}],"214":[{"t":"gems","n":7},{"t":"pop","n":44},{"t":"chain","n":34},{"t":"score","n":[692,769]}],"215":[{"t":"chain","n":35},{"t":"pop","n":43},{"t":"gems","n":4},{"t":"score","n":[654,774]}],"216":[{"t":"pop","n":35},{"t":"chain","n":33},{"t":"gems","n":2},{"t":"score","n":[882,1043]}],"217":[{"t":"chain","n":26},{"t":"pop","n":33},{"t":"gems","n":6},{"t":"score","n":[645,762]}],"218":[{"t":"gems","n":9},{"t":"pop","n":48},{"t":"chain","n":22},{"t":"score","n":[671,746]}],"219":[{"t":"pop","n":48},{"t":"chain","n":22},{"t":"gems","n":3},{"t":"score","n":[500,510]}],"220":[{"t":"pop","n":36},{"t":"chain","n":22},{"t":"gems","n":6},{"t":"score","n":[445,527]}],"221":[{"t":"chain","n":35},{"t":"pop","n":38},{"t":"gems","n":6},{"t":"score","n":[972,1149]}],"222":[{"t":"gems","n":2},{"t":"pop","n":33},{"t":"chain","n":28},{"t":"score","n":[746,829]}],"223":[{"t":"chain","n":36},{"t":"pop","n":41},{"t":"gems","n":3},{"t":"score","n":[886,1048]}],"224":[{"t":"pop","n":40},{"t":"chain","n":36},{"t":"gems","n":7},{"t":"score","n":[858,1015]}],"225":[{"t":"chain","n":23},{"t":"pop","n":30},{"t":"gems","n":2},{"t":"score","n":[639,756]}],"226":[{"t":"chain","n":20},{"t":"pop","n":47},{"t":"gems","n":5},{"t":"score","n":[542,553]}],"227":[{"t":"chain","n":39},{"t":"pop","n":46},{"t":"gems","n":2},{"t":"score","n":[1016,1202]}],"228":[{"t":"pop","n":35},{"t":"chain","n":28},{"t":"gems","n":4},{"t":"score","n":[665,787]}],"229":[{"t":"chain","n":35},{"t":"pop","n":43},{"t":"gems","n":7},{"t":"score","n":[804,951]}],"230":[{"t":"gems","n":6},{"t":"pop","n":47},{"t":"chain","n":36},{"t":"score","n":[1029,1143]}],"231":[{"t":"chain","n":38},{"t":"pop","n":41},{"t":"gems","n":3},{"t":"score","n":[916,1083]}],"232":[{"t":"pop","n":41},{"t":"chain","n":38},{"t":"gems","n":3},{"t":"score","n":[1285,1520]}],"233":[{"t":"pop","n":54},{"t":"chain","n":47},{"t":"gems","n":7},{"t":"score","n":[1439,1468]}],"234":[{"t":"gems","n":5},{"t":"pop","n":44},{"t":"chain","n":34},{"t":"score","n":[878,976]}],"235":[{"t":"chain","n":36},{"t":"pop","n":41},{"t":"gems","n":6},{"t":"score","n":[927,1097]}],"236":[{"t":"pop","n":52},{"t":"chain","n":44},{"t":"gems","n":4},{"t":"score","n":[1022,1209]}],"237":[{"t":"chain","n":49},{"t":"pop","n":50},{"t":"gems","n":8},{"t":"score","n":[1629,1927]}],"238":[{"t":"gems","n":5},{"t":"pop","n":44},{"t":"chain","n":35},{"t":"score","n":[913,1014]}],"239":[{"t":"pop","n":57},{"t":"chain","n":42},{"t":"gems","n":5},{"t":"score","n":[1165,1167]}],"240":[{"t":"pop","n":69},{"t":"chain","n":65},{"t":"gems","n":3},{"t":"score","n":[1756,2194]}],"241":[{"t":"pop","n":13},{"t":"chain","n":6},{"t":"gems","n":2},{"t":"score","n":[119,149]}],"242":[{"t":"pop","n":12},{"t":"chain","n":6},{"t":"gems","n":2},{"t":"score","n":[97,121]}],"243":[{"t":"chain","n":12},{"t":"pop","n":17},{"t":"gems","n":2},{"t":"score","n":[247,309]}],"244":[{"t":"locks","n":3},{"t":"chain","n":22},{"t":"pop","n":29},{"t":"score","n":[310,344]}],"245":[{"t":"gems","n":3},{"t":"chain","n":18},{"t":"pop","n":27},{"t":"score","n":[342,404]}],"246":[{"t":"locks","n":2},{"t":"chain","n":25},{"t":"pop","n":34},{"t":"score","n":[292,345]}],"247":[{"t":"pop","n":32},{"t":"chain","n":13},{"t":"gems","n":4},{"t":"score","n":[277,328]}],"248":[{"t":"chain","n":21},{"t":"pop","n":34},{"t":"gems","n":2},{"t":"score","n":[271,301]}],"249":[{"t":"pop","n":38},{"t":"chain","n":18},{"t":"gems","n":1},{"t":"score","n":[412,420]}],"250":[{"t":"gems","n":4},{"t":"chain","n":14},{"t":"pop","n":25},{"t":"score","n":[203,241]}],"251":[{"t":"pop","n":30},{"t":"chain","n":21},{"t":"gems","n":1},{"t":"score","n":[230,272]}],"252":[{"t":"pop","n":31},{"t":"chain","n":18},{"t":"gems","n":6},{"t":"score","n":[355,394]}],"253":[{"t":"chain","n":34},{"t":"pop","n":38},{"t":"gems","n":6},{"t":"score","n":[749,887]}],"254":[{"t":"locks","n":3},{"t":"chain","n":10},{"t":"pop","n":23},{"t":"score","n":[219,259]}],"255":[{"t":"gems","n":1},{"t":"chain","n":31},{"t":"pop","n":45},{"t":"score","n":[491,581]}],"256":[{"t":"chain","n":12},{"t":"pop","n":33},{"t":"gems","n":4},{"t":"score","n":[309,315]}],"257":[{"t":"pop","n":30},{"t":"chain","n":22},{"t":"gems","n":3},{"t":"score","n":[419,496]}],"258":[{"t":"chain","n":11},{"t":"pop","n":27},{"t":"gems","n":4},{"t":"score","n":[125,148]}],"259":[{"t":"locks","n":4},{"t":"chain","n":14},{"t":"pop","n":23},{"t":"score","n":[272,322]}],"260":[{"t":"gems","n":2},{"t":"chain","n":18},{"t":"pop","n":27},{"t":"score","n":[259,288]}],"261":[{"t":"locks","n":5},{"t":"chain","n":24},{"t":"pop","n":30},{"t":"score","n":[919,1087]}],"262":[{"t":"pop","n":34},{"t":"chain","n":26},{"t":"gems","n":6},{"t":"score","n":[500,592]}],"263":[{"t":"pop","n":39},{"t":"chain","n":22},{"t":"gems","n":3},{"t":"score","n":[389,397]}],"264":[{"t":"pop","n":29},{"t":"chain","n":15},{"t":"gems","n":1},{"t":"score","n":[383,426]}],"265":[{"t":"gems","n":1},{"t":"chain","n":29},{"t":"pop","n":35},{"t":"score","n":[686,812]}],"266":[{"t":"locks","n":12},{"t":"chain","n":28},{"t":"pop","n":54},{"t":"score","n":[594,702]}],"267":[{"t":"pop","n":27},{"t":"chain","n":13},{"t":"gems","n":3},{"t":"score","n":[362,429]}],"268":[{"t":"chain","n":27},{"t":"pop","n":45},{"t":"gems","n":2},{"t":"score","n":[469,521]}],"269":[{"t":"pop","n":43},{"t":"chain","n":32},{"t":"gems","n":4},{"t":"score","n":[673,675]}],"270":[{"t":"gems","n":2},{"t":"chain","n":35},{"t":"pop","n":43},{"t":"score","n":[772,964]}],"271":[{"t":"chain","n":12},{"t":"gems","n":2},{"t":"pop","n":18},{"t":"score","n":[238,297]}],"272":[{"t":"pop","n":14},{"t":"gems","n":1},{"t":"chain","n":10},{"t":"score","n":[153,191]}],"273":[{"t":"gems","n":2},{"t":"pop","n":16},{"t":"chain","n":7},{"t":"score","n":[100,124]}],"274":[{"t":"chain","n":32},{"t":"gems","n":3},{"t":"pop","n":36},{"t":"score","n":[744,827]}],"275":[{"t":"pop","n":45},{"t":"gems","n":3},{"t":"chain","n":43},{"t":"score","n":[1300,1537]}],"276":[{"t":"chain","n":14},{"t":"gems","n":3},{"t":"pop","n":23},{"t":"score","n":[255,302]}],"277":[{"t":"pop","n":26},{"t":"gems","n":5},{"t":"chain","n":21},{"t":"score","n":[419,496]}],"278":[{"t":"gems","n":3},{"t":"pop","n":27},{"t":"chain","n":14},{"t":"score","n":[203,226]}],"279":[{"t":"pop","n":43},{"t":"gems","n":5},{"t":"chain","n":33},{"t":"score","n":[844,861]}],"280":[{"t":"pop","n":28},{"t":"gems","n":6},{"t":"chain","n":19},{"t":"score","n":[477,565]}],"281":[{"t":"chain","n":20},{"t":"gems","n":5},{"t":"pop","n":23},{"t":"score","n":[339,401]}],"282":[{"t":"pop","n":37},{"t":"gems","n":2},{"t":"chain","n":22},{"t":"score","n":[407,452]}],"283":[{"t":"gems","n":1},{"t":"pop","n":27},{"t":"chain","n":16},{"t":"score","n":[281,333]}],"284":[{"t":"chain","n":17},{"t":"gems","n":2},{"t":"pop","n":45},{"t":"score","n":[272,322]}],"285":[{"t":"pop","n":36},{"t":"gems","n":6},{"t":"chain","n":30},{"t":"score","n":[625,739]}],"286":[{"t":"chain","n":37},{"t":"gems","n":9},{"t":"pop","n":46},{"t":"score","n":[991,1011]}],"287":[{"t":"pop","n":28},{"t":"gems","n":6},{"t":"chain","n":15},{"t":"score","n":[244,288]}],"288":[{"t":"gems","n":6},{"t":"pop","n":30},{"t":"chain","n":22},{"t":"score","n":[412,488]}],"289":[{"t":"chain","n":17},{"t":"gems","n":3},{"t":"pop","n":27},{"t":"score","n":[357,422]}],"290":[{"t":"pop","n":47},{"t":"gems","n":7},{"t":"chain","n":40},{"t":"score","n":[959,1066]}],"291":[{"t":"chain","n":46},{"t":"gems","n":3},{"t":"pop","n":50},{"t":"score","n":[1096,1297]}],"292":[{"t":"pop","n":53},{"t":"gems","n":4},{"t":"chain","n":44},{"t":"score","n":[1303,1541]}],"293":[{"t":"pop","n":48},{"t":"gems","n":3},{"t":"chain","n":27},{"t":"score","n":[561,572]}],"294":[{"t":"chain","n":26},{"t":"gems","n":2},{"t":"pop","n":38},{"t":"score","n":[601,668]}],"295":[{"t":"pop","n":46},{"t":"gems","n":7},{"t":"chain","n":44},{"t":"score","n":[1205,1425]}],"296":[{"t":"chain","n":32},{"t":"gems","n":7},{"t":"pop","n":41},{"t":"score","n":[720,852]}],"297":[{"t":"pop","n":26},{"t":"gems","n":5},{"t":"chain","n":16},{"t":"score","n":[355,420]}],"298":[{"t":"gems","n":6},{"t":"pop","n":41},{"t":"chain","n":28},{"t":"score","n":[686,762]}],"299":[{"t":"pop","n":39},{"t":"gems","n":7},{"t":"chain","n":25},{"t":"score","n":[598,600]}],"300":[{"t":"pop","n":63},{"t":"gems","n":4},{"t":"chain","n":60},{"t":"score","n":[1179,1474]}]}/*END*/;
+const LAYOUTS = ['clusters', 'rows', 'ring', 'halves', 'spiral'], PUZZLE_LAYOUTS = ['grid', 'ring', 'clusters', 'rows', 'spiral'];
+/* where the bubbles of a formation start, and how each one moves: [x, y, motion] with motion = {vx, vy} | {lane} | {orb} */
+function layoutPos(cfg, n, rnd) {
+  const out = [], sp = cfg.still ? 0 : cfg.speed, cxm = W / 2, cym = 330, kind = cfg.layout;
+  const far = (x, y, d) => out.every(p => (p.x - x) ** 2 + (p.y - y) ** 2 >= d * d);
+  const put = (gen, m) => { let x, y, tries = 0; do { [x, y] = gen(); tries++; } while (tries < 50 && !far(x, y, 26));
+    out.push(Object.assign({ x: Math.max(22, Math.min(W - 22, x)), y: Math.max(98, Math.min(H - 60, y)) }, m)); };
+  if (kind === 'clusters' || kind === 'halves') {
+    const cs = [];
+    if (kind === 'halves') { const vert = rnd() < .5;
+      cs.push(vert ? { x: cxm, y: 190, rx: 130, ry: 70, vx: sp * .5, vy: 0 } : { x: 95, y: cym, rx: 62, ry: 190, vx: 0, vy: sp * .5 },
+        vert ? { x: cxm, y: 470, rx: 130, ry: 70, vx: -sp * .5, vy: 0 } : { x: 265, y: cym, rx: 62, ry: 190, vx: 0, vy: -sp * .5 }); }
+    else { const k = 4 + Math.floor(rnd() * 3); let guard = 0;
+      while (cs.length < k && guard++ < 400) { const x = 62 + rnd() * (W - 124), y = 150 + rnd() * (H - 300);
+        if (cs.every(c => (c.x - x) ** 2 + (c.y - y) ** 2 > 104 * 104)) { const a = rnd() * 6.283; cs.push({ x, y, rx: 50, ry: 50, vx: Math.cos(a) * sp * .5, vy: Math.sin(a) * sp * .5 }); } } }
+    for (let i = 0; i < n; i++) { const c = cs[i % cs.length];
+      put(() => { const a = rnd() * 6.283, d = Math.sqrt(rnd()); return [c.x + Math.cos(a) * d * c.rx, c.y + Math.sin(a) * d * c.ry]; },
+        { vx: c.vx + (rnd() - .5) * sp * .12, vy: c.vy + (rnd() - .5) * sp * .12 }); }
+  } else if (kind === 'rows') {                     // conveyor belts: thick bands, two braided lines each, neighbours running opposite ways
+    const bands = n > 52 ? 4 : 3, y0 = bands === 4 ? 150 : 170, dy = bands === 4 ? 120 : 160, per = Math.ceil(n / (bands * 2));
+    for (let i = 0; i < n; i++) { const l = i % (bands * 2), band = l >> 1, sub = l & 1, j = Math.floor(i / (bands * 2)), ly = y0 + band * dy + (sub ? 15 : -15);
+      put(() => [(j + (sub ? .75 : .25) + (rnd() - .5) * .3) * W / per, ly + (rnd() - .5) * 6], { lane: ly, lv: (band % 2 ? -1 : 1) * sp * .75 }); }
+  } else if (kind === 'ring') {
+    const rings = n > 48 ? [[62, .2], [112, .33], [158, .47]] : [[78, .38], [142, .62]]; let i = 0;
+    rings.forEach(([R, share], ri) => { const m = ri === rings.length - 1 ? n - i : Math.round(n * share), a0 = rnd() * 6.283;
+      for (let j = 0; j < m; j++, i++) put(() => { const a = a0 + (j + (rnd() - .5) * .3) * 6.283 / m; return [cxm + Math.cos(a) * R, cym + Math.sin(a) * R]; },
+        { orb: { R, w: (ri % 2 ? -1 : 1) * sp * .7 / R } }); });
+  } else if (kind === 'spiral') {
+    const turns = 2.6, dir = rnd() < .5 ? 1 : -1;
+    for (let i = 0; i < n; i++) { const k = (i + .5) / n, R = 26 + Math.sqrt(k) * 138, a = dir * Math.sqrt(k) * turns * 6.283;
+      put(() => [cxm + Math.cos(a) * R + (rnd() - .5) * 6, cym + Math.sin(a) * R + (rnd() - .5) * 6], { orb: { R, w: dir * sp * .0045 } }); }
+  } else {                                           // grid: a loose honeycomb with holes
+    const cells = []; for (let row = 0; row < 12; row++) for (let col = 0; col < 8; col++) cells.push([34 + col * 42 + (row % 2 ? 21 : 0), 122 + row * 39]);
+    for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+    for (let i = 0; i < n; i++) { const c = cells[i % cells.length]; put(() => [c[0] + (rnd() - .5) * 4, c[1] + (rnd() - .5) * 4], { vx: 0, vy: 0 }); }
+  }
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }   // specials land anywhere in the shape
+  return out;
+}
+const LEVEL_TARGETS = /*TARGETS*/{"1":[{"t":"pop","n":17},{"t":"chain","n":17},{"t":"red","n":17},{"t":"score","n":[357,446]}],"2":[{"t":"pop","n":20},{"t":"chain","n":20},{"t":"red","n":20},{"t":"score","n":[492,615]}],"3":[{"t":"pop","n":5},{"t":"chain","n":5},{"t":"mixes","n":1},{"t":"score","n":[40,50]}],"4":[{"t":"chain","n":12},{"t":"pop","n":12},{"t":"mixes","n":1},{"t":"score","n":[120,230]}],"5":[{"t":"pop","n":23},{"t":"chain","n":9},{"t":"rainbows","n":1},{"t":"score","n":[119,132]}],"6":[{"t":"red","n":4},{"t":"chain","n":11},{"t":"rainbows","n":2},{"t":"score","n":[256,282]}],"7":[{"t":"chain","n":6},{"t":"pop","n":9},{"t":"mixes","n":2},{"t":"score","n":[64,129]}],"8":[{"t":"pop","n":37},{"t":"chain","n":30},{"t":"rainbows","n":3},{"t":"score","n":[568,634]}],"9":[{"t":"blue","n":2},{"t":"pop","n":15},{"t":"chain","n":8},{"t":"score","n":[119,147]}],"10":[{"t":"pop","n":45},{"t":"chain","n":20},{"t":"rainbows","n":6},{"t":"score","n":[869,957]}],"11":[{"t":"pop","n":13},{"t":"mixes","n":1},{"t":"chain","n":5},{"t":"score","n":[103,162]}],"12":[{"t":"chain","n":11},{"t":"blue","n":1},{"t":"pop","n":22},{"t":"score","n":[191,321]}],"13":[{"t":"pop","n":15},{"t":"mixes","n":3},{"t":"chain","n":11},{"t":"score","n":[414,456]}],"14":[{"t":"chain","n":13},{"t":"gems","n":2},{"t":"pop","n":30},{"t":"score","n":[214,236]}],"15":[{"t":"chain","n":21},{"t":"mixes","n":6},{"t":"pop","n":27},{"t":"score","n":[535,589]}],"16":[{"t":"chain","n":11},{"t":"yellow","n":5},{"t":"pop","n":20},{"t":"score","n":[161,189]}],"17":[{"t":"pop","n":43},{"t":"mixes","n":12},{"t":"chain","n":34},{"t":"score","n":[640,864]}],"18":[{"t":"chain","n":38},{"t":"yellow","n":14},{"t":"pop","n":45},{"t":"score","n":[772,950]}],"19":[{"t":"pop","n":21},{"t":"mixes","n":3},{"t":"chain","n":14},{"t":"score","n":[198,276]}],"20":[{"t":"pop","n":18},{"t":"gems","n":2},{"t":"chain","n":9},{"t":"score","n":[115,195]}],"21":[{"t":"pop","n":33},{"t":"mixes","n":8},{"t":"chain","n":18},{"t":"score","n":[294,324]}],"22":[{"t":"chain","n":13},{"t":"red","n":8},{"t":"pop","n":28},{"t":"score","n":[559,722]}],"23":[{"t":"pop","n":31},{"t":"mixes","n":4},{"t":"chain","n":17},{"t":"score","n":[291,322]}],"24":[{"t":"pop","n":19},{"t":"red","n":2},{"t":"chain","n":14},{"t":"score","n":[171,211]}],"25":[{"t":"pop","n":30},{"t":"mixes","n":6},{"t":"chain","n":25},{"t":"score","n":[374,412]}],"26":[{"t":"chain","n":13},{"t":"gems","n":4},{"t":"pop","n":21},{"t":"score","n":[272,344]}],"27":[{"t":"pop","n":47},{"t":"mixes","n":10},{"t":"chain","n":35},{"t":"score","n":[634,698]}],"28":[{"t":"chain","n":10},{"t":"blue","n":4},{"t":"pop","n":14},{"t":"score","n":[289,324]}],"29":[{"t":"chain","n":13},{"t":"mixes","n":2},{"t":"pop","n":21},{"t":"score","n":[415,532]}],"30":[{"t":"chain","n":30},{"t":"blue","n":12},{"t":"pop","n":60},{"t":"score","n":[845,930]}],"31":[{"t":"pop","n":7},{"t":"ice","n":1},{"t":"chain","n":6},{"t":"score","n":[501,821]}],"32":[{"t":"pop","n":13},{"t":"yellow","n":3},{"t":"chain","n":7},{"t":"score","n":[76,157]}],"33":[{"t":"pop","n":12},{"t":"ice","n":1},{"t":"chain","n":8},{"t":"score","n":[122,144]}],"34":[{"t":"chain","n":12},{"t":"gems","n":3},{"t":"pop","n":31},{"t":"score","n":[197,217]}],"35":[{"t":"pop","n":37},{"t":"ice","n":5},{"t":"chain","n":24},{"t":"score","n":[582,641]}],"36":[{"t":"chain","n":8},{"t":"red","n":6},{"t":"pop","n":11},{"t":"score","n":[543,606]}],"37":[{"t":"pop","n":43},{"t":"ice","n":7},{"t":"chain","n":39},{"t":"score","n":[909,1036]}],"38":[{"t":"pop","n":29},{"t":"red","n":7},{"t":"chain","n":13},{"t":"score","n":[180,216]}],"39":[{"t":"pop","n":13},{"t":"ice","n":1},{"t":"chain","n":6},{"t":"score","n":[157,216]}],"40":[{"t":"chain","n":11},{"t":"gems","n":1},{"t":"pop","n":13},{"t":"score","n":[88,126]}],"41":[{"t":"pop","n":42},{"t":"ice","n":8},{"t":"chain","n":38},{"t":"score","n":[749,825]}],"42":[{"t":"chain","n":10},{"t":"blue","n":7},{"t":"pop","n":23},{"t":"score","n":[134,242]}],"43":[{"t":"pop","n":28},{"t":"ice","n":6},{"t":"chain","n":22},{"t":"score","n":[366,406]}],"44":[{"t":"pop","n":40},{"t":"blue","n":13},{"t":"chain","n":38},{"t":"score","n":[750,826]}],"45":[{"t":"pop","n":28},{"t":"ice","n":6},{"t":"chain","n":26},{"t":"score","n":[414,456]}],"46":[{"t":"chain","n":15},{"t":"gems","n":2},{"t":"pop","n":30},{"t":"score","n":[303,335]}],"47":[{"t":"pop","n":24},{"t":"ice","n":2},{"t":"chain","n":12},{"t":"score","n":[149,164]}],"48":[{"t":"chain","n":9},{"t":"yellow","n":2},{"t":"pop","n":14},{"t":"score","n":[106,119]}],"49":[{"t":"pop","n":25},{"t":"ice","n":5},{"t":"chain","n":22},{"t":"score","n":[281,310]}],"50":[{"t":"pop","n":41},{"t":"yellow","n":9},{"t":"chain","n":19},{"t":"score","n":[1252,1378]}],"51":[{"t":"pop","n":18},{"t":"ice","n":4},{"t":"chain","n":9},{"t":"score","n":[225,256]}],"52":[{"t":"chain","n":13},{"t":"gems","n":1},{"t":"pop","n":23},{"t":"score","n":[174,192]}],"53":[{"t":"pop","n":21},{"t":"ice","n":7},{"t":"chain","n":12},{"t":"score","n":[120,175]}],"54":[{"t":"chain","n":12},{"t":"red","n":10},{"t":"pop","n":22},{"t":"score","n":[154,176]}],"55":[{"t":"pop","n":37},{"t":"ice","n":7},{"t":"chain","n":16},{"t":"score","n":[922,1127]}],"56":[{"t":"pop","n":17},{"t":"gems","n":1},{"t":"chain","n":13},{"t":"score","n":[243,268]}],"57":[{"t":"pop","n":20},{"t":"red","n":3},{"t":"chain","n":15},{"t":"score","n":[202,410]}],"58":[{"t":"chain","n":10},{"t":"gems","n":1},{"t":"pop","n":20},{"t":"score","n":[153,190]}],"59":[{"t":"chain","n":20},{"t":"gems","n":3},{"t":"pop","n":39},{"t":"score","n":[495,545]}],"60":[{"t":"pop","n":44},{"t":"paint","n":8},{"t":"chain","n":43},{"t":"score","n":[900,991]}],"61":[{"t":"chain","n":15},{"t":"blue","n":5},{"t":"pop","n":25},{"t":"score","n":[232,274]}],"62":[{"t":"pop","n":31},{"t":"paint","n":2},{"t":"chain","n":13},{"t":"score","n":[191,214]}],"63":[{"t":"chain","n":25},{"t":"blue","n":13},{"t":"pop","n":43},{"t":"score","n":[444,489]}],"64":[{"t":"pop","n":24},{"t":"paint","n":6},{"t":"chain","n":10},{"t":"score","n":[178,196]}],"65":[{"t":"chain","n":29},{"t":"gems","n":2},{"t":"pop","n":36},{"t":"score","n":[534,588]}],"66":[{"t":"pop","n":45},{"t":"paint","n":8},{"t":"chain","n":35},{"t":"score","n":[695,765]}],"67":[{"t":"pop","n":35},{"t":"yellow","n":12},{"t":"chain","n":14},{"t":"score","n":[480,626]}],"68":[{"t":"chain","n":8},{"t":"paint","n":7},{"t":"pop","n":14},{"t":"score","n":[345,454]}],"69":[{"t":"chain","n":38},{"t":"yellow","n":16},{"t":"pop","n":48},{"t":"score","n":[724,797]}],"70":[{"t":"pop","n":28},{"t":"paint","n":5},{"t":"chain","n":18},{"t":"score","n":[865,952]}],"71":[{"t":"chain","n":29},{"t":"gems","n":3},{"t":"pop","n":42},{"t":"score","n":[582,769]}],"72":[{"t":"pop","n":49},{"t":"paint","n":20},{"t":"chain","n":49},{"t":"score","n":[1114,1226]}],"73":[{"t":"chain","n":25},{"t":"red","n":18},{"t":"pop","n":29},{"t":"score","n":[372,412]}],"74":[{"t":"pop","n":27},{"t":"paint","n":8},{"t":"chain","n":14},{"t":"score","n":[1159,1275]}],"75":[{"t":"chain","n":50},{"t":"red","n":6},{"t":"pop","n":56},{"t":"score","n":[1306,1437]}],"76":[{"t":"pop","n":28},{"t":"paint","n":8},{"t":"chain","n":20},{"t":"score","n":[469,544]}],"77":[{"t":"pop","n":35},{"t":"gems","n":2},{"t":"chain","n":18},{"t":"score","n":[310,342]}],"78":[{"t":"chain","n":21},{"t":"paint","n":3},{"t":"pop","n":27},{"t":"score","n":[309,471]}],"79":[{"t":"chain","n":16},{"t":"blue","n":13},{"t":"pop","n":41},{"t":"score","n":[431,553]}],"80":[{"t":"pop","n":46},{"t":"paint","n":4},{"t":"chain","n":27},{"t":"score","n":[769,1268]}],"81":[{"t":"pop","n":18},{"t":"gems","n":2},{"t":"chain","n":12},{"t":"score","n":[166,272]}],"82":[{"t":"chain","n":8},{"t":"blue","n":4},{"t":"pop","n":15},{"t":"score","n":[86,144]}],"83":[{"t":"pop","n":20},{"t":"rainbows","n":2},{"t":"chain","n":16},{"t":"score","n":[171,190]}],"84":[{"t":"chain","n":17},{"t":"gems","n":5},{"t":"pop","n":38},{"t":"score","n":[325,378]}],"85":[{"t":"pop","n":40},{"t":"mixes","n":8},{"t":"chain","n":35},{"t":"score","n":[720,793]}],"86":[{"t":"chain","n":8},{"t":"yellow","n":4},{"t":"pop","n":14},{"t":"score","n":[62,98]}],"87":[{"t":"pop","n":28},{"t":"gems","n":2},{"t":"chain","n":22},{"t":"score","n":[512,564]}],"88":[{"t":"chain","n":49},{"t":"yellow","n":16},{"t":"pop","n":49},{"t":"score","n":[1094,1204]}],"89":[{"t":"pop","n":32},{"t":"gems","n":4},{"t":"chain","n":14},{"t":"score","n":[211,283]}],"90":[{"t":"chain","n":21},{"t":"gems","n":3},{"t":"pop","n":31},{"t":"score","n":[243,268]}],"91":[{"t":"pop","n":24},{"t":"mixes","n":4},{"t":"chain","n":13},{"t":"score","n":[176,209]}],"92":[{"t":"chain","n":20},{"t":"red","n":6},{"t":"pop","n":37},{"t":"score","n":[513,565]}],"93":[{"t":"pop","n":18},{"t":"gems","n":2},{"t":"chain","n":16},{"t":"score","n":[131,266]}],"94":[{"t":"chain","n":37},{"t":"red","n":14},{"t":"pop","n":39},{"t":"score","n":[909,1001]}],"95":[{"t":"pop","n":24},{"t":"rainbows","n":2},{"t":"chain","n":11},{"t":"score","n":[143,172]}],"96":[{"t":"chain","n":10},{"t":"gems","n":3},{"t":"pop","n":23},{"t":"score","n":[135,166]}],"97":[{"t":"pop","n":18},{"t":"mixes","n":4},{"t":"chain","n":14},{"t":"score","n":[142,159]}],"98":[{"t":"chain","n":13},{"t":"blue","n":7},{"t":"pop","n":26},{"t":"score","n":[217,247]}],"99":[{"t":"pop","n":20},{"t":"gems","n":2},{"t":"chain","n":12},{"t":"score","n":[129,285]}],"100":[{"t":"chain","n":33},{"t":"blue","n":10},{"t":"pop","n":51},{"t":"score","n":[609,670]}],"101":[{"t":"pop","n":28},{"t":"rainbows","n":2},{"t":"chain","n":20},{"t":"score","n":[234,258]}],"102":[{"t":"chain","n":7},{"t":"gems","n":1},{"t":"pop","n":11},{"t":"score","n":[66,77]}],"103":[{"t":"pop","n":46},{"t":"mixes","n":12},{"t":"chain","n":33},{"t":"score","n":[579,637]}],"104":[{"t":"chain","n":14},{"t":"yellow","n":11},{"t":"pop","n":35},{"t":"score","n":[174,192]}],"105":[{"t":"pop","n":44},{"t":"gems","n":3},{"t":"chain","n":33},{"t":"score","n":[751,876]}],"106":[{"t":"chain","n":17},{"t":"gems","n":3},{"t":"pop","n":19},{"t":"score","n":[326,380]}],"107":[{"t":"pop","n":27},{"t":"yellow","n":8},{"t":"chain","n":20},{"t":"score","n":[596,1016]}],"108":[{"t":"chain","n":20},{"t":"rainbows","n":2},{"t":"pop","n":23},{"t":"score","n":[380,419]}],"109":[{"t":"chain","n":17},{"t":"gems","n":6},{"t":"pop","n":42},{"t":"score","n":[352,501]}],"110":[{"t":"pop","n":23},{"t":"mixes","n":4},{"t":"chain","n":12},{"t":"score","n":[181,256]}],"111":[{"t":"chain","n":33},{"t":"red","n":1},{"t":"pop","n":38},{"t":"score","n":[699,813]}],"112":[{"t":"pop","n":32},{"t":"gems","n":4},{"t":"chain","n":16},{"t":"score","n":[398,537]}],"113":[{"t":"chain","n":51},{"t":"red","n":18},{"t":"pop","n":53},{"t":"score","n":[1226,1349]}],"114":[{"t":"pop","n":36},{"t":"gems","n":6},{"t":"chain","n":17},{"t":"score","n":[370,427]}],"115":[{"t":"pop","n":28},{"t":"gems","n":2},{"t":"chain","n":17},{"t":"score","n":[453,557]}],"116":[{"t":"chain","n":32},{"t":"mixes","n":7},{"t":"pop","n":41},{"t":"score","n":[820,903]}],"117":[{"t":"pop","n":42},{"t":"blue","n":11},{"t":"chain","n":22},{"t":"score","n":[671,1065]}],"118":[{"t":"chain","n":37},{"t":"gems","n":1},{"t":"pop","n":43},{"t":"score","n":[922,1054]}],"119":[{"t":"chain","n":46},{"t":"blue","n":20},{"t":"pop","n":50},{"t":"score","n":[1140,1255]}],"120":[{"t":"pop","n":36},{"t":"rainbows","n":3},{"t":"chain","n":27},{"t":"score","n":[607,732]}],"121":[{"t":"chain","n":39},{"t":"gems","n":4},{"t":"pop","n":47},{"t":"score","n":[943,1038]}],"122":[{"t":"pop","n":52},{"t":"mixes","n":13},{"t":"chain","n":46},{"t":"score","n":[1127,1317]}],"123":[{"t":"chain","n":32},{"t":"yellow","n":8},{"t":"pop","n":42},{"t":"score","n":[831,915]}],"124":[{"t":"pop","n":27},{"t":"gems","n":2},{"t":"chain","n":16},{"t":"score","n":[424,1159]}],"125":[{"t":"pop","n":38},{"t":"yellow","n":10},{"t":"chain","n":20},{"t":"score","n":[407,533]}],"126":[{"t":"chain","n":19},{"t":"rainbows","n":2},{"t":"pop","n":34},{"t":"score","n":[690,760]}],"127":[{"t":"pop","n":42},{"t":"gems","n":5},{"t":"chain","n":22},{"t":"score","n":[461,519]}],"128":[{"t":"chain","n":51},{"t":"mixes","n":14},{"t":"pop","n":53},{"t":"score","n":[1235,1359]}],"129":[{"t":"chain","n":27},{"t":"red","n":11},{"t":"pop","n":42},{"t":"score","n":[436,480]}],"130":[{"t":"pop","n":46},{"t":"gems","n":3},{"t":"chain","n":30},{"t":"score","n":[756,1206]}],"131":[{"t":"pop","n":26},{"t":"gems","n":3},{"t":"chain","n":20},{"t":"score","n":[423,466]}],"132":[{"t":"pop","n":23},{"t":"red","n":3},{"t":"chain","n":13},{"t":"score","n":[146,312]}],"133":[{"t":"chain","n":13},{"t":"rainbows","n":3},{"t":"pop","n":24},{"t":"score","n":[133,147]}],"134":[{"t":"pop","n":28},{"t":"gems","n":3},{"t":"chain","n":21},{"t":"score","n":[242,267]}],"135":[{"t":"pop","n":32},{"t":"mixes","n":7},{"t":"chain","n":25},{"t":"score","n":[344,379]}],"136":[{"t":"pop","n":16},{"t":"blue","n":4},{"t":"chain","n":10},{"t":"score","n":[276,384]}],"137":[{"t":"chain","n":20},{"t":"gems","n":4},{"t":"pop","n":26},{"t":"score","n":[282,346]}],"138":[{"t":"pop","n":32},{"t":"blue","n":7},{"t":"chain","n":18},{"t":"score","n":[256,282]}],"139":[{"t":"pop","n":24},{"t":"gems","n":4},{"t":"chain","n":10},{"t":"score","n":[128,161]}],"140":[{"t":"pop","n":22},{"t":"gems","n":4},{"t":"chain","n":18},{"t":"score","n":[166,183]}],"141":[{"t":"chain","n":13},{"t":"mixes","n":4},{"t":"pop","n":24},{"t":"score","n":[193,213]}],"142":[{"t":"pop","n":30},{"t":"yellow","n":6},{"t":"chain","n":14},{"t":"score","n":[198,218]}],"143":[{"t":"pop","n":34},{"t":"gems","n":7},{"t":"chain","n":33},{"t":"score","n":[484,533]}],"144":[{"t":"pop","n":29},{"t":"yellow","n":7},{"t":"chain","n":16},{"t":"score","n":[233,257]}],"145":[{"t":"chain","n":15},{"t":"rainbows","n":4},{"t":"pop","n":25},{"t":"score","n":[160,226]}],"146":[{"t":"chain","n":28},{"t":"gems","n":7},{"t":"pop","n":35},{"t":"score","n":[419,499]}],"147":[{"t":"pop","n":37},{"t":"mixes","n":9},{"t":"chain","n":15},{"t":"score","n":[218,240]}],"148":[{"t":"pop","n":37},{"t":"red","n":5},{"t":"chain","n":28},{"t":"score","n":[421,568]}],"149":[{"t":"pop","n":17},{"t":"gems","n":4},{"t":"chain","n":11},{"t":"score","n":[83,92]}],"150":[{"t":"pop","n":43},{"t":"red","n":11},{"t":"chain","n":28},{"t":"score","n":[680,748]}],"151":[{"t":"pop","n":29},{"t":"portals","n":1},{"t":"chain","n":14},{"t":"score","n":[359,481]}],"152":[{"t":"pop","n":24},{"t":"blue","n":7},{"t":"chain","n":14},{"t":"score","n":[232,263]}],"153":[{"t":"chain","n":20},{"t":"portals","n":1},{"t":"pop","n":27},{"t":"score","n":[334,456]}],"154":[{"t":"chain","n":28},{"t":"gems","n":5},{"t":"pop","n":40},{"t":"score","n":[463,510]}],"155":[{"t":"pop","n":49},{"t":"portals","n":2},{"t":"chain","n":49},{"t":"score","n":[1094,1204]}],"156":[{"t":"chain","n":18},{"t":"yellow","n":10},{"t":"pop","n":32},{"t":"score","n":[388,427]}],"157":[{"t":"pop","n":51},{"t":"portals","n":3},{"t":"chain","n":51},{"t":"score","n":[1197,1317]}],"158":[{"t":"chain","n":29},{"t":"yellow","n":15},{"t":"pop","n":50},{"t":"score","n":[527,580]}],"159":[{"t":"pop","n":42},{"t":"portals","n":3},{"t":"chain","n":26},{"t":"score","n":[396,436]}],"160":[{"t":"chain","n":18},{"t":"gems","n":5},{"t":"pop","n":36},{"t":"score","n":[474,677]}],"161":[{"t":"pop","n":49},{"t":"portals","n":3},{"t":"chain","n":36},{"t":"score","n":[770,1032]}],"162":[{"t":"pop","n":44},{"t":"red","n":13},{"t":"chain","n":33},{"t":"score","n":[796,876]}],"163":[{"t":"chain","n":25},{"t":"portals","n":3},{"t":"pop","n":37},{"t":"score","n":[431,489]}],"164":[{"t":"chain","n":49},{"t":"red","n":7},{"t":"pop","n":51},{"t":"score","n":[1144,1259]}],"165":[{"t":"pop","n":47},{"t":"portals","n":3},{"t":"chain","n":19},{"t":"score","n":[634,935]}],"166":[{"t":"chain","n":26},{"t":"gems","n":6},{"t":"pop","n":50},{"t":"score","n":[560,616]}],"167":[{"t":"pop","n":44},{"t":"portals","n":3},{"t":"chain","n":21},{"t":"score","n":[594,654]}],"168":[{"t":"chain","n":43},{"t":"blue","n":8},{"t":"pop","n":49},{"t":"score","n":[1035,1139]}],"169":[{"t":"pop","n":52},{"t":"portals","n":4},{"t":"chain","n":48},{"t":"score","n":[1236,1370]}],"170":[{"t":"chain","n":40},{"t":"blue","n":13},{"t":"pop","n":56},{"t":"score","n":[860,947]}],"171":[{"t":"pop","n":47},{"t":"portals","n":4},{"t":"chain","n":32},{"t":"score","n":[723,878]}],"172":[{"t":"pop","n":54},{"t":"gems","n":7},{"t":"chain","n":47},{"t":"score","n":[1128,1241]}],"173":[{"t":"pop","n":50},{"t":"portals","n":4},{"t":"chain","n":29},{"t":"score","n":[558,614]}],"174":[{"t":"chain","n":26},{"t":"yellow","n":14},{"t":"pop","n":47},{"t":"score","n":[1437,1645]}],"175":[{"t":"pop","n":28},{"t":"portals","n":3},{"t":"chain","n":12},{"t":"score","n":[211,281]}],"176":[{"t":"chain","n":52},{"t":"yellow","n":16},{"t":"pop","n":59},{"t":"score","n":[1395,1535]}],"177":[{"t":"pop","n":55},{"t":"portals","n":5},{"t":"chain","n":51},{"t":"score","n":[1285,1414]}],"178":[{"t":"chain","n":22},{"t":"gems","n":7},{"t":"pop","n":41},{"t":"score","n":[514,640]}],"179":[{"t":"pop","n":65},{"t":"portals","n":5},{"t":"chain","n":57},{"t":"score","n":[1569,1727]}],"180":[{"t":"chain","n":50},{"t":"red","n":17},{"t":"pop","n":62},{"t":"score","n":[1666,1833]}],"181":[{"t":"pop","n":25},{"t":"gems","n":4},{"t":"chain","n":10},{"t":"score","n":[181,238]}],"182":[{"t":"chain","n":12},{"t":"yellow","n":5},{"t":"pop","n":21},{"t":"score","n":[137,166]}],"183":[{"t":"pop","n":32},{"t":"rainbows","n":3},{"t":"chain","n":14},{"t":"score","n":[251,310]}],"184":[{"t":"pop","n":35},{"t":"gems","n":4},{"t":"chain","n":15},{"t":"score","n":[262,356]}],"185":[{"t":"pop","n":48},{"t":"mixes","n":12},{"t":"chain","n":40},{"t":"score","n":[917,1135]}],"186":[{"t":"chain","n":15},{"t":"red","n":5},{"t":"pop","n":32},{"t":"score","n":[406,678]}],"187":[{"t":"pop","n":30},{"t":"gems","n":2},{"t":"chain","n":16},{"t":"score","n":[224,252]}],"188":[{"t":"pop","n":53},{"t":"red","n":20},{"t":"chain","n":27},{"t":"score","n":[663,730]}],"189":[{"t":"pop","n":48},{"t":"gems","n":8},{"t":"chain","n":23},{"t":"score","n":[445,490]}],"190":[{"t":"chain","n":25},{"t":"gems","n":4},{"t":"pop","n":42},{"t":"score","n":[460,507]}],"191":[{"t":"pop","n":54},{"t":"mixes","n":15},{"t":"chain","n":52},{"t":"score","n":[1301,1432]}],"192":[{"t":"pop","n":42},{"t":"blue","n":11},{"t":"chain","n":19},{"t":"score","n":[303,394]}],"193":[{"t":"pop","n":26},{"t":"gems","n":4},{"t":"chain","n":18},{"t":"score","n":[717,1219]}],"194":[{"t":"chain","n":57},{"t":"blue","n":18},{"t":"pop","n":57},{"t":"score","n":[1503,1654]}],"195":[{"t":"pop","n":42},{"t":"rainbows","n":3},{"t":"chain","n":21},{"t":"score","n":[430,538]}],"196":[{"t":"chain","n":14},{"t":"gems","n":3},{"t":"pop","n":32},{"t":"score","n":[229,252]}],"197":[{"t":"pop","n":50},{"t":"mixes","n":14},{"t":"chain","n":42},{"t":"score","n":[1189,1308]}],"198":[{"t":"chain","n":28},{"t":"yellow","n":15},{"t":"pop","n":56},{"t":"score","n":[1402,1543]}],"199":[{"t":"pop","n":41},{"t":"gems","n":3},{"t":"chain","n":20},{"t":"score","n":[481,566]}],"200":[{"t":"pop","n":56},{"t":"yellow","n":12},{"t":"chain","n":49},{"t":"score","n":[1249,1387]}],"201":[{"t":"pop","n":28},{"t":"rainbows","n":2},{"t":"chain","n":15},{"t":"score","n":[273,357]}],"202":[{"t":"chain","n":31},{"t":"gems","n":4},{"t":"pop","n":45},{"t":"score","n":[612,735]}],"203":[{"t":"pop","n":58},{"t":"mixes","n":7},{"t":"chain","n":25},{"t":"score","n":[690,759]}],"204":[{"t":"pop","n":51},{"t":"red","n":14},{"t":"chain","n":29},{"t":"score","n":[589,648]}],"205":[{"t":"pop","n":48},{"t":"gems","n":4},{"t":"chain","n":43},{"t":"score","n":[955,1051]}],"206":[{"t":"chain","n":54},{"t":"red","n":22},{"t":"pop","n":58},{"t":"score","n":[1504,1655]}],"207":[{"t":"pop","n":26},{"t":"rainbows","n":2},{"t":"chain","n":11},{"t":"score","n":[171,205]}],"208":[{"t":"pop","n":49},{"t":"gems","n":7},{"t":"chain","n":22},{"t":"score","n":[504,585]}],"209":[{"t":"pop","n":59},{"t":"mixes","n":18},{"t":"chain","n":23},{"t":"score","n":[776,854]}],"210":[{"t":"chain","n":20},{"t":"blue","n":11},{"t":"pop","n":42},{"t":"score","n":[818,1461]}],"211":[{"t":"chain","n":15},{"t":"gems","n":4},{"t":"pop","n":31},{"t":"score","n":[346,730]}],"212":[{"t":"pop","n":35},{"t":"red","n":12},{"t":"chain","n":15},{"t":"score","n":[535,589]}],"213":[{"t":"chain","n":15},{"t":"rainbows","n":3},{"t":"pop","n":38},{"t":"score","n":[657,831]}],"214":[{"t":"chain","n":36},{"t":"gems","n":9},{"t":"pop","n":50},{"t":"score","n":[705,776]}],"215":[{"t":"chain","n":41},{"t":"mixes","n":12},{"t":"pop","n":48},{"t":"score","n":[865,952]}],"216":[{"t":"pop","n":43},{"t":"blue","n":12},{"t":"chain","n":26},{"t":"score","n":[651,948]}],"217":[{"t":"chain","n":35},{"t":"gems","n":8},{"t":"pop","n":50},{"t":"score","n":[787,1092]}],"218":[{"t":"chain","n":53},{"t":"blue","n":11},{"t":"pop","n":55},{"t":"score","n":[1350,1486]}],"219":[{"t":"pop","n":49},{"t":"gems","n":8},{"t":"chain","n":18},{"t":"score","n":[389,428]}],"220":[{"t":"pop","n":39},{"t":"gems","n":6},{"t":"chain","n":23},{"t":"score","n":[464,515]}],"221":[{"t":"chain","n":16},{"t":"mixes","n":4},{"t":"pop","n":31},{"t":"score","n":[273,301]}],"222":[{"t":"chain","n":24},{"t":"yellow","n":12},{"t":"pop","n":52},{"t":"score","n":[565,622]}],"223":[{"t":"chain","n":46},{"t":"gems","n":5},{"t":"pop","n":53},{"t":"score","n":[1035,1139]}],"224":[{"t":"pop","n":50},{"t":"yellow","n":14},{"t":"chain","n":43},{"t":"score","n":[995,1095]}],"225":[{"t":"chain","n":20},{"t":"rainbows","n":3},{"t":"pop","n":46},{"t":"score","n":[684,851]}],"226":[{"t":"chain","n":22},{"t":"gems","n":5},{"t":"pop","n":47},{"t":"score","n":[434,478]}],"227":[{"t":"chain","n":15},{"t":"mixes","n":5},{"t":"pop","n":43},{"t":"score","n":[307,484]}],"228":[{"t":"pop","n":50},{"t":"red","n":18},{"t":"chain","n":28},{"t":"score","n":[697,767]}],"229":[{"t":"chain","n":35},{"t":"gems","n":9},{"t":"pop","n":50},{"t":"score","n":[804,1053]}],"230":[{"t":"chain","n":45},{"t":"red","n":15},{"t":"pop","n":55},{"t":"score","n":[1092,1381]}],"231":[{"t":"chain","n":43},{"t":"rainbows","n":4},{"t":"pop","n":50},{"t":"score","n":[1062,1169]}],"232":[{"t":"pop","n":49},{"t":"gems","n":3},{"t":"chain","n":26},{"t":"score","n":[1090,1199]}],"233":[{"t":"pop","n":63},{"t":"mixes","n":16},{"t":"chain","n":60},{"t":"score","n":[1668,1835]}],"234":[{"t":"chain","n":27},{"t":"blue","n":24},{"t":"pop","n":54},{"t":"score","n":[733,934]}],"235":[{"t":"chain","n":33},{"t":"gems","n":6},{"t":"pop","n":48},{"t":"score","n":[1046,1264]}],"236":[{"t":"pop","n":23},{"t":"blue","n":13},{"t":"chain","n":12},{"t":"score","n":[490,552]}],"237":[{"t":"chain","n":22},{"t":"rainbows","n":5},{"t":"pop","n":40},{"t":"score","n":[1032,1407]}],"238":[{"t":"chain","n":34},{"t":"gems","n":6},{"t":"pop","n":58},{"t":"score","n":[780,879]}],"239":[{"t":"pop","n":66},{"t":"mixes","n":20},{"t":"chain","n":61},{"t":"score","n":[1894,2084]}],"240":[{"t":"pop","n":69},{"t":"yellow","n":20},{"t":"chain","n":33},{"t":"score","n":[2075,2283]}],"241":[{"t":"pop","n":20},{"t":"gems","n":2},{"t":"chain","n":11},{"t":"score","n":[185,299]}],"242":[{"t":"pop","n":25},{"t":"blue","n":7},{"t":"chain","n":10},{"t":"score","n":[119,131]}],"243":[{"t":"chain","n":14},{"t":"locks","n":1},{"t":"pop","n":19},{"t":"score","n":[261,469]}],"244":[{"t":"chain","n":20},{"t":"gems","n":5},{"t":"pop","n":31},{"t":"score","n":[317,463]}],"245":[{"t":"pop","n":31},{"t":"locks","n":1},{"t":"chain","n":16},{"t":"score","n":[238,280]}],"246":[{"t":"chain","n":10},{"t":"yellow","n":9},{"t":"pop","n":33},{"t":"score","n":[288,391]}],"247":[{"t":"pop","n":25},{"t":"locks","n":4},{"t":"chain","n":7},{"t":"score","n":[158,202]}],"248":[{"t":"chain","n":31},{"t":"yellow","n":12},{"t":"pop","n":47},{"t":"score","n":[640,705]}],"249":[{"t":"pop","n":35},{"t":"locks","n":5},{"t":"chain","n":16},{"t":"score","n":[384,498]}],"250":[{"t":"chain","n":17},{"t":"gems","n":4},{"t":"pop","n":26},{"t":"score","n":[478,625]}],"251":[{"t":"pop","n":51},{"t":"locks","n":5},{"t":"chain","n":25},{"t":"score","n":[654,813]}],"252":[{"t":"pop","n":46},{"t":"red","n":10},{"t":"chain","n":21},{"t":"score","n":[369,406]}],"253":[{"t":"chain","n":40},{"t":"locks","n":9},{"t":"pop","n":47},{"t":"score","n":[879,968]}],"254":[{"t":"chain","n":23},{"t":"red","n":12},{"t":"pop","n":47},{"t":"score","n":[463,658]}],"255":[{"t":"pop","n":28},{"t":"locks","n":4},{"t":"chain","n":17},{"t":"score","n":[642,755]}],"256":[{"t":"chain","n":10},{"t":"gems","n":3},{"t":"pop","n":32},{"t":"score","n":[290,342]}],"257":[{"t":"pop","n":45},{"t":"locks","n":9},{"t":"chain","n":34},{"t":"score","n":[572,630]}],"258":[{"t":"chain","n":10},{"t":"blue","n":3},{"t":"pop","n":19},{"t":"score","n":[97,129]}],"259":[{"t":"pop","n":25},{"t":"locks","n":5},{"t":"chain","n":14},{"t":"score","n":[165,217]}],"260":[{"t":"chain","n":21},{"t":"blue","n":17},{"t":"pop","n":45},{"t":"score","n":[394,434]}],"261":[{"t":"pop","n":36},{"t":"locks","n":1},{"t":"chain","n":30},{"t":"score","n":[671,1173]}],"262":[{"t":"pop","n":42},{"t":"gems","n":6},{"t":"chain","n":26},{"t":"score","n":[536,621]}],"263":[{"t":"pop","n":59},{"t":"locks","n":12},{"t":"chain","n":51},{"t":"score","n":[1441,1605]}],"264":[{"t":"chain","n":19},{"t":"yellow","n":10},{"t":"pop","n":39},{"t":"score","n":[358,416]}],"265":[{"t":"pop","n":44},{"t":"locks","n":9},{"t":"chain","n":25},{"t":"score","n":[430,866]}],"266":[{"t":"chain","n":30},{"t":"yellow","n":18},{"t":"pop","n":60},{"t":"score","n":[845,930]}],"267":[{"t":"pop","n":54},{"t":"locks","n":8},{"t":"chain","n":25},{"t":"score","n":[919,1012]}],"268":[{"t":"chain","n":24},{"t":"gems","n":4},{"t":"pop","n":41},{"t":"score","n":[437,481]}],"269":[{"t":"pop","n":63},{"t":"locks","n":14},{"t":"chain","n":43},{"t":"score","n":[996,1096]}],"270":[{"t":"chain","n":27},{"t":"red","n":15},{"t":"pop","n":50},{"t":"score","n":[799,901]}],"271":[{"t":"chain","n":10},{"t":"gems","n":2},{"t":"pop","n":23},{"t":"score","n":[140,369]}],"272":[{"t":"pop","n":14},{"t":"yellow","n":5},{"t":"chain","n":7},{"t":"score","n":[144,236]}],"273":[{"t":"pop","n":18},{"t":"rainbows","n":1},{"t":"chain","n":7},{"t":"score","n":[120,133]}],"274":[{"t":"chain","n":32},{"t":"gems","n":4},{"t":"pop","n":47},{"t":"score","n":[702,773]}],"275":[{"t":"pop","n":52},{"t":"mixes","n":15},{"t":"chain","n":47},{"t":"score","n":[1210,1332]}],"276":[{"t":"chain","n":14},{"t":"red","n":16},{"t":"pop","n":34},{"t":"score","n":[244,271]}],"277":[{"t":"pop","n":47},{"t":"gems","n":7},{"t":"chain","n":19},{"t":"score","n":[874,962]}],"278":[{"t":"chain","n":27},{"t":"red","n":17},{"t":"pop","n":47},{"t":"score","n":[652,854]}],"279":[{"t":"pop","n":46},{"t":"gems","n":5},{"t":"chain","n":22},{"t":"score","n":[682,1334]}],"280":[{"t":"pop","n":28},{"t":"gems","n":5},{"t":"chain","n":17},{"t":"score","n":[476,626]}],"281":[{"t":"chain","n":25},{"t":"mixes","n":12},{"t":"pop","n":47},{"t":"score","n":[479,528]}],"282":[{"t":"pop","n":38},{"t":"blue","n":6},{"t":"chain","n":21},{"t":"score","n":[354,450]}],"283":[{"t":"pop","n":27},{"t":"gems","n":3},{"t":"chain","n":16},{"t":"score","n":[247,309]}],"284":[{"t":"chain","n":24},{"t":"blue","n":16},{"t":"pop","n":45},{"t":"score","n":[475,523]}],"285":[{"t":"pop","n":48},{"t":"rainbows","n":4},{"t":"chain","n":30},{"t":"score","n":[541,596]}],"286":[{"t":"chain","n":27},{"t":"gems","n":9},{"t":"pop","n":51},{"t":"score","n":[1111,1223]}],"287":[{"t":"pop","n":50},{"t":"mixes","n":13},{"t":"chain","n":32},{"t":"score","n":[580,638]}],"288":[{"t":"chain","n":20},{"t":"yellow","n":12},{"t":"pop","n":37},{"t":"score","n":[408,450]}],"289":[{"t":"chain","n":14},{"t":"gems","n":4},{"t":"pop","n":33},{"t":"score","n":[390,462]}],"290":[{"t":"pop","n":58},{"t":"yellow","n":13},{"t":"chain","n":29},{"t":"score","n":[765,842]}],"291":[{"t":"chain","n":48},{"t":"rainbows","n":4},{"t":"pop","n":56},{"t":"score","n":[1173,1291]}],"292":[{"t":"pop","n":52},{"t":"gems","n":6},{"t":"chain","n":42},{"t":"score","n":[1046,1178]}],"293":[{"t":"pop","n":61},{"t":"mixes","n":13},{"t":"chain","n":35},{"t":"score","n":[1039,1143]}],"294":[{"t":"chain","n":23},{"t":"red","n":14},{"t":"pop","n":41},{"t":"score","n":[604,858]}],"295":[{"t":"pop","n":55},{"t":"gems","n":8},{"t":"chain","n":46},{"t":"score","n":[1123,1236]}],"296":[{"t":"chain","n":38},{"t":"red","n":17},{"t":"pop","n":51},{"t":"score","n":[1050,1156]}],"297":[{"t":"pop","n":27},{"t":"rainbows","n":3},{"t":"chain","n":13},{"t":"score","n":[137,204]}],"298":[{"t":"chain","n":19},{"t":"gems","n":7},{"t":"pop","n":52},{"t":"score","n":[1150,1441]}],"299":[{"t":"pop","n":46},{"t":"mixes","n":11},{"t":"chain","n":14},{"t":"score","n":[502,553]}],"300":[{"t":"pop","n":65},{"t":"blue","n":13},{"t":"chain","n":53},{"t":"score","n":[1677,1845]}]}/*END*/;
 /* ---------- helpers: a different one in every level, one more each time a goal is met ---------- */
 const HELPERS = ['tap', 'bomb', 'rainbow', 'prism', 'pull', 'slow', 'melt', 'bolt', 'big'];
 const HELPER_ICON = { tap: '✨', bomb: '💣', rainbow: '🌈', prism: '🔮', pull: '🧲', slow: '🐢', melt: '🔥', bolt: '⚡', big: '🎯' };
@@ -226,7 +279,13 @@ function makeRound(cfg) {
   for (let i = 0; i < (cfg.portals || 0) && colourIdx.length > 1; i++) { plan[take()].twin = i; plan[take()].twin = i; }
   // still water: clustered islands; moving levels: spread out
   const centres = cfg.still ? Array.from({ length: 5 + Math.floor(rnd() * 3) }, () => ({ x: 50 + rnd() * (W - 100), y: 130 + rnd() * (H - 240) })) : null;
-  for (const p of plan) {
+  const LP = cfg.layout ? layoutPos(cfg, plan.length, rnd) : null;
+  if (LP) plan.forEach((p, i) => { const q = LP[i], sp = cfg.speed || 0;
+    bubbles.push({ x: q.x, y: q.y, vx: q.vx != null ? q.vx : q.lv || 0, vy: q.vy || 0, r: p.kind === RAINBOW ? 12 : 9 + rnd() * 2.5, kind: p.kind,
+      ice: p.ice || 0, iced: !!p.ice, paint: !!p.paint, magnet: !!p.magnet, alive: true, ph: rnd() * 6.28, flash: 0,
+      lock: !!p.lock, key: !!p.key, cham: !!p.cham, chT: rnd() * 1.6, twin: p.twin == null ? null : p.twin,
+      lane: q.lane == null ? null : q.lane, lv: q.lv || 0, orb: q.orb || null }); });
+  else for (const p of plan) {
     let x, y, tries = 0;
     do {
       if (centres) { const c = centres[Math.floor(rnd() * centres.length)], a = rnd() * 6.283, d = 6 + rnd() * 62;
@@ -292,8 +351,60 @@ function chapterBg(ci) {                          // the radial backdrop is draw
       g.globalAlpha = .22 + r() * .14; g.drawImage(sprite(col), x - rr, y - rr, rr * 2, rr * 2); }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
+  scenery(g, ci, c.width, c.height, scale);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = vg; g.fillRect(0, 0, c.width, c.height);   // soft vignette
   return (bgCache[ci] = c);
+}
+/* every world has its own skyline, painted once into the cached backdrop: quiet silhouettes that never compete with the bubbles */
+function scenery(g, ci, w, h, u) {
+  const col = WORLD_LOOK[ci % WORLD_LOOK.length][0], r = mulberry32(700 + ci);
+  const far = al(shade(col, -.35), .2), near = al(shade(col, -.55), .5), line = al(shade(col, .2), .16);
+  const poly = (pts, fill) => { g.fillStyle = fill; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fill(); };
+  const hills = (base, amp, n, fill, ph) => { g.fillStyle = fill; g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += 8 * u) g.lineTo(x, base - Math.abs(Math.sin(x / w * n * 3.1416 + ph)) * amp); g.lineTo(w, h); g.closePath(); g.fill(); };
+  const disc = (x, y, rad, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill(); };
+  const ringS = (x, y, rad, lw, st) => { g.strokeStyle = st; g.lineWidth = lw; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.stroke(); };
+  const B = h - 40 * u;                                 // the ground line sits under the play field
+  switch (ci) {
+    case 0: disc(w * .78, h * .2, 46 * u, al(shade(col, .5), .1)); disc(w * .78, h * .2, 30 * u, al(shade(col, .7), .12));        // moon over rolling hills
+      hills(B - 30 * u, 46 * u, 2.2, far, .4); hills(B, 34 * u, 3.1, near, 1.7); break;
+    case 1: for (let i = 0; i < 7; i++) { const x = (i + .5) / 7 * w + (r() - .5) * 20 * u, s = (.7 + r() * .7) * u, f = i % 2 ? near : far;   // lab flasks on a bench
+        disc(x, B - 30 * s, 26 * s, f); g.fillStyle = f; g.fillRect(x - 7 * s, B - 86 * s, 14 * s, 40 * s); g.fillRect(x - 11 * s, B - 90 * s, 22 * s, 6 * s); }
+      g.fillStyle = near; g.fillRect(0, B - 6 * u, w, h); break;
+    case 2: for (let i = 0; i < 9; i++) { const x = r() * w, s = (60 + r() * 90) * u; poly([[x - s * .55, B + 10 * u], [x, B - s], [x + s * .55, B + 10 * u]], i % 2 ? far : near);   // ice peaks
+        poly([[x - s * .16, B - s * .7], [x, B - s], [x + s * .12, B - s * .74], [x, B - s * .62]], line); }
+      g.fillStyle = near; g.fillRect(0, B, w, h); break;
+    case 3: for (let x = 0; x < w; x += (22 + r() * 26) * u) { const len = (30 + r() * 110) * u, wd = (12 + r() * 12) * u;      // paint running down from the top
+        g.fillStyle = al(['#ff6fa3', '#ffb35c', '#7ad8ff', '#b46bff'][Math.floor(r() * 4)], .1); g.fillRect(x, 0, wd, len); disc(x + wd / 2, len, wd / 2, g.fillStyle); }
+      hills(B + 6 * u, 16 * u, 5, near, 0); break;
+    case 4: for (let i = 0; i < 16; i++) { const x = r() * w, s = (50 + r() * 100) * u, f = i % 3 ? near : far;                 // a dark forest
+        g.fillStyle = f; g.fillRect(x - 3 * u, B - s * .3, 6 * u, s * .3 + 10 * u);
+        poly([[x - s * .3, B - s * .25], [x, B - s], [x + s * .3, B - s * .25]], f); poly([[x - s * .22, B - s * .55], [x, B - s * 1.15], [x + s * .22, B - s * .55]], f); }
+      g.fillStyle = near; g.fillRect(0, B, w, h); break;
+    case 5: for (let i = 0; i < 6; i++) { const x = r() * w, y = B - r() * 60 * u, R = (34 + r() * 46) * u, f = i % 2 ? near : far, teeth = 10;   // gears
+        g.fillStyle = f; g.beginPath(); for (let k = 0; k < teeth * 2; k++) { const a = k * 3.1416 / teeth, rad = k % 2 ? R : R * .82; g.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); } g.closePath(); g.fill();
+        g.globalCompositeOperation = 'destination-out'; disc(x, y, R * .3, 'rgba(0,0,0,.6)'); g.globalCompositeOperation = 'source-over'; }
+      g.fillStyle = near; g.fillRect(0, B, w, h); break;
+    case 6: for (let i = 0; i < 7; i++) { g.strokeStyle = i % 2 ? line : al(shade(col, -.2), .22); g.lineWidth = (2 + i * .5) * u; g.beginPath();      // calm water lines
+        const y = h * .55 + i * 44 * u; for (let x = 0; x <= w; x += 8 * u) g.lineTo(x, y + Math.sin(x / (40 * u) + i * 1.3) * (4 + i) * u); g.stroke(); }
+      for (let i = 0; i < 7; i++) { const x = r() * w, y = h * .62 + r() * h * .34; g.save(); g.translate(x, y); g.scale(1, .4); disc(0, 0, (16 + r() * 16) * u, far); g.restore(); } break;
+    case 7: for (let i = 0; i < 3; i++) { const x = [w * .18, w * .8, w * .5][i], y = [h * .24, h * .5, h * .86][i];                // portals: nested swirls
+        for (let k = 1; k <= 5; k++) ringS(x, y, k * 17 * u, (6 - k) * u, al(shade(col, k * .08), .05 + k * .022)); } break;
+    case 8: for (let i = 0; i < 12; i++) { const side = i % 2, x = side ? w : 0, y = r() * h, len = (70 + r() * 110) * u, a = (side ? 3.1416 : 0) + (r() - .5) * 1.4;   // jungle leaves from both edges
+        g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = i % 3 ? near : far; g.beginPath(); g.ellipse(len * .5, 0, len * .5, len * .17, 0, 0, 6.283); g.fill();
+        g.strokeStyle = line; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(0, 0); g.lineTo(len, 0); g.stroke(); g.restore(); } break;
+    case 9: for (let i = 0; i < 9; i++) { g.strokeStyle = i % 2 ? line : al(shade(col, -.1), .2); g.lineWidth = (1.5 + r() * 2) * u; g.beginPath();     // wind streaks and a low sea
+        const y = h * (.12 + i * .085), x0 = r() * w * .5, len = w * (.3 + r() * .5); g.moveTo(x0, y); g.bezierCurveTo(x0 + len * .3, y - 26 * u, x0 + len * .7, y + 26 * u, x0 + len, y - 6 * u); g.stroke(); }
+      hills(B + 4 * u, 14 * u, 7, far, .8); hills(B + 14 * u, 12 * u, 9, near, 2.2); break;
+    case 10: for (let i = 0; i < 6; i++) { const x = (i + .5) / 6 * w + (r() - .5) * 26 * u, tw = (30 + r() * 20) * u, th = (90 + r() * 120) * u, f = i % 2 ? near : far;   // castle towers
+        g.fillStyle = f; g.fillRect(x - tw / 2, B - th, tw, th + 10 * u); for (let k = 0; k < 3; k++) g.fillRect(x - tw / 2 - 3 * u + k * (tw + 6 * u) / 3 + 1 * u, B - th - 10 * u, (tw + 6 * u) / 3 - 4 * u, 12 * u);
+        g.fillStyle = al('#ffd98a', .16); g.fillRect(x - 4 * u, B - th * .7, 8 * u, 14 * u); }
+      g.fillStyle = near; g.fillRect(0, B, w, h); break;
+    default: for (let i = 0; i < 12; i++) { const x = r() * w, s = (50 + r() * 120) * u, lean = (r() - .5) * .5 * s, f = i % 2 ? near : far;          // crystal shards
+        poly([[x - s * .16, B + 10 * u], [x - s * .2 + lean, B - s * .6], [x + lean, B - s], [x + s * .2 + lean, B - s * .55], [x + s * .16, B + 10 * u]], f);
+        poly([[x + lean, B - s], [x + s * .2 + lean, B - s * .55], [x + s * .02 + lean, B - s * .5]], al(['#ff7ad9', '#7ad8ff', '#ffe27a'][i % 3], .1)); }
+      g.fillStyle = near; g.fillRect(0, B, w, h);
+  }
 }
 function resize() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -318,7 +429,7 @@ function shade(hex, k) {                          // k > 0 lightens, k < 0 darke
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
-const SPR = 96, SPR_R = 40;                       // sprite size and the ball radius inside it
+const SPR = 96, SPR_R = 40, VIS = 1.12;        // VIS: bubbles are drawn 12% bigger than the size rings test against                       // sprite size and the ball radius inside it
 function makeSprite(key, paint) {
   if (sprites[key]) return sprites[key];
   const c = document.createElement('canvas'); c.width = c.height = SPR; const g = c.getContext('2d'); paint(g, SPR / 2, SPR / 2, SPR_R);
@@ -330,12 +441,59 @@ function gloss(g, x, y, r) {                      // the highlight that makes a 
   g.fillStyle = hg; g.beginPath(); g.ellipse(x - r * .3, y - r * .38, r * .55, r * .42, -.5, 0, 6.283); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = r * .08; g.beginPath(); g.arc(x, y, r * .86, .35, 1.9); g.stroke();   // rim light
 }
-function ballSprite(color) {
+/* bubble styles: unlocked with stars, chosen in the Trophies screen. Only the colour balls change; rainbows, gems and the rest keep their look */
+const SKINS = [['glass', 0], ['jelly', 30], ['neon', 100], ['pearl', 220], ['swirl', 400]];
+let SKIN = 'glass';
+function skinOk(id) { const k = SKINS.find(x => x[0] === id); return !!k && totalStars() >= k[1]; }
+function setSkin(id) { SKIN = id; store.set('skin', id); for (const k in pxCache) delete pxCache[k]; }
+function ballSprite(color, skin) {
+  skin = skin || SKIN;
+  if (skin !== 'glass') return makeSprite('ball' + skin + color, (g, x, y, r) => skinPaint(skin, g, x, y, r, color));
   return makeSprite('ball' + color, (g, x, y, r) => {
     const bg = g.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r);
-    bg.addColorStop(0, shade(color, .55)); bg.addColorStop(.5, color); bg.addColorStop(1, shade(color, -.38));
-    g.fillStyle = bg; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); gloss(g, x, y, r);
+    bg.addColorStop(0, shade(color, .62)); bg.addColorStop(.42, color); bg.addColorStop(.82, shade(color, -.28)); bg.addColorStop(1, shade(color, -.5));
+    g.fillStyle = bg; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+    const rl = g.createRadialGradient(x + r * .1, y + r * .95, 0, x + r * .1, y + r * .95, r * .75);   // light bouncing back up from below
+    rl.addColorStop(0, shade(color, .5)); rl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); g.beginPath(); g.arc(x, y, r * .97, 0, 6.283); g.clip(); g.globalAlpha = .55; g.fillStyle = rl; g.fillRect(x - r, y, r * 2, r); g.restore();
+    g.strokeStyle = 'rgba(10,6,30,.32)'; g.lineWidth = r * .07; g.beginPath(); g.arc(x, y, r * .965, 0, 6.283); g.stroke();
+    gloss(g, x, y, r);
+    g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(x - r * .42, y - r * .5, r * .13, r * .09, -.6, 0, 6.283); g.fill();   // candy window glint
+    g.globalAlpha = .7; g.beginPath(); g.arc(x - r * .16, y - r * .66, r * .05, 0, 6.283); g.fill(); g.globalAlpha = 1;
   });
+}
+const al = (c, a) => c[0] === '#' ? c + Math.round(a * 255).toString(16).padStart(2, '0') : c.replace('rgb(', 'rgba(').replace(')', `,${a})`);   // a colour with alpha
+function skinPaint(skin, g, x, y, r, color) {
+  const disc = (rad, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill(); };
+  if (skin === 'jelly') {                           // see-through jelly with a darker core and tiny air bubbles
+    const bg = g.createRadialGradient(x - r * .2, y - r * .3, r * .1, x, y, r);
+    bg.addColorStop(0, al(shade(color, .5), 0.87)); bg.addColorStop(.6, color + 'cc'); bg.addColorStop(1, al(shade(color, -.35), 0.94)); disc(r, bg);
+    const core = g.createRadialGradient(x + r * .1, y + r * .2, 0, x + r * .1, y + r * .2, r * .6); core.addColorStop(0, al(shade(color, -.3), 0.67)); core.addColorStop(1, al(shade(color, -.3), 0.00)); disc(r, core);
+    g.strokeStyle = al(shade(color, .55), 0.80); g.lineWidth = r * .1; g.beginPath(); g.arc(x, y, r * .93, 0, 6.283); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.55)'; for (const [a, b, c] of [[.28, .3, .1], [.42, .05, .06], [-.1, .45, .05]]) { g.beginPath(); g.arc(x + r * a, y + r * b, r * c, 0, 6.283); g.fill(); }
+    const hg = g.createLinearGradient(0, y - r, 0, y - r * .1); hg.addColorStop(0, 'rgba(255,255,255,.85)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = hg; g.beginPath(); g.ellipse(x - r * .12, y - r * .5, r * .62, r * .36, -.25, 0, 6.283); g.fill();
+  } else if (skin === 'neon') {                     // arcade tube light: a dark core and a glowing rim
+    disc(r * .98, shade(color, -.78));
+    const ig = g.createRadialGradient(x, y, r * .2, x, y, r); ig.addColorStop(0, color + '00'); ig.addColorStop(.75, color + '55'); ig.addColorStop(1, color + 'cc'); disc(r * .98, ig);
+    g.save(); g.shadowColor = color; g.shadowBlur = r * .5; g.strokeStyle = shade(color, .25); g.lineWidth = r * .17; g.beginPath(); g.arc(x, y, r * .86, 0, 6.283); g.stroke(); g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = r * .05; g.beginPath(); g.arc(x, y, r * .86, 3.6, 5.2); g.stroke();
+    g.fillStyle = color; g.globalAlpha = .9; g.beginPath(); g.arc(x, y, r * .2, 0, 6.283); g.fill(); g.globalAlpha = 1;
+  } else if (skin === 'pearl') {                    // satin pearl with a soft rainbow sheen
+    const bg = g.createRadialGradient(x - r * .3, y - r * .35, r * .05, x, y, r);
+    bg.addColorStop(0, '#ffffff'); bg.addColorStop(.35, shade(color, .55)); bg.addColorStop(.85, color); bg.addColorStop(1, shade(color, -.35)); disc(r, bg);
+    if (g.createConicGradient) { const cg = g.createConicGradient(.8, x, y); ['#ff9ad6', '#9ae8ff', '#fff59a', '#b9a0ff', '#ff9ad6'].forEach((c, i) => cg.addColorStop(i / 4, c));
+      g.globalAlpha = .28; disc(r * .96, cg); g.globalAlpha = 1; }
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = r * .05; g.beginPath(); g.arc(x, y, r * .9, 3.4, 5.6); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(x - r * .35, y - r * .42, r * .26, r * .14, -.6, 0, 6.283); g.fill();
+  } else if (skin === 'swirl') {                    // peppermint candy: white stripes swirling round
+    const bg = g.createRadialGradient(x - r * .3, y - r * .35, r * .05, x, y, r); bg.addColorStop(0, shade(color, .45)); bg.addColorStop(1, shade(color, -.25)); disc(r, bg);
+    g.save(); g.beginPath(); g.arc(x, y, r * .95, 0, 6.283); g.clip(); g.fillStyle = 'rgba(255,255,255,.78)';
+    for (let i = 0; i < 5; i++) { const a0 = i * 1.2566; g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k <= 12; k++) { const a = a0 + k * .14, rad = r * k / 12; g.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); }
+      for (let k = 12; k >= 0; k--) { const a = a0 + .45 + k * .14, rad = r * k / 12; g.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); } g.fill(); }
+    g.restore(); g.strokeStyle = 'rgba(10,6,30,.28)'; g.lineWidth = r * .07; g.beginPath(); g.arc(x, y, r * .965, 0, 6.283); g.stroke(); gloss(g, x, y, r);
+  }
 }
 function gemSprite(color) {
   return makeSprite('gem' + color, (g, x, y, r) => {
@@ -372,6 +530,9 @@ function pxSprite(kind, rpx) {
     const hg = g.createRadialGradient(m, m, rpx * .6, m, m, m); hg.addColorStop(0, COLORS[kind] + '55'); hg.addColorStop(1, COLORS[kind] + '00');
     g.fillStyle = hg; g.fillRect(0, 0, D, D);
   }
+  { const sy = m + rpx * (PARENTS[kind] ? .95 : .62), sg = g.createRadialGradient(m, sy, 0, m, sy, rpx * .95);   // contact shadow
+    sg.addColorStop(0, 'rgba(4,2,16,.5)'); sg.addColorStop(1, 'rgba(4,2,16,0)'); g.fillStyle = sg;
+    g.save(); g.translate(m, sy); g.scale(1, .42); g.translate(-m, -sy); g.beginPath(); g.arc(m, sy, rpx * .95, 0, 6.283); g.fill(); g.restore(); }
   const art = kind === SHADOW ? shadowSprite() : PARENTS[kind] ? gemSprite(COLORS[kind]) : ballSprite(COLORS[kind]);
   const r = PARENTS[kind] ? rpx * 1.3 : rpx, d = r * SPR / SPR_R; g.drawImage(art, m - d / 2, m - d / 2, d, d);
   return (pxCache[key] = c);
@@ -680,24 +841,41 @@ const S = {
   streak: store.get('streak', 0), best: store.get('bestStreak', 0), lastDaily: store.get('lastDaily', 0),
   freezes: store.get('freezes', 0), daily: store.get('dailyResult', null), seenTeach: store.get('seenTeach', {}),
   tutorialDone: store.get('tutorialDone', false), winStreak: store.get('winStreak', 0), fails: store.get('fails', {}), skipped: store.get('skipped', {}), seen: store.get('seenTypes', {}),
-  vault: store.get('vault', null)
+  vault: store.get('vault', null),
+  stats: Object.assign({ pops: 0, rainbows: 0, helpers: 0, bestChain: 0, flows: 0 }, store.get('stats', {})),
+  trophies: store.get('trophies', null), skinsSeen: store.get('skinsSeen', { glass: 1 }),
+  epoch: store.get('epoch', 0), review: store.get('review', { n: 0, last: 0 }), askedRemind: store.get('askedRemind', false)
 };
 function saveState() {
   store.set('stars', S.stars); store.set('flowBest', S.flowBest); store.set('streak', S.streak); store.set('bestStreak', S.best);
   store.set('seenTypes', S.seen); store.set('lastDaily', S.lastDaily); store.set('freezes', S.freezes); store.set('dailyResult', S.daily); store.set('seenTeach', S.seenTeach);
   store.set('tutorialDone', S.tutorialDone); store.set('winStreak', S.winStreak); store.set('fails', S.fails); store.set('skipped', S.skipped);
   if (S.vault && !Vt.preview) store.set('vault', S.vault);
+  store.set('stats', S.stats); if (S.trophies) store.set('trophies', S.trophies); store.set('skinsSeen', S.skinsSeen);
+  store.set('epoch', S.epoch); store.set('review', S.review); store.set('askedRemind', S.askedRemind);
+  cloudPush();
 }
+{ const sk = store.get('skin', 'glass'); SKIN = skinOk(sk) ? sk : 'glass'; }     // a style stays only while its stars are still there (e.g. after a reset)
 
 /* ---------- input ---------- */
 cv.addEventListener('pointerdown', e => {
   audioOn(); startMusic(); if (!G || G.over || G.paused || (G.tapsLeft <= 0 && !hasHelper(G)) || G.cfg.mode === 'attract') return;
   if (G.cfg.mode === 'trial') { Vt.down(e); return; }
   if (G.busy && (G.cfg.mode !== 'flow' || G.t - (G.lastTap || 0) < 0.35)) return;   // endless: tap again mid-chain
-  G.lastTap = G.t;
-  const r = cv.getBoundingClientRect(), kx = cv.width / r.width, ky = cv.height / r.height;
-  tapAt(((e.clientX - r.left) * kx - offX) / scale, ((e.clientY - r.top) * ky - offY) / scale);
+  const p = fieldXY(e);
+  if (G.cfg.mode === 'flow') { G.lastTap = G.t; tapAt(p.x, p.y); return; }            // endless stays instant
+  G.aim = { x: p.x, y: p.y, id: e.pointerId, t0: G.t }; try { cv.setPointerCapture(e.pointerId); } catch (er) {}
 });
+function fieldXY(e) { const r = cv.getBoundingClientRect(), kx = cv.width / r.width, ky = cv.height / r.height;
+  return { x: Math.max(0, Math.min(W, ((e.clientX - r.left) * kx - offX) / scale)), y: Math.max(0, Math.min(H, ((e.clientY - r.top) * ky - offY) / scale)) }; }
+cv.addEventListener('pointermove', e => { if (G && G.aim && G.aim.id === e.pointerId) { const p = fieldXY(e); G.aim.x = p.x; G.aim.y = p.y; } });
+cv.addEventListener('pointerup', e => {
+  if (!G || !G.aim || G.aim.id !== e.pointerId) return; const a = G.aim; G.aim = null;
+  if (G.over || G.paused || G.busy) return; G.lastTap = G.t;
+  if (G.t - a.t0 > .25 && !S.seen.aim) { S.seen.aim = 1; saveState(); }
+  tapAt(a.x, a.y);
+});
+cv.addEventListener('pointercancel', () => { if (G) G.aim = null; });
 /* a tap: on a helper bubble it fires the helper for free, anywhere else it spends a spark */
 function placeTap(g, x, y) {
   const h = g.bubbles.find(b => b.alive && b.pw && (b.x - x) ** 2 + (b.y - y) ** 2 < (b.r + 18) ** 2);
@@ -714,6 +892,21 @@ function tapAt(x, y) {
   if (G.cfg.level === 1 && !S.tutorialDone) { S.tutorialDone = true; saveState(); }
   if (k === 'tap') { thump(); buzz(12); }
   hint(false); updHud();
+}
+function drawAim(g) {
+  const a = g.aim, helper = g.bubbles.find(b => b.alive && b.pw && (b.x - a.x) ** 2 + (b.y - a.y) ** 2 < (b.r + 18) ** 2);
+  const R = helper ? helper.r + 8 : RING.spark * (g.bigSpark && g.tapLog.length === 0 ? 1.4 : 1) * (g.bigNext ? 2.4 : 1), k = Math.min(1, (g.t - a.t0 - .12) * 6);
+  cx.save(); cx.globalAlpha = .9 * k; cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.setLineDash([6, 6]); cx.lineDashOffset = -g.t * 30;
+  cx.beginPath(); cx.arc(a.x, a.y, R, 0, 6.283); cx.stroke(); cx.setLineDash([]);
+  cx.globalAlpha = .1 * k; cx.fillStyle = '#fff'; cx.fill();
+  if (!helper) for (const b of g.bubbles) {            // what the spark will reach, and how far each of those will throw its own ring
+    if (!b.alive || b.pw || b.kind === SHADOW) continue; const dd = (b.x - a.x) ** 2 + (b.y - a.y) ** 2, rr = R + b.r; if (dd >= rr * rr) continue;
+    const blocked = (b.lock && !g.unlocked) || b.ice > 0;
+    cx.globalAlpha = (blocked ? .45 : 1) * k; cx.strokeStyle = '#fff'; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(b.x, b.y, b.r * VIS + 3, 0, 6.283); cx.stroke();
+    if (blocked) continue;
+    cx.globalAlpha = .32 * k; cx.strokeStyle = b.kind === RAINBOW ? '#fff' : COLORS[b.kind]; cx.lineWidth = 1.5;
+    cx.beginPath(); cx.arc(b.x, b.y, b.kind === RAINBOW ? RING.rainbow : RING.color, 0, 6.283); cx.stroke(); }
+  cx.restore();
 }
 function freeSpot(g, rng, rad) {
   let best = null, bd = -1;
@@ -744,6 +937,7 @@ function applyHelper(g, id) {
 }
 function fireHelper(g, b) {
   b.alive = false; g.busy = true; g.chain = 0; g.cur = { pops: [], chain: 0 }; const id = b.pw, ui = g.cfg.mode !== 'sim';
+  if (ui && g.cfg.mode !== 'trial') S.stats.helpers++;
   const live = g.bubbles.filter(o => o.alive && !o.pw && o.kind !== SHADOW);
   if (id === 'bomb') g.rings.push({ id: ++ringSeq, x: b.x, y: b.y, kind: 'spark', R: RING.bomb, t: 0, depth: 0, hit: new Set(), big: true });
   else if (id === 'prism') { const cnt = {}; for (const o of live) if (isColour(o.kind)) cnt[o.kind] = (cnt[o.kind] || 0) + 1;
@@ -763,6 +957,11 @@ function burst(x, y, col, n, spd) {
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = spd * (.3 + Math.random());
     G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .55 + Math.random() * .4, t: 0, col: col || COLORS[i % 3], streak: i % 3 === 0 }); }
 }
+function droplets(x, y, col, n) {                 // heavy drops of colour that arc up and fall: the "splash" of a pop
+  if (SET.calm || G.parts.length > 420) return;
+  for (let i = 0; i < n; i++) { const a = -1.571 + (Math.random() - .5) * 2.6, s = 70 + Math.random() * 110;
+    G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .6 + Math.random() * .35, t: 0, col, drop: 1.6 + Math.random() * 1.8, g: 520 }); }
+}
 function pop(b, depth) {
   b.alive = false;
   if (G.over && G.cfg.mode === 'flow') return;     // the run is over: rings may finish, the score is final
@@ -772,7 +971,8 @@ function pop(b, depth) {
     if (G.shadowPops === 1 && G.cfg.mode !== 'attract') toast(t('t_shadow'), '#9d8cff');
     updHud(true); return;
   }
-  G.popped++; G.chain++; G.cur.chain = G.chain; G.byKind[b.kind]++; if (b.kind >= 4 && b.kind <= 6) G.gems++; if (b.iced) G.iceBroken++;
+  G.popped++; G.chain++; G.cur.chain = G.chain; G.byKind[b.kind]++;
+  if (G.cfg.mode === 'level' || G.cfg.mode === 'daily' || G.cfg.mode === 'flow') { const st = S.stats; st.pops++; if (b.kind === RAINBOW) st.rainbows++; if (G.chain > st.bestChain) st.bestChain = G.chain; } if (b.kind >= 4 && b.kind <= 6) G.gems++; if (b.iced) G.iceBroken++;
   if (b.lock) G.locksPopped++;
   if (b.key && !G.unlocked) { G.unlocked = true;
     for (const o of G.bubbles) if (o.alive && o.lock) { o.flash = .5; if (G.cfg.mode !== 'sim') burst(o.x, o.y, '#ffd23f', 6, 70); }
@@ -788,11 +988,13 @@ function pop(b, depth) {
   }
   if (b.magnet) { G.magnets.push({ x: b.x, y: b.y, t: 0 }); magnetSound(); }
   burst(b.x, b.y, b.kind === RAINBOW ? null : COLORS[b.kind], b.kind === RAINBOW ? 22 : 10, 120);
+  if (G.cfg.mode !== 'sim') droplets(b.x, b.y, b.kind === RAINBOW ? COLORS[G.popped % 3] : COLORS[b.kind], b.kind === RAINBOW ? 8 : 3);
   G.parts.push({ x: b.x, y: b.y, vx: 0, vy: 0, t: 0, life: .18, flash: b.r, col: b.kind === RAINBOW ? '#ffffff' : COLORS[b.kind] });
   G.heatCol = b.kind === RAINBOW ? '#ffffff' : COLORS[b.kind];
   if (!SET.calm && (b.kind === RAINBOW || [10, 20, 30, 45].includes(G.chain))) { (G.waves || (G.waves = [])).push({ x: b.x, y: b.y, t: 0, col: G.heatCol, max: b.kind === RAINBOW ? 230 : 150 + Math.min(G.chain, 45) * 3 }); G.shake = Math.max(G.shake, b.kind === RAINBOW ? 7 : 3 + G.chain / 10); }
   if (G.chain >= 3) (G.floats || (G.floats = [])).push({ x: b.x, y: b.y - 6, t: 0, n: G.chain, col: b.kind === RAINBOW ? '#ffffff' : COLORS[b.kind] });
   if (b.kind === RAINBOW && !SET.calm) G.flashT = .22;
+  if (b.kind === RAINBOW || [10, 20, 30, 45].includes(G.chain)) G.zoom = Math.max(G.zoom || 0, b.kind === RAINBOW ? .045 : .02 + Math.min(G.chain, 45) / 1500);
   note(G.chain - 1, b.kind === RAINBOW, b.kind);
   if (b.kind === RAINBOW) { if (!SET.calm) G.shake = Math.max(G.shake, 7); buzz(25); } else buzz(6);
   if (G.cfg.mode !== 'attract') {
@@ -842,9 +1044,13 @@ function step(dt) {
     if (wind) { const dx = b.x - W / 2, dy = b.y - H * .52, dd = Math.hypot(dx, dy) + 1, w = wind * 55 * d;
       b.vx += (-dy / dd - dx / dd * .25) * w; b.vy += (dx / dd - dy / dd * .25) * w; }
     if (g.cfg.still) { b.vx *= Math.pow(.02, d); b.vy *= Math.pow(.02, d); }     // still water: anything pushed settles again
+    else if (b.lane != null) { const k = Math.min(1, d * 2.5); b.vx += ((b.vx < 0 ? -1 : 1) * Math.abs(b.lv) - b.vx) * k; b.vy += ((b.lane - b.y) * 2 - b.vy) * k; }
+    else if (b.orb) { const dx = b.x - W / 2, dy = b.y - 330, dd = Math.hypot(dx, dy) + .01, o = b.orb, k = Math.min(1, d * 3), pull = (o.R - dd) * 1.5;
+      b.vx += ((-dy / dd) * o.w * o.R + dx / dd * pull - b.vx) * k; b.vy += ((dx / dd) * o.w * o.R + dy / dd * pull - b.vy) * k; }
     const v = Math.hypot(b.vx, b.vy); if (v > vmax) { b.vx *= vmax / v; b.vy *= vmax / v; }
     b.x += b.vx * dm; b.y += b.vy * dm; b.ph += d * 2; if (b.flash > 0) b.flash -= d;
-    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); } if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx); }
+    if (b.lane != null && !g.cfg.still) { if (b.x < -b.r) b.x = W + b.r; else if (b.x > W + b.r) b.x = -b.r; }      // rows run like conveyor belts
+    else { if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); } if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx); } }
     if (b.y < 70 + b.r) { b.y = 70 + b.r; b.vy = Math.abs(b.vy); } if (b.y > H - 40 - b.r) { b.y = H - 40 - b.r; b.vy = -Math.abs(b.vy); }
   }
   // colour mixing: two primary rings that truly cross bloom into a mixed ring (each ring mixes once)
@@ -880,19 +1086,26 @@ function step(dt) {
     }
   }
   g.rings = g.rings.filter(r => r.t < T_RING);
-  for (const p of g.parts) { p.t += d; p.x += p.vx * d; p.y += p.vy * d; p.vx *= .96; p.vy *= .96; }
+  for (const p of g.parts) { p.t += d; p.x += p.vx * d; p.y += p.vy * d; if (p.g) { p.vy += p.g * d; p.vx *= .99; } else { p.vx *= .96; p.vy *= .96; } }
   g.parts = g.parts.filter(p => p.t < p.life);
-  g.shake *= Math.pow(0.02, dt);
+  g.shake *= Math.pow(0.02, dt); if (g.zoom) g.zoom = g.zoom < .002 ? 0 : g.zoom * Math.pow(.004, dt);
   if (g.busy && g.cfg.helper) grantHelpers(g);
   if (g.busy && g.rings.length === 0 && g.magnets.length === 0 && !g.delayed.length) {      // tap resolved
     g.busy = false;
     if (flow) { hint(false); return; }
     if (g.cfg.mode === 'trial') { Vt.resolved(g); return; }
     const left = remainingColour(g), helperLeft = hasHelper(g);
-    if (left === 0 || (g.tapsLeft === 0 && !helperLeft)) { g.over = true; if (g.cfg.mode !== 'sim') setTimeout(finish, 650); }
+    if (left > 0 && g.tapsLeft === 0 && !helperLeft && g.cfg.mode === 'level' && !g.second && soClose(g)) {
+      g.second = true; g.tapsLeft = 1; g.bonusTaps++; toast(t('t_second'), '#ffd23f'); helperSound(); buzz(30); updHud(); hint(true, t('h_last')); }
+    else if (left === 0 || (g.tapsLeft === 0 && !helperLeft)) { g.over = true; if (g.cfg.mode !== 'sim') setTimeout(finish, 650); }
     else hint(true, helperLeft ? t('h_helper') : g.tapsLeft === 1 ? t('h_last') : t('h_again'));
   }
   if (g.cfg.level === 1 && !S.tutorialDone && !g.busy && g.tapsLeft > 0 && (!g.hand || g.t - g.hand.t > .6)) g.hand = bestTapSpot(g);
+}
+/* a round that ends close to its goals (none met by less than half, three quarters on average) earns one last tap */
+function soClose(g) {
+  const ps = g.cfg.goals.map(gl => Math.min(1, goalVal(gl, g) / gl.n)); if (ps.every(p => p >= 1)) return false;
+  return Math.min(...ps) >= .5 && ps.reduce((a, b) => a + b, 0) / ps.length >= .75;
 }
 /* the densest same-colour spot: used for the first-level hand pointer */
 function bestTapSpot(g) {
@@ -946,7 +1159,8 @@ function draw() {
   g.heat = (g.heat || 0) + (heat - (g.heat || 0)) * .08;
   fxLayers(ci, beat * .55, g.heat > .02 ? g.heat * .6 : 0, g.heatCol);   // full-screen glows live on GPU-composited layers, not the canvas
   const sh = SET.calm ? 0 : g.shake, sx = (Math.random() - .5) * sh, sy = (Math.random() - .5) * sh;
-  cx.setTransform(scale, 0, 0, scale, offX + sx * scale, offY + sy * scale);
+  const zk = SET.calm ? 0 : (g.zoom || 0), S2 = scale * (1 + zk), OX = offX - W / 2 * scale * zk + sx * S2, OY = offY - H * .5 * scale * zk + sy * S2;
+  cx.setTransform(S2, 0, 0, S2, OX, OY);
   cx.globalCompositeOperation = 'lighter';
   if (vault) Vt.under(g); else ambient(ci, g.t);
   for (const m of g.magnets) { if (m.t > 1.1) continue; const k = 1 - m.t / 1.1;
@@ -999,7 +1213,7 @@ function draw() {
     if (b.t0 == null) b.t0 = g.t + (g.t < .3 && !SET.calm ? b.y / H * .5 + b.x / W * .1 : 0);   // boards ripple in from the top
     const born = Math.min(1, Math.max(0, (g.t - b.t0) / .34)); if (born <= 0) continue;
     const pop = born < 1 ? 1 + 2.2 * Math.pow(born - 1, 3) + 1.2 * Math.pow(born - 1, 2) : 1;        // ease-out-back
-    const pulse = (1 + Math.sin(b.ph) * .05) * (1 + beat * .045), rr = b.r * (vault ? 1.2 : 1) * pulse * pop * (b.flash > 0 ? 1 + b.flash : 1);
+    const pulse = (1 + Math.sin(b.ph) * .05) * (1 + beat * .045), rr = b.r * VIS * (vault ? 1.2 : 1) * pulse * pop * (b.flash > 0 ? 1 + b.flash : 1);
     cx.globalAlpha = 1;
     if (b.pw) { drawHelperBubble(b, rr * (1 + Math.sin(b.ph * 2) * .06)); continue; }
     if (b.kind === RAINBOW) {
@@ -1008,11 +1222,11 @@ function draw() {
       drawSpr(glossSprite(), b.x, b.y, rr); continue;
     }
     {                                            // one unscaled blit in device pixels: halo + glass body
-      const rpx = Math.max(4, Math.round(rr * scale / 2) * 2), spr = pxSprite(b.kind, rpx);
-      const X = offX + (b.x + sx) * scale, Y = offY + (b.y + sy) * scale;
+      const rpx = Math.max(4, Math.round(rr * S2 / 2) * 2), spr = pxSprite(b.kind, rpx);
+      const X = OX + b.x * S2, Y = OY + b.y * S2;
       cx.setTransform(1, 0, 0, 1, 0, 0); if (b.kind === SHADOW) cx.globalAlpha = .85 + .15 * Math.sin(b.ph * 2);
       cx.drawImage(spr, Math.round(X - spr.width / 2), Math.round(Y - spr.height / 2));
-      cx.setTransform(scale, 0, 0, scale, offX + sx * scale, offY + sy * scale); cx.globalAlpha = 1;
+      cx.setTransform(S2, 0, 0, S2, OX, OY); cx.globalAlpha = 1;
     }
     if (b.kind === SHADOW) continue;
     if (PARENTS[b.kind]) {
@@ -1066,10 +1280,16 @@ function draw() {
     g.waves = g.waves.filter(w => w.t < .55);
   }
   for (const p of g.parts) { const k = 1 - p.t / p.life; cx.globalAlpha = k;
+    if (p.drop) continue;
     if (p.flash) { cx.globalAlpha = k * .55; cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, p.flash * (1 + (1 - k) * 1.6), 0, 6.283); cx.fill(); cx.globalAlpha = k * .8; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x, p.y, p.flash * .6 * k, 0, 6.283); cx.fill(); }
     else if (p.streak) { cx.strokeStyle = p.col; cx.lineWidth = 1.6 * k + .4; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * .05, p.y - p.vy * .05); cx.stroke(); }
     else { cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, 2.2 * k + .5, 0, 6.283); cx.fill(); } }
   cx.globalCompositeOperation = 'source-over';
+  if (g.aim && !g.busy && g.t - g.aim.t0 > .12) drawAim(g);
+  for (const p of g.parts) { if (!p.drop) continue; const k = 1 - p.t / p.life, r = p.drop * (.55 + .45 * k);
+    cx.globalAlpha = Math.min(1, k * 1.6); cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 6.283); cx.fill();
+    cx.fillStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(p.x - r * .3, p.y - r * .35, r * .35, 0, 6.283); cx.fill(); }
+  cx.globalAlpha = 1;
   drawCallout(g); if (g.cfg.mode === 'trial') Vt.over(g);
   // floating chain numbers where bubbles pop
   if (g.floats && g.floats.length) {
@@ -1079,7 +1299,7 @@ function draw() {
       cx.fillStyle = '#0b0d1f'; cx.fillText('+' + f.n, f.x + 1, f.y - k * 22 + 1); cx.fillStyle = f.col; cx.fillText('+' + f.n, f.x, f.y - k * 22); }
     g.floats = g.floats.filter(f => f.t < .8);
   }
-  if (g.flashT > 0) { cx.globalAlpha = g.flashT * .8; cx.fillStyle = '#fff'; cx.fillRect(-offX / scale, -offY / scale, cv.width / scale, cv.height / scale); g.flashT -= 1 / 60; }
+  if (g.flashT > 0) { cx.globalAlpha = g.flashT * .8; cx.fillStyle = '#fff'; cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(S2, 0, 0, S2, OX, OY); g.flashT -= 1 / 60; }
   cx.globalAlpha = 1;
   if (g.cfg.mode === 'flow') { const f = flowAlive(g) / FLOW_CAP;
     if (f > .75) { cx.globalAlpha = Math.min(1, (f - .75) * 2.4 * (.6 + .4 * Math.sin(g.t * 8))); cx.strokeStyle = '#ff4d6d'; cx.lineWidth = 10; cx.strokeRect(0, 0, W, H); cx.globalAlpha = 1; } }
@@ -1107,11 +1327,16 @@ function frame(ts) {
 }
 
 /* ---------- UI helpers ---------- */
-const OVERLAYS = ['menu', 'result', 'lvlres', 'intro', 'map', 'flowpick', 'flowres', 'settings', 'pause', 'help', 'vault', 'vaultres'];
+const OVERLAYS = ['menu', 'result', 'lvlres', 'intro', 'map', 'flowpick', 'flowres', 'settings', 'pause', 'help', 'vault', 'vaultres', 'prof'];
+let lastOv = null;
 let helpFrom = 'menu';
 function openHelp(from) { helpFrom = from; only('help'); $('help').scrollTop = 0; }
 function only(id) {
   OVERLAYS.forEach(i => $(i).classList.toggle('hide', i !== id));
+  if (id && id !== lastOv && !SET.calm) try {       // screens glide in instead of cutting
+    $(id).animate([{ opacity: 0, transform: 'translateY(14px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (e) {}
+  lastOv = id;
+  if (!G || G.cfg.mode !== 'trial') $('trBar').classList.add('hide');       // the vault's buttons never follow you out of the vault
   const playing = !id || id === 'pause' || (id === 'help' && G && G.paused);
   $('hud').style.visibility = playing && G && G.cfg.mode !== 'attract' ? 'visible' : 'hidden';
   $('bPause').classList.toggle('hide', !(id === null && G && G.cfg.mode !== 'attract'));
@@ -1126,9 +1351,11 @@ function openPause() {
 function closePause() { if (!G) return; G.paused = false; if (ac) ac.resume(); only(null); }
 function hint(on, text) { const h = $('hint'); if (text) h.textContent = text; h.style.opacity = on ? 1 : 0; }
 function toast(msg, col) {
-  const el = $('toast'); el.textContent = msg; el.style.color = col;
-  try { el.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.1)', offset: .25 },
-    { opacity: 0, transform: 'translate(-50%,-60%) scale(1)' }], { duration: 1100, easing: 'ease-out' }); } catch (e) {}
+  const el = $('toast'); el.textContent = msg; el.style.color = col; el.classList.toggle('long', [...msg].length > 11);     // long lines shrink and wrap instead of running off the screen
+  try { el.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.3) rotate(-14deg)' },
+    { opacity: 1, transform: 'translate(-50%,-50%) scale(1.22) rotate(-5deg)', offset: .16 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-4deg)', offset: .3 },
+    { opacity: 1, transform: 'translate(-50%,-53%) scale(1) rotate(-4deg)', offset: .72 }, { opacity: 0, transform: 'translate(-50%,-66%) scale(1.06) rotate(-4deg)' }],
+    { duration: 1250, easing: 'ease-out' }); } catch (e) {}
 }
 let goalsMet = [];
 function updHud(fromPop) {
@@ -1160,6 +1387,147 @@ function unlocked() { let L = 1; while ((S.stars[L] > 0 || S.skipped[L]) && L < 
 function currentStreak() { const no = todayNo(); return (S.lastDaily >= no - 1 || (S.lastDaily === no - 2 && S.freezes > 0)) ? S.streak : 0; }
 function attract(ci) { G = makeRound({ mode: 'attract', chapter: ci || 0, seed: 7 + (ci || 0), n: 28, rainbows: 2, gems: 5, colors: 3, taps: 0, speed: 16 }); updHud(); }
 
+/* ---------- in the app only: iCloud copy of the save, a daily reminder, the App Store rating sheet ---------- */
+/* iCloud key-value store: one JSON value. Devices merge instead of overwriting: the best of each star, score and count is kept. A full reset raises
+   the "epoch", and the device with the higher epoch wins outright, so a reset on one phone is not undone by another. */
+let cloudReady = false, cloudT = 0, cloudBusy = false, cloudOff = false;
+const cloudPlugin = () => (/HuebangCloud/.test(navigator.userAgent) ? nativePlugin('ICloudKV') : null);   // the build marks itself when it carries the iCloud entitlement
+function cloudData() {
+  return { v: 1, epoch: S.epoch || 0, ts: Date.now(), stars: S.stars, skipped: S.skipped, flowBest: S.flowBest, streak: S.streak, best: S.best, lastDaily: S.lastDaily,
+    freezes: S.freezes, tutorialDone: S.tutorialDone, vault: Vt.preview ? null : S.vault, stats: S.stats, trophies: S.trophies, skinsSeen: S.skinsSeen, seen: S.seen, skin: SKIN };
+}
+function cloudMerge(c) {                             // true when this device learned something new
+  if (!c || c.v !== 1) return false; const le = S.epoch || 0, ce = c.epoch || 0; if (ce < le) return false;
+  if (ce > le) {                                     // the save was reset on another device: take that state whole
+    S.epoch = ce; S.stars = c.stars || {}; S.skipped = c.skipped || {}; S.flowBest = c.flowBest || {}; S.streak = c.streak || 0; S.best = c.best || 0; S.lastDaily = c.lastDaily || 0;
+    S.freezes = c.freezes || 0; S.vault = c.vault || null; S.stats = Object.assign({ pops: 0, rainbows: 0, helpers: 0, bestChain: 0, flows: 0 }, c.stats || {});
+    S.trophies = c.trophies || {}; S.skinsSeen = c.skinsSeen || { glass: 1 }; S.daily = null; S.fails = {}; S.winStreak = 0; S.tutorialDone = !!c.tutorialDone; return true; }
+  let ch = false;
+  const maxInto = (dst, src) => { for (const k in src || {}) if ((+src[k] || 0) > (+dst[k] || 0)) { dst[k] = src[k]; ch = true; } };
+  const orInto = (dst, src) => { for (const k in src || {}) if (src[k] && !dst[k]) { dst[k] = src[k]; ch = true; } };
+  maxInto(S.stars, c.stars); maxInto(S.flowBest, c.flowBest); maxInto(S.stats, c.stats); orInto(S.skipped, c.skipped); orInto(S.skinsSeen, c.skinsSeen); orInto(S.seen, c.seen);
+  if (c.trophies) { if (!S.trophies) S.trophies = {}; orInto(S.trophies, c.trophies); }
+  if ((c.best || 0) > S.best) { S.best = c.best; ch = true; }
+  if (c.tutorialDone && !S.tutorialDone) { S.tutorialDone = true; ch = true; }
+  if ((c.lastDaily || 0) > S.lastDaily || (c.lastDaily === S.lastDaily && (c.streak || 0) > S.streak)) { S.lastDaily = c.lastDaily; S.streak = c.streak || 0; S.freezes = c.freezes || 0; ch = true; }
+  if (c.vault && !Vt.preview) { if (!S.vault) { S.vault = c.vault; ch = true; }
+    else { orInto(S.vault.done, c.vault.done); if ((c.vault.tries || 0) > (S.vault.tries || 0)) { S.vault.tries = c.vault.tries; ch = true; } if (c.vault.seen && !S.vault.seen) { S.vault.seen = true; ch = true; } } }
+  return ch;
+}
+function cloudPull(then) {
+  const K = cloudPlugin(); if (!K) { cloudReady = true; return; }
+  K.get({ key: 'save' }).then(r => { let c = null; try { c = r && r.value ? JSON.parse(r.value) : null; } catch (e) {}
+    const ch = cloudMerge(c); cloudReady = true;
+    if (ch) { saveState(); { const sk = c && c.skin; if (sk && skinOk(sk) && SKIN === 'glass') setSkin(sk); }
+      if (!$('menu').classList.contains('hide')) menu(); else if (!$('map').classList.contains('hide')) openMap();
+      else if (G && G.cfg.mode === 'level' && G.cfg.level === 1 && !G.tapLog.length && totalStars() > 0) menu(); }     // a returning player on a new phone skips the first-run level
+    else cloudPush();                                 // nothing new up there: make sure what this device has is stored
+    if (then) then();
+  }).catch(() => { cloudReady = true; });
+}
+function cloudPush() {                               // a moment after every save: read, merge, write, so nothing a second device added is lost
+  const K = cloudPlugin(); if (!K || !cloudReady || cloudBusy) return;
+  clearTimeout(cloudT); cloudT = setTimeout(() => { cloudBusy = true;
+    K.get({ key: 'save' }).then(r => { let c = null; try { c = r && r.value ? JSON.parse(r.value) : null; } catch (e) {}
+      if (cloudOff) return;                           // a reset is under way: it writes the cloud copy itself
+      if (cloudMerge(c)) saveState();                 // (cloudBusy is set, so this save does not start another push)
+      return K.set({ key: 'save', value: JSON.stringify(cloudData()) }); }).catch(() => {}).then(() => { cloudBusy = false; }); }, 1500);
+}
+function cloudInit() {
+  const K = cloudPlugin(); if (!K) { cloudReady = true; return; }
+  try { K.addListener('change', () => cloudPull()); } catch (e) {}
+  cloudPull();
+  try { const App = nativePlugin('App'); if (App) App.addListener('appStateChange', st => { if (st && st.isActive) { cloudPull(); notifPlan(); } }); } catch (e) {}
+}
+/* daily reminder: local notifications at 19:00 on the days the daily puzzle has not been played. Re-planned at every start and after every daily,
+   so someone who already played today hears nothing, and someone who stays away hears less and less (days 1, 2, 3, 5, 7, then silence). */
+const NOTIF_IDS = [9101, 9102, 9103, 9104, 9105, 9106], NOTIF_HOUR = 19;
+function notifPlan() {
+  const N = nativePlugin('LocalNotifications'); if (!N) return;
+  N.cancel({ notifications: NOTIF_IDS.map(id => ({ id })) }).catch(() => {}).then(() => {
+    if (!SET.remind) return; const now = new Date(), played = S.lastDaily === todayNo(), streak = currentStreak(), list = [];
+    [0, 1, 2, 3, 5, 7].forEach((off, i) => { const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off, NOTIF_HOUR, 0, 0);
+      if (off === 0 && (played || at - now < 15 * 60000)) return;
+      const first = !list.length, body = first && streak >= 2 ? t('nt_streak', { n: streak }) : t('nt_' + (1 + (i + now.getDate()) % 3));
+      list.push({ id: NOTIF_IDS[i], title: 'Huebang', body, schedule: { at, allowWhileIdle: true } }); });
+    return N.schedule({ notifications: list }); }).catch(() => {});
+}
+function setRemind(on, quiet) {                       // turning it on asks the phone for permission the first time
+  const N = nativePlugin('LocalNotifications'); if (!N) return Promise.resolve(false);
+  if (!on) { SET.remind = false; saveSettings(); notifPlan(); return Promise.resolve(false); }
+  return N.requestPermissions().then(r => { const ok = r && r.display === 'granted'; SET.remind = ok; saveSettings(); notifPlan();
+    if (!ok && !quiet) toast(t('rm_denied'), '#ffb35c'); return ok; }).catch(() => false);
+}
+let askedThisRun = false;
+function maybeAskRemind() {                           // once, after a first daily or eight finished levels: our own question first, the system prompt only on a yes
+  if (askedThisRun || S.askedRemind || SET.remind != null || !nativePlugin('LocalNotifications')) return;
+  if (!(S.lastDaily > 0 || levelsDone(1, LAST_LEVEL) >= 8)) return;
+  askedThisRun = true; S.askedRemind = true; saveState();
+  setTimeout(() => { $('remind').classList.remove('hide'); try { $('remind').animate([{ opacity: 0 }, { opacity: 1 }], 220); } catch (e) {} }, 1800);
+}
+function maybeAskReview(stars) {                      // Apple's own rating sheet, only at a happy moment and rarely (Apple also caps it at three a year)
+  const R = nativePlugin('InAppReview'); if (!R || askedThisRun || stars < 3) return;
+  const rv = S.review, now = Date.now(); if (levelsDone(1, LAST_LEVEL) < 12 || (S.winStreak || 0) < 2 || rv.n >= 3 || now - (rv.last || 0) < 60 * 86400000) return;
+  askedThisRun = true; rv.n++; rv.last = now; saveState(); setTimeout(() => { try { R.requestReview().catch(() => {}); } catch (e) {} }, 2600);
+}
+
+/* ---------- trophies ---------- */
+const levelsDone = (a, b) => { let n = 0; for (let L = a; L <= b; L++) if (S.stars[L] > 0) n++; return n; };
+function bestWorldPerfect() {                      // [3-star levels, levels] of the world closest to all-perfect
+  let best = [0, 30]; for (const ch of CHAPTERS) { let n = 0; for (let L = ch.from; L <= ch.to; L++) if (S.stars[L] === 3) n++;
+    if (n / (ch.to - ch.from + 1) > best[0] / best[1]) best = [n, ch.to - ch.from + 1]; } return best;
+}
+const TROPHIES = [
+  ['first', '🎉', () => [S.stars[1] ? 1 : 0, 1]], ['star3', '⭐', () => [Object.keys(S.stars).some(k => +k > 0 && S.stars[k] === 3) ? 1 : 0, 1]],
+  ['chain20', '🔗', () => [S.stats.bestChain, 20]], ['chain35', '⛓️', () => [S.stats.bestChain, 35]], ['chain50', '💥', () => [S.stats.bestChain, 50]],
+  ['world1', '🏁', () => [levelsDone(1, 30), 30]], ['half', '🗺️', () => [levelsDone(1, 150), 150]], ['all', '🏆', () => [levelsDone(1, LAST_LEVEL), LAST_LEVEL]],
+  ['stars100', '🌟', () => [totalStars(), 100]], ['stars300', '✨', () => [totalStars(), 300]], ['stars600', '👑', () => [totalStars(), 600]],
+  ['perfect', '💯', bestWorldPerfect], ['daily7', '📅', () => [Math.max(S.best || 0, currentStreak()), 7]],
+  ['rain100', '🌈', () => [S.stats.rainbows, 100]], ['help25', '🪄', () => [S.stats.helpers, 25]], ['flow1', '♾️', () => [S.stats.flows, 1]],
+  ['pops10k', '🫧', () => [S.stats.pops, 10000]]];
+const trophyDone = tr => { const [a, b] = tr[2](); return a >= b; };
+function checkTrophies() {
+  const quiet = !S.trophies;                       // first run of this version: earn what is already deserved without a flood of banners
+  if (quiet) S.trophies = {};
+  let any = quiet;
+  for (const tr of TROPHIES) if (!S.trophies[tr[0]] && trophyDone(tr)) { S.trophies[tr[0]] = Date.now(); any = true; if (!quiet) banner(tr[1], t('tr_unlocked'), t('tr_' + tr[0])); }
+  const ts = totalStars();
+  for (const [id, need] of SKINS) if (!S.skinsSeen[id] && ts >= need) { S.skinsSeen[id] = 1; any = true; if (!quiet) banner('🫧', t('sk_new'), t('sk_' + id)); }
+  if (any) saveState();
+  $('bProf').dataset.n = Object.keys(S.trophies).length;
+}
+const bannerQ = []; let bannerOn = false;
+function banner(icon, title, name) { bannerQ.push([icon, title, name]); if (!bannerOn) nextBanner(); }
+function nextBanner() {
+  const b = bannerQ.shift(), el = $('banner'); if (!b) { bannerOn = false; return; }
+  bannerOn = true; el.innerHTML = `<span class="bi">${b[0]}</span><span class="bt"><small>${b[1]}</small><b>${b[2]}</b></span>`;
+  el.classList.remove('hide'); starDing(2); buzz(25);
+  const done = () => { el.classList.add('hide'); setTimeout(nextBanner, 180); };
+  try { el.animate([{ transform: 'translate(-50%,-150%)' }, { transform: 'translate(-50%,0)', offset: .12 }, { transform: 'translate(-50%,0)', offset: .88 }, { transform: 'translate(-50%,-150%)' }],
+    { duration: 3000, easing: 'cubic-bezier(.3,.8,.3,1)' }).onfinish = done; } catch (e) { setTimeout(done, 3000); }
+}
+let profTab = 'tr', profFrom = 'menu';
+function openProf(tab) {
+  if (tab) profTab = tab; checkTrophies();
+  const got = Object.keys(S.trophies).length;
+  $('pfStats').innerHTML = [[levelsDone(1, LAST_LEVEL), t('pf_levels')], ['★ ' + totalStars(), t('pf_stars')], [S.stats.bestChain, t('pf_chain')], [`${got}/${TROPHIES.length}`, t('pf_title')]]
+    .map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
+  $('tabTr').classList.toggle('on', profTab === 'tr'); $('tabSk').classList.toggle('on', profTab === 'sk');
+  if (profTab === 'tr') {
+    $('pfList').className = 'pflist';
+    $('pfList').innerHTML = TROPHIES.map(tr => { const [a, b] = tr[2](), done = !!S.trophies[tr[0]], k = Math.min(1, a / b);
+      return `<div class="tro ${done ? 'got' : ''}"><span class="ti">${tr[1]}</span><span class="tx"><b>${t('tr_' + tr[0])}</b><small>${t('tr_' + tr[0] + '_d')}</small>` +
+        (!done && b > 1 ? `<i class="bar"><i style="width:${(k * 100).toFixed(1)}%"></i></i><small class="pc">${Math.min(a, b).toLocaleString()} / ${b.toLocaleString()}</small>` : '') + `</span>${done ? '<span class="ok">✓</span>' : ''}</div>`; }).join('');
+  } else {
+    $('pfList').className = 'pflist skins';
+    $('pfList').innerHTML = SKINS.map(([id, need]) => { const ok = skinOk(id), on = SKIN === id;
+      return `<div role="button" tabindex="0" class="skin ${ok ? '' : 'lock'} ${on ? 'on' : ''}" data-skin="${id}"><canvas width="216" height="84" data-prev="${id}"></canvas><b>${t('sk_' + id)}</b><small>${on ? t('sk_on') : ok ? t('sk_use') : '🔒 ' + t('sk_need', { n: need })}</small></div>`; }).join('');
+    $('pfList').querySelectorAll('canvas[data-prev]').forEach(c => { const g = c.getContext('2d'), id = c.dataset.prev;
+      [0, 1, 2].forEach(k => g.drawImage(ballSprite(COLORS[k], id), k * 66, 0, 84, 84)); });
+  }
+  only('prof');
+}
+
 /* ---------- menu ---------- */
 function menu() {
   $('bVault').classList.toggle('hide', !Vt.open()); $('bVault').textContent = (Vt.crown() ? '👑 ' : '🔮 ') + t('vt_name'); $('trBar').classList.add('hide');
@@ -1169,7 +1537,7 @@ function menu() {
   $('lvlL').textContent = `★ ${totalStars()}`;
   const st = currentStreak();
   $('streakL').textContent = st ? t('streak_on', { n: st }) + (S.freezes ? ` · 🧊 ${S.freezes}` : '') : t('streak_none');
-  only('menu'); hint(false); attract(0);
+  only('menu'); hint(false); attract(0); checkTrophies();
 }
 
 /* ---------- daily ---------- */
@@ -1177,11 +1545,11 @@ function startDaily() {
   const no = todayNo();
   if (S.daily && S.daily.no === no) { showDailyResult(); return; }
   const c = dailyCfg(no);
-  showIntroCard({ chap: t('daily_chap', { n: no, taps: c.taps }), title: `${c.theme.icon} ${c.theme.name}`, teach: c.theme.rule + ' ' + t('how_basic', { n: c.taps }),
+  showIntroCard({ icon: c.theme.icon, ci: c.chapter || 0, chap: t('daily_chap', { n: no, taps: c.taps }), title: `${c.theme.icon} ${c.theme.name}`, teach: c.theme.rule + ' ' + t('how_basic', { n: c.taps }),
     goals: `<div><span>${t('daily_goal')}</span><span></span></div>`, play: () => { G = makeRound(c); goalsMet = []; only(null); hint(true, t('h_tap')); updHud(); } });
 }
 function finishDaily() {
-  const c = G.cfg;
+  const c = G.cfg; setTimeout(checkTrophies, 1500);
   if (S.lastDaily === c.no - 1) S.streak++;
   else if (S.lastDaily === c.no - 2 && S.freezes > 0) { S.freezes--; S.streak++; }
   else if (S.lastDaily !== c.no) S.streak = 1;
@@ -1189,7 +1557,7 @@ function finishDaily() {
   if (S.streak % 7 === 0) S.freezes = Math.min(2, S.freezes + 1);
   S.daily = { no: c.no, popped: G.popped, n: c.n - (c.shadow || 0), score: G.score, bestChain: G.bestChain, mixes: G.mixes,
     icon: c.theme.icon, taps: G.tapLog.map(t => t.pops) };
-  saveState(); fanfare(3); showDailyResult(); confetti($('result'), 50);
+  saveState(); fanfare(3); showDailyResult(); confetti($('result'), 50); notifPlan(); maybeAskRemind();
 }
 function shareText(d) {
   const rows = d.taps.map(p => { if (!p.length) return '⬛'; const k = Math.min(12, p.length), out = [];
@@ -1216,31 +1584,47 @@ async function copyText(txt, btn, label) {
   setTimeout(() => btn.textContent = label, 1800);
 }
 /* ---------- level map ---------- */
+const WORLD_LOOK = [                               // a bright colour and a few scenery pieces for every world
+  ['#7b7cff', ['✨', '⭐', '🌟', '💫']], ['#b46bff', ['🎨', '🧪', '🫧', '⚗️']], ['#4fb8ff', ['❄️', '🧊', '⛄', '🏔️']],
+  ['#ff6fa3', ['🖌️', '🏮', '🎨', '🧵']], ['#8d7bd9', ['🌑', '🌿', '🦉', '🍄']], ['#ffb43c', ['🧲', '⚙️', '🔩', '🔧']],
+  ['#36d6c3', ['💧', '🌸', '🐟', '🐚']], ['#6f8bff', ['🌀', '🎡', '🌌', '🪐']], ['#5fd35a', ['🦎', '🌴', '🍃', '🌺']],
+  ['#4fd0e8', ['🌪️', '🌊', '⛵', '🐬']], ['#ffcc4d', ['🔐', '🗝️', '🏰', '🕯️']], ['#ff7ad9', ['👑', '💎', '🌈', '🦄']]];
+function worldVars(ci) {                           // CSS colours for a glossy world-coloured button
+  const c = WORLD_LOOK[ci % WORLD_LOOK.length][0];
+  return `--n1:${shade(c, .45)};--n2:${c};--n3:${shade(c, -.35)};--n4:${shade(c, -.6)};--wc:${c}`;
+}
 let curLevel = 1;
 function openMap(focus) {
   only('map'); hint(false); attract(chapterOf(Math.min(unlocked(), LAST_LEVEL)) ? CHAPTERS.indexOf(chapterOf(unlocked())) : 0);
   $('mStars').textContent = `★ ${totalStars()}`; $('mStreak').textContent = `🔥 ${currentStreak()}`;
   const step = 96, head = 170, cur = unlocked();
   let y = 70; const ys = {}, bands = [];
-  for (const ch of CHAPTERS) { const y0 = y; y += head; for (let L = ch.from; L <= ch.to; L++) { ys[L] = y; y += step; } bands.push({ ch, y0, y1: y - 40 }); }
+  for (const ch of CHAPTERS) { const y0 = y; y += head; for (let L = ch.from; L <= ch.to; L++) { ys[L] = y; y += step; } bands.push({ ch, y0, y1: y }); }
   const vy = y; y += 190; const Hh = y + 20, X = L => 50 + 30 * Math.sin(L * 0.75), top = v => Hh - v;
   let html = '';
   for (const b of bands) {
     const ch = b.ch, ci = CHAPTERS.indexOf(ch), open = cur >= ch.from, fl = flowUnlocked(ci);
     let got = 0; for (let L = ch.from; L <= ch.to; L++) got += S.stars[L] || 0; const max = (ch.to - ch.from + 1) * 3;
-    html += `<div class="band" style="top:${top(b.y1)}px;height:${b.y1 - b.y0}px;background:linear-gradient(${ch.tint}66,${ch.tint}22)"></div>`;
-    html += `<div class="bandhead" style="top:${top(b.y0 + head) + 50}px"><button class="${fl ? 'rb' : 'sec'} fbtn" data-flow="${ci}">${fl ? t('endless_btn') : '🔒 ∞'}</button>
-      <b>${ch.icon} ${ch.name}</b><span class="small">${t('levels_range', { a: ch.from, b: ch.to, blurb: ch.blurb })}</span>
+    const wc = WORLD_LOOK[ci % WORLD_LOOK.length], r = mulberry32(500 + ci), hgt = b.y1 - b.y0;
+    let deco = ''; for (let i = 0; i < Math.round(hgt / 260); i++) {        // scenery along both edges, clear of the path
+      const left = i % 2 ? 78 + r() * 14 : r() * 12, sz = 34 + r() * 40;
+      deco += `<span class="deco" style="left:${left.toFixed(1)}%;top:${(r() * (hgt - 80) + 20).toFixed(0)}px;font-size:${sz.toFixed(0)}px;--rot:${((r() - .5) * 40).toFixed(0)}deg;animation-delay:-${(r() * 6).toFixed(1)}s">${wc[1][Math.floor(r() * wc[1].length)]}</span>`; }
+    html += `<div class="band" style="top:${top(b.y1)}px;height:${hgt}px;background:radial-gradient(ellipse 70% 40% at 50% 50%,${wc[0]}40,transparent 70%),linear-gradient(${wc[0]}55,${ch.tint}88 50%,${wc[0]}30)">${deco}</div>`;
+    html += `<div class="bandhead" style="top:${top(b.y0 + head) + 50}px;${worldVars(ci)}"><button class="${fl ? 'rb' : 'sec'} fbtn" data-flow="${ci}">${fl ? t('endless_btn') : '🔒 ∞'}</button>
+      <b>${ch.icon} ${ch.name}</b><span class="small">${t('levels_range', { lo: ch.from, hi: ch.to, blurb: ch.blurb })}</span>
       ${open ? `<div class="bar"><i style="width:${Math.round(got / max * 100)}%"></i></div><span class="small">★ ${got} / ${max}</span>` : `<span class="small">${t('reach_level', { n: ch.from })}</span>`}</div>`;
   }
   html += `<div class="band vband" style="top:0;height:${Hh - vy}px"></div><div class="bandhead vhead" style="top:26px">${Vt.mapBand()}</div>`;
-  let path = ''; for (let L = 1; L <= LAST_LEVEL; L++) path += (L === 1 ? 'M' : 'L') + X(L).toFixed(2) + ' ' + top(ys[L]);
+  let path = '', done = ''; for (let L = 1; L <= LAST_LEVEL; L++) { const seg = (L === 1 ? 'M' : 'L') + X(L).toFixed(2) + ' ' + top(ys[L]); path += seg; if (L <= cur) done += seg; }
+  const ln = 'fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"';
   html += `<svg style="position:absolute;left:0;top:0;width:100%;height:${Hh}px;pointer-events:none" viewBox="0 0 100 ${Hh}" preserveAspectRatio="none">
-    <path d="${path}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+    <path d="${path}" ${ln} stroke="rgba(0,0,0,.35)" stroke-width="18"/><path d="${path}" ${ln} stroke="rgba(255,255,255,.1)" stroke-width="12"/>
+    <path d="${path}" ${ln} stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-dasharray="1 13"/>
+    <path d="${done}" ${ln} stroke="#ffd23f" stroke-width="5" stroke-dasharray="1 13" style="filter:drop-shadow(0 0 4px rgba(255,210,63,.8))"/></svg>`;
   for (let L = 1; L <= LAST_LEVEL; L++) {
     const st = S.stars[L] || 0, gift = isGift(L), hard = isHard(L), cls = st || (S.skipped[L] && L !== cur) ? 'done' : L === cur ? 'cur' : 'lock';
-    const label = gift && !st ? '🎁' : L, sup = levelRole(L) === 'super';
-    html += `<button class="node ${cls}${gift ? ' gift' : ''}${hard ? ' hard' : ''}" data-l="${L}" style="left:${X(L)}%;top:${top(ys[L])}px">${label}${hard ? `<span class="tag">${(sup ? t('super_hard') : t('hard')).toUpperCase()}</span>` : ''}${st || L === cur ? `<span class="st">${'★'.repeat(st)}<span class="e">${'★'.repeat(3 - st)}</span></span>` : ''}</button>`;
+    const label = gift && !st ? '🎁' : L, sup = levelRole(L) === 'super', puz = !hard && !!genLevel(L).puzzle;
+    html += `<button class="node ${cls}${gift ? ' gift' : ''}${hard ? ' hard' : ''}" data-l="${L}" style="left:${X(L)}%;top:${top(ys[L])}px;${cls === 'done' ? worldVars(CHAPTERS.indexOf(chapterOf(L))) : ''}">${L === cur ? '<span class="pin"></span>' : ''}${label}${hard ? `<span class="tag">${(sup ? t('super_hard') : t('hard')).toUpperCase()}</span>` : puz ? '<span class="tag pz">🧩</span>' : ''}${st || L === cur ? `<span class="st">${'★'.repeat(st)}<span class="e">${'★'.repeat(3 - st)}</span></span>` : ''}</button>`;
   }
   const inner = $('mapInner'); inner.style.height = Hh + 'px'; inner.innerHTML = html;
   const sc = $('mapScroll'); sc.scrollTop = Math.max(0, top(ys[focus || cur]) - sc.clientHeight * 0.6);
@@ -1248,7 +1632,7 @@ function openMap(focus) {
 function hintMap(t) { $('mStreak').textContent = t; clearTimeout(hintMap.t); hintMap.t = setTimeout(() => $('mStreak').textContent = `🔥 ${currentStreak()}`, 1800); }
 function scoreRow(c, sc) {
   if (!c.starScore) return ''; const [a, b] = c.starScore;
-  return `<div class="scorerow"><span>${t('st_score', { a, b })}</span><span>${sc != null ? sc : ''}</span></div>`;
+  return `<div class="scorerow"><span>${t('st_score', { p: a, q: b })}</span><span>${sc != null ? sc : ''}</span></div>`;
 }
 function goalRows(goals, vals) {
   return goals.map((g, i) => { const ok = vals && goalVal.length && vals[i] >= g.n;
@@ -1256,7 +1640,10 @@ function goalRows(goals, vals) {
 }
 function showIntroCard(o) {
   $('inChap').textContent = o.chap; $('inTitle').textContent = o.title; $('inGoals').innerHTML = o.goals;
-  $('inTeach').textContent = o.teach || ''; $('inTeach').classList.toggle('hide', !o.teach);
+  const bd = $('inBadge'); bd.textContent = o.icon || '✨'; bd.style.cssText = worldVars(o.ci || 0);
+  $('inTeach').textContent = o.teach || ''; $('inTeach').classList.toggle('hide', !o.teach || !!o.fold);
+  const hh = $('inHowH'); hh.classList.toggle('fold', !!o.fold); hh.classList.remove('open');
+  hh.onclick = o.fold ? () => { const open = hh.classList.toggle('open'); $('inTeach').classList.toggle('hide', !open); } : null;
   $('inHow').innerHTML = o.how || ''; $('inHow').classList.toggle('hide', !o.how); $('inPlay').textContent = t(o.playKey || 'play');
   $('inLegend').innerHTML = o.legend || ''; $('inLegend').classList.toggle('hide', !o.legend);
   $('inPlay').onclick = () => { audioOn(); startMusic(); o.play(); };
@@ -1268,15 +1655,16 @@ function showIntro(L) {
   let teach = teachFor(L); if (!teach && L === ch.to) teach = t('teach_finale', { name: ch.name });
   if (!teach && c.role === 'super') teach = t('teach_super');
   if (!teach && c.hard) teach = t('teach_hard');
-  if (!teach) teach = t('how_basic', { n: c.taps });
+  if (!teach && c.puzzle) teach = t('teach_puz');
+  let fold = false; if (!teach) { teach = t('how_basic', { n: c.taps }); fold = L > 10; }
   const ws = Math.min(S.winStreak || 0, 3);
   if (ws >= 3) teach = (teach ? teach + ' ' : '') + t('ws', { n: ws }) + ' ' + t('ws1');
   const tapsNow = c.taps;
-  showIntroCard({ chap: `${ch.icon} ${ch.name} · ${t('taps_n', { n: tapsNow })}`, title: levelTitle(c),
-    teach, legend: legendRow(c), goals: goalRows(c.goals) + scoreRow(c), play: () => startLevel(L), back: () => openMap(L) });
+  showIntroCard({ icon: ch.icon, ci: c.chapter, chap: `${ch.icon} ${ch.name} · ${t('taps_n', { n: tapsNow })}`, title: levelTitle(c),
+    teach, fold, legend: legendRow(c), goals: goalRows(c.goals) + scoreRow(c), play: () => startLevel(L), back: () => openMap(L) });
   attract(c.chapter);
 }
-function levelTitle(c) { return (c.gift ? '🎁 ' : '') + t('level_n', { n: c.level }) + (c.role === 'super' ? ' · ' + t('super_hard') : c.hard ? ' · ' + t('hard') : ''); }
+function levelTitle(c) { return (c.gift ? '🎁 ' : '') + t('level_n', { n: c.level }) + (c.role === 'super' ? ' · ' + t('super_hard') : c.hard ? ' · ' + t('hard') : c.puzzle ? ' · 🧩 ' + t('puz') : ''); }
 /* the first time a special bubble shows up, point at one on the board and say what it does */
 const CALLOUTS = [['key', b => b.key, () => 'co_key'], ['lock', b => b.lock, () => 'co_lock'], ['portal', b => b.twin != null, () => 'co_portal'], ['cham', b => b.cham, () => 'co_cham'],
   ['gem', b => b.kind >= 4 && b.kind <= 6, b => 'co_' + b.kind], ['rainbow', b => b.kind === RAINBOW && !b.pw, () => 'co_rainbow'],
@@ -1365,7 +1753,7 @@ function legendRow(c) {
 function startLevel(L) {
   curLevel = L; goalsMet = []; const c = levelCfg(L), ws = Math.min(S.winStreak || 0, 3);
   G = makeRound(c); G.bigSpark = ws >= 3;            // a streak of three wins: a bigger first spark, nothing more
-  only(null); hint(true, L === 1 && !S.tutorialDone ? t('h_hand') : t('h_tap')); updHud(); pickCallout();
+  only(null); hint(true, L === 1 && !S.tutorialDone ? t('h_hand') : c.puzzle ? t('h_puz') : !S.seen.aim && L >= 3 ? t('h_aim') : t('h_tap')); updHud(); pickCallout();
 }
 const GIFT_REWARDS = ['🧊 Streak freeze', '★ +2 bonus stars'];
 function confetti(host, n) {                       // DOM confetti over a result card (skipped with reduced motion)
@@ -1391,9 +1779,17 @@ function finishLevel() {
   $('lrTitle').textContent = levelTitle(c);
   $('lrBig').textContent = t(!stars ? 'r_close' : stars === 3 ? 'r_perfect' : stars === 2 ? 'r_great' : 'r_cleared');
   $('lrGoals').innerHTML = goalRows(c.goals, vals) + scoreRow(c, G.score);
+  $('lrBig').classList.toggle('win', !!stars); $('lrStars').classList.toggle('win', !!stars);
+  const scEl = $('lrGoals').querySelector('.scorerow span:last-child');
+  if (scEl && stars && !SET.calm) { const to = G.score, t0 = performance.now();                    // count the score up
+    const tick = now => { const k = Math.min(1, (now - t0) / 900); scEl.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); }
   const spans = $('lrStars').children; [...spans].forEach(sp => sp.classList.remove('on'));
   for (let i = 0; i < stars; i++) setTimeout(() => { spans[i].classList.add('on'); starDing(i);
-    try { spans[i].animate([{ transform: 'scale(.3)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 380); } catch (e) {} }, 350 + i * 380);
+    try { spans[i].animate([{ transform: `${i === 1 ? 'translateY(-10px) ' : ''}scale(2.6) rotate(-25deg)`, opacity: 0 },
+      { transform: `${i === 1 ? 'translateY(-10px) ' : ''}scale(.85) rotate(4deg)`, opacity: 1, offset: .55 },
+      { transform: `${i === 1 ? 'translateY(-10px) ' : ''}scale(1)` }], { duration: 420, easing: 'cubic-bezier(.3,.7,.4,1)' });
+      $('lrStars').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-2px)' }, { transform: 'translate(0,0)' }], 160); } catch (e) {} }, 350 + i * 380);
   const ch = chapterOf(L), nextCh = CHAPTERS.find(x => x.from > L), nextGift = ch.to;
   let pull = reward;
   if (!pull && stars && L === ch.to && nextCh) pull = t('ch_complete', { icon: ch.icon, name: ch.name, icon2: nextCh.icon, name2: nextCh.name });
@@ -1413,6 +1809,17 @@ function finishLevel() {
   $('lrSkip').onclick = () => { S.skipped[L] = true; saveState(); showIntro(L + 1); };
   only('lvlres');
   if (stars) for (let i = 0; i < 18; i++) burst(W / 2, H * .32, null, 1, 260);
+  const worldFirst = stars && !before && L === ch.to;
+  setTimeout(() => { if (worldFirst) worldDone(ch, nextCh); checkTrophies(); }, 350 + stars * 380 + 500);
+  if (stars && !worldFirst) { maybeAskRemind(); maybeAskReview(stars); }
+}
+function worldDone(ch, nextCh) {                   // a full-screen moment the first time a world is finished
+  const ci = CHAPTERS.indexOf(ch), el = $('wdone');
+  $('wdBadge').textContent = ch.icon; $('wdBadge').style.cssText = worldVars(ci); $('wdName').textContent = ch.name;
+  $('wdNext').innerHTML = nextCh ? `<small>${t('wc_next')}</small><span class="wbadge mini" style="${worldVars(ci + 1)}">${nextCh.icon}</span><b>${nextCh.name}</b>` : '';
+  el.classList.remove('hide'); fanfare(3); confetti(el, 90); buzz(40);
+  try { $('wdBadge').animate([{ transform: 'scale(0) rotate(-200deg)' }, { transform: 'scale(1.25) rotate(10deg)', offset: .7 }, { transform: 'scale(1) rotate(0)' }], { duration: 800, easing: 'ease-out' });
+    el.animate([{ opacity: 0 }, { opacity: 1 }], 300); } catch (e) {}
 }
 function tipFor(c, met) {
   const k = (c.goals.find((g, i) => met && !met[i]) || c.goals[0]).t;
@@ -1433,9 +1840,10 @@ function openFlowPick() {
     return `<button class="frow ${ok ? '' : 'lock'}" data-c="${i}"><span>${ch.icon} ${ch.name}<small>${sub}</small></span><span>${ok ? '▶' : '🔒'}</span></button>`; }).join('');
   only('flowpick'); attract(0);
 }
-function startFlow(ci) { G = makeRound(flowCfg(ci)); only(null); hint(true, t('f_hint')); updHud(); }
+function startFlow(ci) { S.stats.flows++; G = makeRound(flowCfg(ci)); only(null); hint(true, t('f_hint')); updHud(); }
 function finishFlow() {
   const ci = G.cfg.chapter, prev = S.flowBest[ci] || 0, best = G.score > prev;
+  saveState(); setTimeout(checkTrophies, 1200);
   if (best) { S.flowBest[ci] = G.score; saveState(); fanfare(3); setTimeout(() => confetti($('flowres'), 50), 100); }
   const ch = CHAPTERS[ci], sub = !prev ? t('f_first') : best ? t('f_newbest', { n: prev }) : t('f_togo', { b: prev, n: prev - G.score });
   CARD.show($('frCard'), { tag: t('f_title', { icon: ch.icon, name: ch.name }), big: String(G.score), sub: (best ? '🏅 ' : '') + sub, icon: ch.icon, bg: ch.bg, tint: ch.tint,
@@ -1459,8 +1867,10 @@ function openSettings(langs) {
       [['sound', 'set_sound'], ['music', 'set_music'], ['haptics', 'set_haptics'], ['symbols', 'set_symbols'], ['calm', 'set_calm']]
       .map(([k, l]) => `<button class="frow" data-k="${k}"><span>${t(l)}</span><span>${t(SET[k] ? 'on' : 'off')}</span></button>` +
         (k === 'music' ? `<div class="mstl">🎵 ${t('set_style')}</div><div class="mst" role="radiogroup" aria-label="${t('set_style')}">` + MUSIC_STYLES.map(s => `<button class="frow${SET.music && s === SET.style ? ' on' : ''}" role="radio" aria-checked="${SET.music && s === SET.style}" data-style="${s}"><span>${t('st_' + s)}</span></button>`).join('') + '</div>' : '')).join('') +
+      (nativePlugin('LocalNotifications') ? `<button class="frow" data-k="remind"><span>🔔 ${t('set_remind')}</span><span>${t(SET.remind ? 'on' : 'off')}</span></button>` : '') +
       `<button class="frow danger" data-k="reset"><span>🗑️ ${t('set_reset')}</span><span>›</span></button>`;
   }
+  $('setNote').textContent = t(cloudPlugin() ? 'settings_note_cloud' : 'settings_note');
   only('settings');
 }
 /* reset all progress: asked three times, then everything but the settings is wiped */
@@ -1472,9 +1882,13 @@ function resetAsk(step) {
 function resetAll() {
   const keep = SAVE + 'settings', P = nativePlugin('Preferences');
   try { Object.keys(localStorage).filter(k => k.startsWith(SAVE) && k !== keep).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  const epoch = (S.epoch || 0) + 1, K = cloudPlugin(); cloudOff = true; clearTimeout(cloudT);
+  try { localStorage.setItem(SAVE + 'epoch', String(epoch)); } catch (e) {}
   const done = () => location.reload();
-  if (!P) return done();
-  P.keys().then(r => Promise.all((r.keys || []).filter(k => k.startsWith(SAVE) && k !== keep).map(k => P.remove({ key: k })))).then(done, done);
+  const cloud = () => (K ? K.set({ key: 'save', value: JSON.stringify({ v: 1, epoch, ts: Date.now(), stars: {} }) }).catch(() => {}) : Promise.resolve());
+  if (!P) return cloud().then(done, done);
+  P.keys().then(r => Promise.all((r.keys || []).filter(k => k.startsWith(SAVE) && k !== keep).map(k => P.remove({ key: k }))))
+    .then(() => P.set({ key: SAVE + 'epoch', value: String(epoch) })).then(cloud).then(done, done);
 }
 
 /* ---------- wiring ---------- */
@@ -1484,6 +1898,16 @@ function wire() {
   $('bLevels').onclick = () => { audioOn(); startMusic(); openMap(); };
   $('bFlow').onclick = () => { audioOn(); startMusic(); openFlowPick(); };
   $('bSet').onclick = () => openSettings();
+  $('bProf').onclick = () => openProf();
+  $('rmYes').onclick = () => { $('remind').classList.add('hide'); setRemind(true, true); };
+  $('rmNo').onclick = () => { $('remind').classList.add('hide'); SET.remind = false; saveSettings(); };
+  cloudInit(); notifPlan();
+  $('tabTr').onclick = () => openProf('tr'); $('tabSk').onclick = () => openProf('sk');
+  $('pfBack').onclick = () => menu();
+  $('pfList').addEventListener('click', e => { const b = e.target.closest('.skin'); if (!b) return; const id = b.dataset.skin;
+    if (!skinOk(id)) { try { b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], 220); } catch (er) {} buzz(30); return; }
+    setSkin(id); starDing(1); buzz(15); openProf('sk'); });
+  $('wdGo').onclick = () => { $('wdone').classList.add('hide'); $('wdone').querySelectorAll('.confetti').forEach(c => c.remove()); };
   $('bPause').onclick = openPause;
   $('pResume').onclick = closePause;
   $('pHelp').onclick = () => openHelp('pause');
@@ -1500,6 +1924,7 @@ function wire() {
     if (b.dataset.rs) { const n = +b.dataset.rs; if (n < 3) resetAsk(n + 1); else resetAll(); return; }
     const k = b.dataset.k; if (k === 'lang') { openSettings(true); return; }
     if (k === 'reset') { resetAsk(1); return; } if (k === 'cancelreset') { openSettings(); return; }
+    if (k === 'remind') { setRemind(!SET.remind).then(() => openSettings()); return; }
     SET[k] = !SET[k]; saveSettings(); openSettings(); });
   $('bAfter').onclick = () => openMap();
   $('resMenu').onclick = menu;
@@ -1551,4 +1976,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|a
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 window.__huebang = { placeTap, helperFor, hasHelper, levelRole, get G() { return G; }, set G(v) { G = v; }, step, tapAt, todayNo, dailyCfg, dailyTheme, levelCfg, genLevel, goalVal, makeRound,
-  shareText, openMap, showIntro, startLevel, startFlow, openFlowPick, flowCfg, finish, S, SET, CHAPTERS, LAST_LEVEL, LEVEL_TARGETS, flowAlive };
+  shareText, openMap, showIntro, startLevel, startFlow, openFlowPick, flowCfg, finish, S, SET, CHAPTERS, LAST_LEVEL, LEVEL_TARGETS, flowAlive, menu, openProf, checkTrophies, TROPHIES, SKINS, saveState, notifPlan, resetAll, cloudMerge };

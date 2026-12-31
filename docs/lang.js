@@ -21,7 +21,7 @@ en: {
   daily_title: 'Daily #{n}', daily_chap: 'Daily #{n} · {taps} taps · everyone gets this board', daily_goal: 'Pop as many as you can',
   next_in: 'Next puzzle in {t}', milestone: '🎉 {n}-day streak!', freeze_earned: 'You earned a streak freeze 🧊',
   copied: 'Copied! ✓', select_card: 'Select the card to copy',
-  clear_first: 'Clear level {n} first', clear_unlock: 'Clear level {n} to unlock', levels_range: 'Levels {a}–{b} · {blurb}',
+  clear_first: 'Clear level {n} first', clear_unlock: 'Clear level {n} to unlock', levels_range: 'Levels {lo}–{hi} · {blurb}',
   reach_level: '🔒 Reach level {n}', endless_btn: '∞ Endless',
   level_n: 'Level {n}', hard: 'Hard', super_hard: 'Super hard', taps_n: '{n} tap{s}',
   teach_1: 'Tap near the bubbles. Every bubble you pop opens a ring that pops more.',
@@ -39,7 +39,7 @@ en: {
   teach_super: 'Super hard! Watch the board for a few seconds before you tap.',
   teach_hard: 'Hard level. Watch where the colours drift before you tap.',
   ws: '🔥 Win streak ×{n}:', ws1: 'bigger first spark.', ws2: 'bigger spark and one extra tap.', ws3: 'bigger spark, one extra tap and a rainbow.',
-  g_pop: 'Pop {n} bubble{s}', g_chain: 'Make {a} {n}-chain', g_mixes: 'Make {n} mix{es}', g_gems: 'Pop {n} gem{s}', g_rainbows: 'Pop all {n} 🌈',
+  g_pop: 'Pop {n} bubble{s}', g_chain: 'Make {a} {n}-chain', g_mixes: 'Make {n} mix{es}', g_gems: 'Pop {n} gem{s}', g_rainbows: 'Pop {n} 🌈',
   g_ice: 'Pop {n} frozen bubble{s}', g_paint: 'Repaint {n} bubble{s}', g_clean: 'Pop no 🖤', g_clear: 'Clear every bubble', g_color: 'Pop {n} {c}',
   red: 'red', blue: 'blue', yellow: 'yellow',
   r_close: 'So close…', r_perfect: 'Perfect!', r_great: 'Great!', r_cleared: 'Cleared!', next_level: 'Level {n} →', try_again: 'Try again', play_endless: 'Play Endless ∞',
@@ -87,7 +87,7 @@ en: {
   hp_tip3: 'For gems, start two different colours close to each other so their rings cross.', hp_tip4: 'After 14 pops the game slows down, so you can enjoy the chain.',
   hp_tip5: 'Colour-blind? Symbols are on by default: red ▲, blue ■, yellow ●. You can change this in Settings.',
   co_4: "Purple gem: cross a red and a blue ring here", co_5: "Green gem: cross a blue and a yellow ring here", co_6: "Orange gem: cross a red and a yellow ring here", co_rainbow: "Rainbow: any ring pops it, and it pops everything", co_shadow: "Shadow: costs 10 points. Keep rings away", co_ice: "Frozen: needs two different rings", co_paint: "Paint: repaints its neighbours", co_magnet: "Magnet: pulls bubbles in when it pops", nm_gems: "Gems", nm_rainbow: "Rainbow", nm_shadow: "Shadow", nm_ice: "Frozen", nm_paint: "Paint", nm_magnet: "Magnet", in_level: "In this level",
-  st_score: "★★ {a} points · ★★★ {b} points",
+  st_score: "★★ {p} points · ★★★ {q} points",
   ch7: "Portal Park",
   ch7b: "Twin bubbles pop together, wherever they are",
   ch8: "Chameleon Grove",
@@ -167,7 +167,7 @@ tr: {
   daily_title: 'Günlük #{n}', daily_chap: 'Günlük #{n} · {taps} dokunuş · herkes aynı tahtayı oynar', daily_goal: 'Olabildiğince çok patlat',
   next_in: 'Sonraki bulmaca {t} sonra', milestone: '🎉 {n} günlük seri!', freeze_earned: 'Bir seri dondurma kazandın 🧊',
   copied: 'Kopyalandı! ✓', select_card: 'Kopyalamak için kartı seç',
-  clear_first: 'Önce {n}. seviyeyi geç', clear_unlock: 'Açmak için {n}. seviyeyi geç', levels_range: 'Seviye {a}–{b} · {blurb}',
+  clear_first: 'Önce {n}. seviyeyi geç', clear_unlock: 'Açmak için {n}. seviyeyi geç', levels_range: 'Seviye {lo}–{hi} · {blurb}',
   reach_level: '🔒 {n}. seviyeye ulaş', endless_btn: '∞ Sonsuz',
   level_n: 'Seviye {n}', hard: 'Zor', super_hard: 'Çok zor', taps_n: '{n} dokunuş',
   teach_1: 'Balonların yakınına dokun. Patlayan her balon, başkalarını patlatan bir halka açar.',
@@ -185,7 +185,7 @@ tr: {
   teach_super: 'Çok zor! Dokunmadan önce tahtayı birkaç saniye izle.',
   teach_hard: 'Zor seviye. Dokunmadan önce renklerin nereye kaydığına bak.',
   ws: '🔥 Galibiyet serisi ×{n}:', ws1: 'daha büyük ilk kıvılcım.', ws2: 'daha büyük kıvılcım ve bir ekstra dokunuş.', ws3: 'daha büyük kıvılcım, bir ekstra dokunuş ve bir gökkuşağı.',
-  g_pop: '{n} balon patlat', g_chain: '{n}\'lik zincir kur', g_mixes: '{n} karışım yap', g_gems: '{n} taş patlat', g_rainbows: '{n} gökkuşağının hepsini patlat',
+  g_pop: '{n} balon patlat', g_chain: '{n}\'lik zincir kur', g_mixes: '{n} karışım yap', g_gems: '{n} taş patlat', g_rainbows: '{n} gökkuşağı patlat',
   g_ice: '{n} donmuş balon patlat', g_paint: '{n} balonu boya', g_clean: 'Hiç 🖤 patlatma', g_clear: 'Bütün balonları temizle', g_color: '{n} {c} balon patlat',
   red: 'kırmızı', blue: 'mavi', yellow: 'sarı',
   r_close: 'Az kaldı…', r_perfect: 'Mükemmel!', r_great: 'Harika!', r_cleared: 'Geçtin!', next_level: 'Seviye {n} →', try_again: 'Tekrar dene', play_endless: 'Sonsuz modu oyna ∞',
@@ -233,7 +233,7 @@ tr: {
   hp_tip3: 'Taşlar için iki farklı rengi yan yana başlat ki halkaları kesişsin.', hp_tip4: '14 patlamadan sonra oyun yavaşlar, zincirin tadını çıkar.',
   hp_tip5: 'Renk körü müsün? Semboller varsayılan olarak açık: kırmızı ▲, mavi ■, sarı ●. Ayarlardan değiştirebilirsin.',
   co_4: "Mor taş: kırmızı ve mavi halkayı burada kesiştir", co_5: "Yeşil taş: mavi ve sarı halkayı burada kesiştir", co_6: "Turuncu taş: kırmızı ve sarı halkayı burada kesiştir", co_rainbow: "Gökkuşağı: her halka patlatır, o da her şeyi patlatır", co_shadow: "Gölge: 10 puan götürür. Halkaları uzak tut", co_ice: "Donmuş: iki farklı halka ister", co_paint: "Boya: komşularını kendi rengine boyar", co_magnet: "Mıknatıs: patlayınca balonları çeker", nm_gems: "Taşlar", nm_rainbow: "Gökkuşağı", nm_shadow: "Gölge", nm_ice: "Donmuş", nm_paint: "Boya", nm_magnet: "Mıknatıs", in_level: "Bu seviyede",
-  st_score: "★★ {a} puan · ★★★ {b} puan",
+  st_score: "★★ {p} puan · ★★★ {q} puan",
   ch7: "Portal Parkı",
   ch7b: "İkiz balonlar nerede olursa olsun birlikte patlar",
   ch8: "Bukalemun Korusu",
@@ -313,7 +313,7 @@ es: {
   daily_title: 'Diario #{n}', daily_chap: 'Diario #{n} · {taps} toques · el mismo tablero para todos', daily_goal: 'Revienta todas las que puedas',
   next_in: 'Próximo puzle en {t}', milestone: '🎉 ¡Racha de {n} días!', freeze_earned: 'Has ganado un protector de racha 🧊',
   copied: '¡Copiado! ✓', select_card: 'Selecciona la tarjeta para copiar',
-  clear_first: 'Supera antes el nivel {n}', clear_unlock: 'Supera el nivel {n} para desbloquear', levels_range: 'Niveles {a}–{b} · {blurb}',
+  clear_first: 'Supera antes el nivel {n}', clear_unlock: 'Supera el nivel {n} para desbloquear', levels_range: 'Niveles {lo}–{hi} · {blurb}',
   reach_level: '🔒 Llega al nivel {n}', endless_btn: '∞ Infinito',
   level_n: 'Nivel {n}', hard: 'Difícil', super_hard: 'Muy difícil', taps_n: 'Toques: {n}',
   teach_1: 'Toca cerca de las burbujas. Cada burbuja que revientas abre un anillo que revienta más.',
@@ -331,7 +331,7 @@ es: {
   teach_super: '¡Muy difícil! Observa el tablero unos segundos antes de tocar.',
   teach_hard: 'Nivel difícil. Mira hacia dónde se mueven los colores antes de tocar.',
   ws: '🔥 Racha de victorias ×{n}:', ws1: 'primera chispa más grande.', ws2: 'chispa más grande y un toque extra.', ws3: 'chispa más grande, un toque extra y un arcoíris.',
-  g_pop: 'Burbujas reventadas: {n}', g_chain: 'Cadena de {n}', g_mixes: 'Mezclas: {n}', g_gems: 'Gemas reventadas: {n}', g_rainbows: 'Revienta los {n} 🌈',
+  g_pop: 'Burbujas reventadas: {n}', g_chain: 'Cadena de {n}', g_mixes: 'Mezclas: {n}', g_gems: 'Gemas reventadas: {n}', g_rainbows: 'Revienta {n} 🌈',
   g_ice: 'Burbujas congeladas: {n}', g_paint: 'Burbujas repintadas: {n}', g_clean: 'No revientes ninguna 🖤', g_clear: 'Limpia todo el tablero', g_color: 'Burbujas de color {c}: {n}',
   red: 'rojo', blue: 'azul', yellow: 'amarillo',
   r_close: '¡Casi!', r_perfect: '¡Perfecto!', r_great: '¡Genial!', r_cleared: '¡Superado!', next_level: 'Nivel {n} →', try_again: 'Inténtalo otra vez', play_endless: 'Jugar infinito ∞',
@@ -379,7 +379,7 @@ es: {
   hp_tip3: 'Para las gemas, empieza con dos colores juntos para que sus anillos se crucen.', hp_tip4: 'Tras 14 burbujas el juego se ralentiza para que disfrutes la cadena.',
   hp_tip5: '¿Daltonismo? Los símbolos vienen activados: rojo ▲, azul ■, amarillo ●. Puedes cambiarlo en Ajustes.',
   co_4: "Gema morada: cruza aquí un anillo rojo y uno azul", co_5: "Gema verde: cruza aquí un anillo azul y uno amarillo", co_6: "Gema naranja: cruza aquí un anillo rojo y uno amarillo", co_rainbow: "Arcoíris: cualquier anillo lo revienta y él lo revienta todo", co_shadow: "Sombra: resta 10 puntos. Aleja los anillos", co_ice: "Congelada: necesita dos anillos distintos", co_paint: "Pintura: tiñe a sus vecinas de su color", co_magnet: "Imán: atrae burbujas al reventar", nm_gems: "Gemas", nm_rainbow: "Arcoíris", nm_shadow: "Sombra", nm_ice: "Congeladas", nm_paint: "Pintura", nm_magnet: "Imán", in_level: "En este nivel",
-  st_score: "★★ {a} puntos · ★★★ {b} puntos",
+  st_score: "★★ {p} puntos · ★★★ {q} puntos",
   ch7: "Parque Portal",
   ch7b: "Las burbujas gemelas revientan juntas, estén donde estén",
   ch8: "Bosque Camaleón",
@@ -459,7 +459,7 @@ ar: {
   daily_title: 'اليومي #{n}', daily_chap: 'اليومي #{n} · {taps} لمسات · اللوحة نفسها للجميع', daily_goal: 'فجّر أكبر عدد ممكن',
   next_in: 'اللغز التالي بعد {t}', milestone: '🎉 سلسلة {n} أيام!', freeze_earned: 'ربحت حماية للسلسلة 🧊',
   copied: 'تم النسخ! ✓', select_card: 'حدّد البطاقة لنسخها',
-  clear_first: 'اجتز المرحلة {n} أولًا', clear_unlock: 'اجتز المرحلة {n} لفتحه', levels_range: 'المراحل {a}–{b} · {blurb}',
+  clear_first: 'اجتز المرحلة {n} أولًا', clear_unlock: 'اجتز المرحلة {n} لفتحه', levels_range: 'المراحل {lo}–{hi} · {blurb}',
   reach_level: '🔒 صِل إلى المرحلة {n}', endless_btn: '∞ بلا نهاية',
   level_n: 'المرحلة {n}', hard: 'صعبة', super_hard: 'صعبة جدًا', taps_n: 'اللمسات: {n}',
   teach_1: 'المس قرب الفقاعات. كل فقاعة تنفجر تفتح حلقة تفجّر المزيد.',
@@ -477,7 +477,7 @@ ar: {
   teach_super: 'صعبة جدًا! راقب اللوحة بضع ثوانٍ قبل أن تلمس.',
   teach_hard: 'مرحلة صعبة. لاحظ اتجاه حركة الألوان قبل أن تلمس.',
   ws: '🔥 سلسلة انتصارات ×{n}:', ws1: 'شرارة أولى أكبر.', ws2: 'شرارة أكبر ولمسة إضافية.', ws3: 'شرارة أكبر ولمسة إضافية وقوس قزح.',
-  g_pop: 'فقاعات مفجّرة: {n}', g_chain: 'سلسلة من {n}', g_mixes: 'مزج: {n}', g_gems: 'أحجار مفجّرة: {n}', g_rainbows: 'فجّر كل أقواس قزح ({n}) 🌈',
+  g_pop: 'فقاعات مفجّرة: {n}', g_chain: 'سلسلة من {n}', g_mixes: 'مزج: {n}', g_gems: 'أحجار مفجّرة: {n}', g_rainbows: 'فجّر {n} من أقواس قزح 🌈',
   g_ice: 'فقاعات متجمدة: {n}', g_paint: 'فقاعات ملوّنة: {n}', g_clean: 'لا تفجّر أي 🖤', g_clear: 'نظّف اللوحة بالكامل', g_color: 'فقاعات {c}: {n}',
   red: 'حمراء', blue: 'زرقاء', yellow: 'صفراء',
   r_close: 'اقتربت!', r_perfect: 'ممتاز!', r_great: 'رائع!', r_cleared: 'نجحت!', next_level: 'المرحلة {n} ←', try_again: 'حاول مجددًا', play_endless: 'العب بلا نهاية ∞',
@@ -525,7 +525,7 @@ ar: {
   hp_tip3: 'للأحجار، ابدأ بلونين مختلفين متجاورين لتتقاطع حلقاتهما.', hp_tip4: 'بعد 14 انفجارًا تتباطأ اللعبة لتستمتع بالسلسلة.',
   hp_tip5: 'لديك عمى ألوان؟ الرموز مفعّلة افتراضيًا: الأحمر ▲، الأزرق ■، الأصفر ●. يمكنك تغيير ذلك من الإعدادات.',
   co_4: "حجر بنفسجي: قاطِع هنا حلقة حمراء وأخرى زرقاء", co_5: "حجر أخضر: قاطِع هنا حلقة زرقاء وأخرى صفراء", co_6: "حجر برتقالي: قاطِع هنا حلقة حمراء وأخرى صفراء", co_rainbow: "قوس قزح: تفجّره أي حلقة، وهو يفجّر كل شيء", co_shadow: "ظل: يخصم 10 نقاط. أبعد الحلقات عنه", co_ice: "متجمدة: تحتاج إلى حلقتين مختلفتين", co_paint: "طلاء: يلوّن جيرانه بلونه", co_magnet: "مغناطيس: يجذب الفقاعات عندما ينفجر", nm_gems: "أحجار", nm_rainbow: "قوس قزح", nm_shadow: "ظل", nm_ice: "متجمدة", nm_paint: "طلاء", nm_magnet: "مغناطيس", in_level: "في هذه المرحلة",
-  st_score: "★★ {a} نقطة · ★★★ {b} نقطة",
+  st_score: "★★ {p} نقطة · ★★★ {q} نقطة",
   ch7: "حديقة البوابات",
   ch7b: "الفقاعات التوأم تنفجر معًا أينما كانت",
   ch8: "غابة الحرباء",
@@ -605,7 +605,7 @@ ru: {
   daily_title: 'Ежедневная #{n}', daily_chap: 'Ежедневная #{n} · касаний: {taps} · у всех одно поле', daily_goal: 'Лопни как можно больше',
   next_in: 'Следующая через {t}', milestone: '🎉 Серия {n} дн.!', freeze_earned: 'Ты получил заморозку серии 🧊',
   copied: 'Скопировано! ✓', select_card: 'Выдели карточку, чтобы скопировать',
-  clear_first: 'Сначала пройди уровень {n}', clear_unlock: 'Пройди уровень {n}, чтобы открыть', levels_range: 'Уровни {a}–{b} · {blurb}',
+  clear_first: 'Сначала пройди уровень {n}', clear_unlock: 'Пройди уровень {n}, чтобы открыть', levels_range: 'Уровни {lo}–{hi} · {blurb}',
   reach_level: '🔒 Дойди до уровня {n}', endless_btn: '∞ Без конца',
   level_n: 'Уровень {n}', hard: 'Сложный', super_hard: 'Очень сложный', taps_n: 'Касаний: {n}',
   teach_1: 'Коснись рядом с пузырями. Каждый лопнувший пузырь открывает кольцо, которое лопает другие.',
@@ -623,7 +623,7 @@ ru: {
   teach_super: 'Очень сложно! Понаблюдай за полем несколько секунд, прежде чем касаться.',
   teach_hard: 'Сложный уровень. Посмотри, куда плывут цвета, прежде чем касаться.',
   ws: '🔥 Серия побед ×{n}:', ws1: 'первая искра больше.', ws2: 'искра больше и одно лишнее касание.', ws3: 'искра больше, лишнее касание и радуга.',
-  g_pop: 'Лопнуть пузырей: {n}', g_chain: 'Цепочка из {n}', g_mixes: 'Смешиваний: {n}', g_gems: 'Лопнуть кристаллов: {n}', g_rainbows: 'Лопнуть все радуги ({n}) 🌈',
+  g_pop: 'Лопнуть пузырей: {n}', g_chain: 'Цепочка из {n}', g_mixes: 'Смешиваний: {n}', g_gems: 'Лопнуть кристаллов: {n}', g_rainbows: 'Лопнуть радуг: {n} 🌈',
   g_ice: 'Лопнуть замёрзших: {n}', g_paint: 'Перекрасить пузырей: {n}', g_clean: 'Не лопнуть ни одного 🖤', g_clear: 'Очистить всё поле', g_color: 'Лопнуть ({c}): {n}',
   red: 'красные', blue: 'синие', yellow: 'жёлтые',
   r_close: 'Почти!', r_perfect: 'Идеально!', r_great: 'Отлично!', r_cleared: 'Пройдено!', next_level: 'Уровень {n} →', try_again: 'Попробовать снова', play_endless: 'Бесконечный режим ∞',
@@ -671,7 +671,7 @@ ru: {
   hp_tip3: 'Для кристаллов начинай с двух разных цветов рядом, чтобы их кольца пересеклись.', hp_tip4: 'После 14 пузырей игра замедляется — наслаждайся цепочкой.',
   hp_tip5: 'Дальтонизм? Символы включены по умолчанию: красный ▲, синий ■, жёлтый ●. Это можно изменить в настройках.',
   co_4: "Фиолетовый кристалл: скрести здесь красное и синее кольца", co_5: "Зелёный кристалл: скрести здесь синее и жёлтое кольца", co_6: "Оранжевый кристалл: скрести здесь красное и жёлтое кольца", co_rainbow: "Радуга: лопается от любого кольца и лопает всё", co_shadow: "Тень: минус 10 очков. Держи кольца подальше", co_ice: "Лёд: нужны два разных кольца", co_paint: "Краска: перекрашивает соседей в свой цвет", co_magnet: "Магнит: лопнув, притягивает пузыри", nm_gems: "Кристаллы", nm_rainbow: "Радуга", nm_shadow: "Тень", nm_ice: "Лёд", nm_paint: "Краска", nm_magnet: "Магнит", in_level: "На этом уровне",
-  st_score: "★★ {a} очков · ★★★ {b} очков",
+  st_score: "★★ {p} очков · ★★★ {q} очков",
   ch7: "Парк порталов",
   ch7b: "Пузыри-близнецы лопаются вместе, где бы они ни были",
   ch8: "Роща хамелеонов",
@@ -751,7 +751,7 @@ zh: {
   daily_title: '每日 #{n}', daily_chap: '每日 #{n} · {taps} 次点击 · 所有人同一棋盘', daily_goal: '尽可能多地消除',
   next_in: '下一道谜题：{t}', milestone: '🎉 连续 {n} 天！', freeze_earned: '你获得了一个连续保护 🧊',
   copied: '已复制！✓', select_card: '选中卡片即可复制',
-  clear_first: '请先通过第 {n} 关', clear_unlock: '通过第 {n} 关解锁', levels_range: '第 {a}–{b} 关 · {blurb}',
+  clear_first: '请先通过第 {n} 关', clear_unlock: '通过第 {n} 关解锁', levels_range: '第 {lo}–{hi} 关 · {blurb}',
   reach_level: '🔒 到达第 {n} 关', endless_btn: '∞ 无尽',
   level_n: '第 {n} 关', hard: '困难', super_hard: '超难', taps_n: '{n} 次点击',
   teach_1: '点击泡泡附近。每个被消除的泡泡都会放出光环，引爆更多泡泡。',
@@ -769,7 +769,7 @@ zh: {
   teach_super: '超难！点击前先观察棋盘几秒钟。',
   teach_hard: '困难关卡。点击前先看看颜色往哪儿漂。',
   ws: '🔥 连胜 ×{n}：', ws1: '第一道火花更大。', ws2: '火花更大，并多一次点击。', ws3: '火花更大，多一次点击，再送一个彩虹。',
-  g_pop: '消除 {n} 个泡泡', g_chain: '达成 {n} 连锁', g_mixes: '混色 {n} 次', g_gems: '消除 {n} 颗宝石', g_rainbows: '消除全部 {n} 个 🌈',
+  g_pop: '消除 {n} 个泡泡', g_chain: '达成 {n} 连锁', g_mixes: '混色 {n} 次', g_gems: '消除 {n} 颗宝石', g_rainbows: '消除 {n} 个 🌈',
   g_ice: '消除 {n} 个冰冻泡泡', g_paint: '染色 {n} 个泡泡', g_clean: '不碰任何 🖤', g_clear: '清空所有泡泡', g_color: '消除 {n} 个{c}泡泡',
   red: '红色', blue: '蓝色', yellow: '黄色',
   r_close: '差一点！', r_perfect: '完美！', r_great: '太棒了！', r_cleared: '过关！', next_level: '第 {n} 关 →', try_again: '再试一次', play_endless: '玩无尽模式 ∞',
@@ -817,7 +817,7 @@ zh: {
   hp_tip3: '想消除宝石，就让两种颜色挨在一起开始，使光环交叉。', hp_tip4: '消除 14 个泡泡后游戏会放慢，好让你欣赏连锁。',
   hp_tip5: '色盲？符号默认开启：红 ▲、蓝 ■、黄 ●。可在设置中更改。',
   co_4: "紫色宝石：让红色和蓝色光环在这里交叉", co_5: "绿色宝石：让蓝色和黄色光环在这里交叉", co_6: "橙色宝石：让红色和黄色光环在这里交叉", co_rainbow: "彩虹：任何光环都能引爆它，它会消除一切", co_shadow: "暗影：扣 10 分。让光环远离它", co_ice: "冰冻：需要两个不同的光环", co_paint: "颜料：把邻居染成自己的颜色", co_magnet: "磁铁：被消除时吸引周围泡泡", nm_gems: "宝石", nm_rainbow: "彩虹", nm_shadow: "暗影", nm_ice: "冰冻", nm_paint: "颜料", nm_magnet: "磁铁", in_level: "本关包含",
-  st_score: "★★ {a} 分 · ★★★ {b} 分",
+  st_score: "★★ {p} 分 · ★★★ {q} 分",
   ch7: "传送门公园",
   ch7b: "双胞胎泡泡不论在哪都会一起消除",
   ch8: "变色龙树林",
@@ -897,7 +897,7 @@ ja: {
   daily_title: 'デイリー #{n}', daily_chap: 'デイリー #{n} · {taps}タップ · みんな同じ盤面', daily_goal: 'できるだけたくさん割ろう',
   next_in: '次のパズルまで {t}', milestone: '🎉 {n}日連続！', freeze_earned: '連続記録キーパーを獲得 🧊',
   copied: 'コピーしました！✓', select_card: 'カードを選択してコピー',
-  clear_first: '先にレベル{n}をクリア', clear_unlock: 'レベル{n}クリアで解放', levels_range: 'レベル{a}–{b} · {blurb}',
+  clear_first: '先にレベル{n}をクリア', clear_unlock: 'レベル{n}クリアで解放', levels_range: 'レベル{lo}–{hi} · {blurb}',
   reach_level: '🔒 レベル{n}に到達', endless_btn: '∞ エンドレス',
   level_n: 'レベル{n}', hard: 'ハード', super_hard: 'スーパーハード', taps_n: '{n}タップ',
   teach_1: 'バブルの近くをタップ。割れたバブルはリングを出して、さらにバブルを割ります。',
@@ -915,7 +915,7 @@ ja: {
   teach_super: 'スーパーハード！タップする前に数秒、盤面をよく見よう。',
   teach_hard: 'ハードレベル。色がどこへ流れるか見てからタップしよう。',
   ws: '🔥 連勝 ×{n}：', ws1: '最初のスパークが大きくなる。', ws2: 'スパークが大きくなり、1タップ追加。', ws3: 'スパークが大きくなり、1タップ追加、さらに虹が1つ。',
-  g_pop: 'バブルを{n}個割る', g_chain: '{n}チェーンを作る', g_mixes: '{n}回まぜる', g_gems: 'ジェムを{n}個割る', g_rainbows: '🌈を{n}個すべて割る',
+  g_pop: 'バブルを{n}個割る', g_chain: '{n}チェーンを作る', g_mixes: '{n}回まぜる', g_gems: 'ジェムを{n}個割る', g_rainbows: '🌈を{n}個割る',
   g_ice: '凍ったバブルを{n}個割る', g_paint: 'バブルを{n}個塗り替える', g_clean: '🖤を1つも割らない', g_clear: 'バブルを全部消す', g_color: '{c}のバブルを{n}個割る',
   red: '赤', blue: '青', yellow: '黄',
   r_close: 'おしい…', r_perfect: 'パーフェクト！', r_great: 'すごい！', r_cleared: 'クリア！', next_level: 'レベル{n} →', try_again: 'もう一度', play_endless: 'エンドレスで遊ぶ ∞',
@@ -963,7 +963,7 @@ ja: {
   hp_tip3: 'ジェムには、2つの色を近くで始めてリングを重ねよう。', hp_tip4: '14個割るとスローになって、チェーンをじっくり楽しめます。',
   hp_tip5: '色の見分けが苦手？記号は最初からオン：赤 ▲、青 ■、黄 ●。設定で変更できます。',
   co_4: "紫のジェム：赤と青のリングをここで重ねよう", co_5: "緑のジェム：青と黄のリングをここで重ねよう", co_6: "オレンジのジェム：赤と黄のリングをここで重ねよう", co_rainbow: "虹：どのリングでも割れて、すべてを割る", co_shadow: "影：10点減点。リングを近づけないで", co_ice: "氷：2つの別々のリングが必要", co_paint: "ペイント：まわりを自分の色に塗り替える", co_magnet: "磁石：割れるとバブルを引き寄せる", nm_gems: "ジェム", nm_rainbow: "虹", nm_shadow: "影", nm_ice: "氷", nm_paint: "ペイント", nm_magnet: "磁石", in_level: "このレベルには",
-  st_score: "★★ {a}点 · ★★★ {b}点",
+  st_score: "★★ {p}点 · ★★★ {q}点",
   ch7: "ポータルパーク",
   ch7b: "ふたごのバブルは、どこにいても一緒に割れる",
   ch8: "カメレオンの森",
@@ -1027,6 +1027,33 @@ ja: {
 }
 };
 let LANG = 'en';
+/* 1.9: trophies, bubble styles, world-complete card */
+Object.assign(STR.en, {"pf_title": "Trophies", "tab_sk": "Bubble styles", "pf_levels": "Levels", "pf_stars": "Stars", "pf_chain": "Best chain", "pf_back": "Back", "tr_unlocked": "Trophy unlocked!", "sk_new": "New bubble style!", "sk_use": "Tap to use", "sk_on": "In use ✓", "sk_need": "{n} ★ to unlock", "sk_glass": "Glass", "sk_jelly": "Jelly", "sk_neon": "Neon", "sk_pearl": "Pearl", "sk_swirl": "Candy swirl", "wc_title": "World complete!", "wc_next": "Next world", "wc_go": "Continue", "tr_first": "First Pop", "tr_first_d": "Finish level 1", "tr_star3": "Perfectionist", "tr_star3_d": "Get 3 stars on any level", "tr_chain20": "Chain Reaction", "tr_chain20_d": "Make a 20-chain", "tr_chain35": "Domino Master", "tr_chain35_d": "Make a 35-chain", "tr_chain50": "Supernova", "tr_chain50_d": "Make a 50-chain", "tr_world1": "First World", "tr_world1_d": "Finish the 30 levels of the first world", "tr_half": "Halfway", "tr_half_d": "Finish 150 levels", "tr_all": "Huebang Legend", "tr_all_d": "Finish all 300 levels", "tr_stars100": "Star Collector", "tr_stars100_d": "Collect 100 stars", "tr_stars300": "Constellation", "tr_stars300_d": "Collect 300 stars", "tr_stars600": "Galaxy", "tr_stars600_d": "Collect 600 stars", "tr_perfect": "Flawless World", "tr_perfect_d": "3 stars on every level of one world", "tr_daily7": "Weekly Ritual", "tr_daily7_d": "Play the daily puzzle 7 days in a row", "tr_rain100": "Rainbow Hunter", "tr_rain100_d": "Pop 100 rainbows", "tr_help25": "Helping Hand", "tr_help25_d": "Use 25 helpers", "tr_flow1": "Into the Endless", "tr_flow1_d": "Play an endless mode", "tr_pops10k": "Pop Star", "tr_pops10k_d": "Pop 10,000 bubbles"});
+Object.assign(STR.tr, {"pf_title": "Kupalar", "tab_sk": "Balon stilleri", "pf_levels": "Seviye", "pf_stars": "Yıldız", "pf_chain": "En uzun zincir", "pf_back": "Geri", "tr_unlocked": "Kupa kazandın!", "sk_new": "Yeni balon stili!", "sk_use": "Kullanmak için dokun", "sk_on": "Kullanılıyor ✓", "sk_need": "{n} ★ ile açılır", "sk_glass": "Cam", "sk_jelly": "Jöle", "sk_neon": "Neon", "sk_pearl": "İnci", "sk_swirl": "Şeker girdabı", "wc_title": "Dünya tamamlandı!", "wc_next": "Sıradaki dünya", "wc_go": "Devam", "tr_first": "İlk Patlama", "tr_first_d": "1. seviyeyi bitir", "tr_star3": "Mükemmeliyetçi", "tr_star3_d": "Bir seviyede 3 yıldız al", "tr_chain20": "Zincirleme", "tr_chain20_d": "20'lik zincir yap", "tr_chain35": "Domino Ustası", "tr_chain35_d": "35'lik zincir yap", "tr_chain50": "Süpernova", "tr_chain50_d": "50'lik zincir yap", "tr_world1": "İlk Dünya", "tr_world1_d": "İlk dünyanın 30 seviyesini bitir", "tr_half": "Yarı Yol", "tr_half_d": "150 seviye bitir", "tr_all": "Huebang Efsanesi", "tr_all_d": "300 seviyenin hepsini bitir", "tr_stars100": "Yıldız Toplayıcı", "tr_stars100_d": "100 yıldız topla", "tr_stars300": "Takımyıldız", "tr_stars300_d": "300 yıldız topla", "tr_stars600": "Galaksi", "tr_stars600_d": "600 yıldız topla", "tr_perfect": "Kusursuz Dünya", "tr_perfect_d": "Bir dünyanın her seviyesinde 3 yıldız", "tr_daily7": "Haftalık Ritüel", "tr_daily7_d": "Günlük bulmacayı 7 gün üst üste oyna", "tr_rain100": "Gökkuşağı Avcısı", "tr_rain100_d": "100 gökkuşağı patlat", "tr_help25": "Yardımsever", "tr_help25_d": "25 yardımcı kullan", "tr_flow1": "Sonsuzluğa", "tr_flow1_d": "Bir sonsuz mod oyna", "tr_pops10k": "Patlatma Yıldızı", "tr_pops10k_d": "10.000 balon patlat"});
+Object.assign(STR.es, {"pf_title": "Trofeos", "tab_sk": "Estilos de burbuja", "pf_levels": "Niveles", "pf_stars": "Estrellas", "pf_chain": "Mejor cadena", "pf_back": "Volver", "tr_unlocked": "¡Trofeo desbloqueado!", "sk_new": "¡Nuevo estilo de burbuja!", "sk_use": "Toca para usar", "sk_on": "En uso ✓", "sk_need": "Se desbloquea con {n} ★", "sk_glass": "Cristal", "sk_jelly": "Gelatina", "sk_neon": "Neón", "sk_pearl": "Perla", "sk_swirl": "Remolino de caramelo", "wc_title": "¡Mundo completado!", "wc_next": "Siguiente mundo", "wc_go": "Continuar", "tr_first": "Primer estallido", "tr_first_d": "Completa el nivel 1", "tr_star3": "Perfeccionista", "tr_star3_d": "Consigue 3 estrellas en un nivel", "tr_chain20": "Reacción en cadena", "tr_chain20_d": "Haz una cadena de 20", "tr_chain35": "Maestro del dominó", "tr_chain35_d": "Haz una cadena de 35", "tr_chain50": "Supernova", "tr_chain50_d": "Haz una cadena de 50", "tr_world1": "Primer mundo", "tr_world1_d": "Completa los 30 niveles del primer mundo", "tr_half": "A mitad de camino", "tr_half_d": "Completa 150 niveles", "tr_all": "Leyenda de Huebang", "tr_all_d": "Completa los 300 niveles", "tr_stars100": "Coleccionista de estrellas", "tr_stars100_d": "Reúne 100 estrellas", "tr_stars300": "Constelación", "tr_stars300_d": "Reúne 300 estrellas", "tr_stars600": "Galaxia", "tr_stars600_d": "Reúne 600 estrellas", "tr_perfect": "Mundo impecable", "tr_perfect_d": "3 estrellas en todos los niveles de un mundo", "tr_daily7": "Ritual semanal", "tr_daily7_d": "Juega el puzle diario 7 días seguidos", "tr_rain100": "Cazador de arcoíris", "tr_rain100_d": "Revienta 100 arcoíris", "tr_help25": "Mano amiga", "tr_help25_d": "Usa 25 ayudantes", "tr_flow1": "Hacia el infinito", "tr_flow1_d": "Juega un modo infinito", "tr_pops10k": "Estrella del estallido", "tr_pops10k_d": "Revienta 10.000 burbujas"});
+Object.assign(STR.ar, {"pf_title": "الجوائز", "tab_sk": "أنماط الفقاعات", "pf_levels": "المستويات", "pf_stars": "النجوم", "pf_chain": "أفضل سلسلة", "pf_back": "رجوع", "tr_unlocked": "حصلت على جائزة!", "sk_new": "نمط فقاعات جديد!", "sk_use": "اضغط للاستخدام", "sk_on": "قيد الاستخدام ✓", "sk_need": "يُفتح عند {n} ★", "sk_glass": "زجاج", "sk_jelly": "جيلي", "sk_neon": "نيون", "sk_pearl": "لؤلؤ", "sk_swirl": "حلوى ملتفة", "wc_title": "اكتمل العالم!", "wc_next": "العالم التالي", "wc_go": "متابعة", "tr_first": "أول فرقعة", "tr_first_d": "أكمل المستوى 1", "tr_star3": "الكمال", "tr_star3_d": "احصل على 3 نجوم في أي مستوى", "tr_chain20": "تفاعل متسلسل", "tr_chain20_d": "اصنع سلسلة من 20", "tr_chain35": "سيد الدومينو", "tr_chain35_d": "اصنع سلسلة من 35", "tr_chain50": "مستعر أعظم", "tr_chain50_d": "اصنع سلسلة من 50", "tr_world1": "العالم الأول", "tr_world1_d": "أكمل مستويات العالم الأول الثلاثين", "tr_half": "منتصف الطريق", "tr_half_d": "أكمل 150 مستوى", "tr_all": "أسطورة Huebang", "tr_all_d": "أكمل كل المستويات الـ300", "tr_stars100": "جامع النجوم", "tr_stars100_d": "اجمع 100 نجمة", "tr_stars300": "كوكبة", "tr_stars300_d": "اجمع 300 نجمة", "tr_stars600": "مجرة", "tr_stars600_d": "اجمع 600 نجمة", "tr_perfect": "عالم بلا أخطاء", "tr_perfect_d": "3 نجوم في كل مستويات عالم واحد", "tr_daily7": "طقس أسبوعي", "tr_daily7_d": "العب لغز اليوم 7 أيام متتالية", "tr_rain100": "صائد قوس قزح", "tr_rain100_d": "افرقع 100 قوس قزح", "tr_help25": "يد العون", "tr_help25_d": "استخدم 25 مساعدًا", "tr_flow1": "نحو اللانهاية", "tr_flow1_d": "العب وضعًا لا نهائيًا", "tr_pops10k": "نجم الفرقعة", "tr_pops10k_d": "افرقع 10,000 فقاعة"});
+Object.assign(STR.ru, {"pf_title": "Трофеи", "tab_sk": "Стили шаров", "pf_levels": "Уровни", "pf_stars": "Звёзды", "pf_chain": "Лучшая цепь", "pf_back": "Назад", "tr_unlocked": "Новый трофей!", "sk_new": "Новый стиль шаров!", "sk_use": "Нажми, чтобы выбрать", "sk_on": "Выбран ✓", "sk_need": "Откроется за {n} ★", "sk_glass": "Стекло", "sk_jelly": "Желе", "sk_neon": "Неон", "sk_pearl": "Жемчуг", "sk_swirl": "Карамельный вихрь", "wc_title": "Мир пройден!", "wc_next": "Следующий мир", "wc_go": "Дальше", "tr_first": "Первый хлопок", "tr_first_d": "Пройди уровень 1", "tr_star3": "Перфекционист", "tr_star3_d": "Получи 3 звезды на любом уровне", "tr_chain20": "Цепная реакция", "tr_chain20_d": "Собери цепь из 20", "tr_chain35": "Мастер домино", "tr_chain35_d": "Собери цепь из 35", "tr_chain50": "Сверхновая", "tr_chain50_d": "Собери цепь из 50", "tr_world1": "Первый мир", "tr_world1_d": "Пройди 30 уровней первого мира", "tr_half": "Полпути", "tr_half_d": "Пройди 150 уровней", "tr_all": "Легенда Huebang", "tr_all_d": "Пройди все 300 уровней", "tr_stars100": "Собиратель звёзд", "tr_stars100_d": "Собери 100 звёзд", "tr_stars300": "Созвездие", "tr_stars300_d": "Собери 300 звёзд", "tr_stars600": "Галактика", "tr_stars600_d": "Собери 600 звёзд", "tr_perfect": "Безупречный мир", "tr_perfect_d": "3 звезды на всех уровнях одного мира", "tr_daily7": "Недельный ритуал", "tr_daily7_d": "Играй в головоломку дня 7 дней подряд", "tr_rain100": "Охотник за радугой", "tr_rain100_d": "Лопни 100 радуг", "tr_help25": "Рука помощи", "tr_help25_d": "Используй 25 помощников", "tr_flow1": "В бесконечность", "tr_flow1_d": "Сыграй в бесконечный режим", "tr_pops10k": "Звезда хлопков", "tr_pops10k_d": "Лопни 10 000 шаров"});
+Object.assign(STR.zh, {"pf_title": "奖杯", "tab_sk": "泡泡样式", "pf_levels": "关卡", "pf_stars": "星星", "pf_chain": "最长连锁", "pf_back": "返回", "tr_unlocked": "获得奖杯！", "sk_new": "新泡泡样式！", "sk_use": "点按使用", "sk_on": "使用中 ✓", "sk_need": "{n} ★ 解锁", "sk_glass": "玻璃", "sk_jelly": "果冻", "sk_neon": "霓虹", "sk_pearl": "珍珠", "sk_swirl": "糖果漩涡", "wc_title": "世界通关！", "wc_next": "下一个世界", "wc_go": "继续", "tr_first": "初次爆破", "tr_first_d": "通过第1关", "tr_star3": "完美主义者", "tr_star3_d": "在任意关卡获得3星", "tr_chain20": "连锁反应", "tr_chain20_d": "达成20连锁", "tr_chain35": "多米诺大师", "tr_chain35_d": "达成35连锁", "tr_chain50": "超新星", "tr_chain50_d": "达成50连锁", "tr_world1": "第一个世界", "tr_world1_d": "通过第一个世界的30关", "tr_half": "半程", "tr_half_d": "通过150关", "tr_all": "Huebang 传奇", "tr_all_d": "通过全部300关", "tr_stars100": "收星者", "tr_stars100_d": "收集100颗星", "tr_stars300": "星座", "tr_stars300_d": "收集300颗星", "tr_stars600": "银河", "tr_stars600_d": "收集600颗星", "tr_perfect": "完美世界", "tr_perfect_d": "在一个世界的每一关都获得3星", "tr_daily7": "每周仪式", "tr_daily7_d": "连续7天玩每日谜题", "tr_rain100": "彩虹猎人", "tr_rain100_d": "引爆100个彩虹", "tr_help25": "援手", "tr_help25_d": "使用25个助手", "tr_flow1": "进入无尽", "tr_flow1_d": "玩一次无尽模式", "tr_pops10k": "爆破之星", "tr_pops10k_d": "引爆10,000个泡泡"});
+Object.assign(STR.ja, {"pf_title": "トロフィー", "tab_sk": "バブルスタイル", "pf_levels": "レベル", "pf_stars": "スター", "pf_chain": "最高チェーン", "pf_back": "戻る", "tr_unlocked": "トロフィー獲得！", "sk_new": "新しいバブルスタイル！", "sk_use": "タップで使う", "sk_on": "使用中 ✓", "sk_need": "{n} ★ で解放", "sk_glass": "ガラス", "sk_jelly": "ゼリー", "sk_neon": "ネオン", "sk_pearl": "パール", "sk_swirl": "キャンディ渦巻き", "wc_title": "ワールドクリア！", "wc_next": "次のワールド", "wc_go": "続ける", "tr_first": "はじめてのポップ", "tr_first_d": "レベル1をクリア", "tr_star3": "完璧主義者", "tr_star3_d": "どれかのレベルで星3つ", "tr_chain20": "連鎖反応", "tr_chain20_d": "20チェーンを出す", "tr_chain35": "ドミノマスター", "tr_chain35_d": "35チェーンを出す", "tr_chain50": "超新星", "tr_chain50_d": "50チェーンを出す", "tr_world1": "最初のワールド", "tr_world1_d": "最初のワールドの30レベルをクリア", "tr_half": "折り返し", "tr_half_d": "150レベルをクリア", "tr_all": "Huebang レジェンド", "tr_all_d": "300レベルすべてクリア", "tr_stars100": "スターコレクター", "tr_stars100_d": "スターを100個集める", "tr_stars300": "星座", "tr_stars300_d": "スターを300個集める", "tr_stars600": "銀河", "tr_stars600_d": "スターを600個集める", "tr_perfect": "パーフェクトワールド", "tr_perfect_d": "1つのワールドの全レベルで星3つ", "tr_daily7": "毎週の習慣", "tr_daily7_d": "デイリーパズルを7日連続でプレイ", "tr_rain100": "虹ハンター", "tr_rain100_d": "虹を100個はじけさせる", "tr_help25": "お助け名人", "tr_help25_d": "お助けを25回使う", "tr_flow1": "エンドレスへ", "tr_flow1_d": "エンドレスモードを遊ぶ", "tr_pops10k": "ポップスター", "tr_pops10k_d": "バブルを10,000個はじけさせる"});
+
+/* 2.0: second chance, hold to aim, puzzle levels */
+Object.assign(STR.en, {"t_second": "So close! +1 tap", "h_aim": "Hold to aim, release to pop", "h_puz": "Nothing moves. Hold to aim, then release", "puz": "Puzzle", "teach_puz": "Puzzle level: nothing moves here. Take your time, hold your finger down to see what the spark will reach, and find the tap that sets off the whole picture."});
+Object.assign(STR.tr, {"t_second": "Az kaldı! +1 dokunuş", "h_aim": "Basılı tut: nişan al, bırak: patlat", "h_puz": "Hiçbir şey kıpırdamıyor. Basılı tutup nişan al", "puz": "Bulmaca", "teach_puz": "Bulmaca seviyesi: burada hiçbir şey kıpırdamıyor. Acele etme; parmağını basılı tutunca kıvılcımın nereye ulaşacağını görürsün. Bütün resmi tutuşturacak dokunuşu bul."});
+Object.assign(STR.es, {"t_second": "¡Casi! +1 toque", "h_aim": "Mantén para apuntar, suelta para estallar", "h_puz": "Nada se mueve. Mantén para apuntar y suelta", "puz": "Puzle", "teach_puz": "Nivel puzle: aquí nada se mueve. Tómate tu tiempo, mantén el dedo para ver qué alcanzará la chispa y encuentra el toque que lo enciende todo."});
+Object.assign(STR.ar, {"t_second": "اقتربت! +1 لمسة", "h_aim": "اضغط مطولًا للتصويب، ثم ارفع إصبعك", "h_puz": "لا شيء يتحرك. اضغط مطولًا للتصويب", "puz": "لغز", "teach_puz": "مستوى اللغز: لا شيء يتحرك هنا. خذ وقتك، واضغط مطولًا لترى ما ستصل إليه الشرارة، ثم ابحث عن اللمسة التي تشعل اللوحة كلها."});
+Object.assign(STR.ru, {"t_second": "Почти! +1 касание", "h_aim": "Удерживай, чтобы прицелиться, отпусти — хлопок", "h_puz": "Ничего не движется. Удерживай и целься", "puz": "Головоломка", "teach_puz": "Уровень-головоломка: здесь ничего не движется. Не спеши: удерживай палец, чтобы увидеть, куда достанет искра, и найди касание, которое запустит всё."});
+Object.assign(STR.zh, {"t_second": "差一点！+1 次点击", "h_aim": "按住瞄准，松开引爆", "h_puz": "一切静止。按住瞄准再松开", "puz": "谜题", "teach_puz": "谜题关卡：这里一切静止。慢慢来，按住手指查看火花能触及的范围，找到能引爆全局的那一下。"});
+Object.assign(STR.ja, {"t_second": "あと少し！+1タップ", "h_aim": "長押しで狙い、離してポップ", "h_puz": "何も動きません。長押しで狙って離そう", "puz": "パズル", "teach_puz": "パズルレベル：ここでは何も動きません。あわてず、指を押したままスパークの届く範囲を確かめて、全体に火をつける一手を見つけよう。"});
+
+/* app only: daily reminder, iCloud note */
+Object.assign(STR.en, {"set_remind": "Daily reminder", "rm_title": "A new puzzle every day", "rm_body": "Want a reminder when today's puzzle is ready? One notification a day at most, and only if you haven't played yet.", "rm_yes": "Yes, remind me", "rm_no": "Not now", "rm_denied": "Notifications are off. Turn them on for Huebang in the phone's Settings.", "nt_1": "Today's puzzle is ready 🎯", "nt_2": "One tap, one chain reaction. Today's board is waiting ✨", "nt_3": "A fresh board is up. Can you clear it in three taps? 🫧", "nt_streak": "🔥 Your {n}-day streak is waiting. Play today's puzzle to keep it.", "settings_note_cloud": "Progress is saved on this device and in your iCloud."});
+Object.assign(STR.tr, {"set_remind": "Günlük hatırlatma", "rm_title": "Her gün yeni bir bulmaca", "rm_body": "Günün bulmacası hazır olunca hatırlatayım mı? Günde en fazla bir bildirim, o da henüz oynamadıysan.", "rm_yes": "Evet, hatırlat", "rm_no": "Şimdi değil", "rm_denied": "Bildirimler kapalı. Telefonun Ayarlar bölümünden Huebang için açabilirsin.", "nt_1": "Günün bulmacası hazır 🎯", "nt_2": "Tek dokunuş, tek zincir. Bugünün tahtası seni bekliyor ✨", "nt_3": "Yeni tahta hazır. Üç dokunuşta temizleyebilir misin? 🫧", "nt_streak": "🔥 {n} günlük serin seni bekliyor. Bozmamak için bugünün bulmacasını oyna.", "settings_note_cloud": "İlerlemen bu cihazda ve iCloud hesabında saklanıyor."});
+Object.assign(STR.es, {"set_remind": "Recordatorio diario", "rm_title": "Un puzle nuevo cada día", "rm_body": "¿Te aviso cuando el puzle del día esté listo? Como mucho una notificación al día, y solo si aún no has jugado.", "rm_yes": "Sí, avísame", "rm_no": "Ahora no", "rm_denied": "Las notificaciones están desactivadas. Actívalas para Huebang en Ajustes.", "nt_1": "El puzle de hoy está listo 🎯", "nt_2": "Un toque, una reacción en cadena. El tablero de hoy te espera ✨", "nt_3": "Hay tablero nuevo. ¿Puedes despejarlo en tres toques? 🫧", "nt_streak": "🔥 Tu racha de {n} días te espera. Juega el puzle de hoy para mantenerla.", "settings_note_cloud": "El progreso se guarda en este dispositivo y en tu iCloud."});
+Object.assign(STR.ar, {"set_remind": "تذكير يومي", "rm_title": "لغز جديد كل يوم", "rm_body": "هل أذكّرك عندما يجهز لغز اليوم؟ إشعار واحد يوميًا على الأكثر، وفقط إن لم تلعب بعد.", "rm_yes": "نعم، ذكّرني", "rm_no": "ليس الآن", "rm_denied": "الإشعارات متوقفة. فعّلها لـ Huebang من إعدادات الهاتف.", "nt_1": "لغز اليوم جاهز 🎯", "nt_2": "لمسة واحدة، تفاعل متسلسل واحد. لوحة اليوم بانتظارك ✨", "nt_3": "لوحة جديدة جاهزة. هل تستطيع تنظيفها بثلاث لمسات؟ 🫧", "nt_streak": "🔥 سلسلة {n} أيام بانتظارك. العب لغز اليوم لتحافظ عليها.", "settings_note_cloud": "يُحفظ تقدّمك على هذا الجهاز وفي iCloud."});
+Object.assign(STR.ru, {"set_remind": "Ежедневное напоминание", "rm_title": "Новая головоломка каждый день", "rm_body": "Напомнить, когда будет готова головоломка дня? Не больше одного уведомления в день и только если ты ещё не играл.", "rm_yes": "Да, напомнить", "rm_no": "Не сейчас", "rm_denied": "Уведомления выключены. Включи их для Huebang в настройках телефона.", "nt_1": "Головоломка дня готова 🎯", "nt_2": "Одно касание — одна цепная реакция. Сегодняшнее поле ждёт ✨", "nt_3": "Новое поле готово. Очистишь за три касания? 🫧", "nt_streak": "🔥 Серия из {n} дн. ждёт. Сыграй в головоломку дня, чтобы её сохранить.", "settings_note_cloud": "Прогресс хранится на этом устройстве и в твоём iCloud."});
+Object.assign(STR.zh, {"set_remind": "每日提醒", "rm_title": "每天一个新谜题", "rm_body": "今天的谜题准备好时提醒你吗？每天最多一条通知，而且只在你还没玩的时候。", "rm_yes": "好的，提醒我", "rm_no": "暂时不用", "rm_denied": "通知已关闭。请在手机设置中为 Huebang 开启。", "nt_1": "今天的谜题准备好了 🎯", "nt_2": "一次点击，一场连锁。今天的棋盘在等你 ✨", "nt_3": "新棋盘已上线。三次点击能清空吗？🫧", "nt_streak": "🔥 你的 {n} 天连胜在等你。玩今天的谜题来保持它。", "settings_note_cloud": "进度保存在此设备和你的 iCloud 中。"});
+Object.assign(STR.ja, {"set_remind": "毎日のリマインダー", "rm_title": "毎日新しいパズル", "rm_body": "今日のパズルの準備ができたらお知らせしますか？通知は1日1回まで、まだ遊んでいない日だけです。", "rm_yes": "はい、お願いします", "rm_no": "今はいい", "rm_denied": "通知がオフです。本体の設定でHuebangの通知をオンにしてください。", "nt_1": "今日のパズルができました 🎯", "nt_2": "ワンタップで連鎖反応。今日のボードが待っています ✨", "nt_3": "新しいボードが登場。3タップでクリアできる？🫧", "nt_streak": "🔥 {n}日連続記録が待っています。今日のパズルで記録を守ろう。", "settings_note_cloud": "進行状況はこのデバイスとiCloudに保存されます。"});
+
 function t(key, p) {
   const s = (STR[LANG] && STR[LANG][key]) != null ? STR[LANG][key] : STR.en[key] != null ? STR.en[key] : key;
   if (!p) return s;
