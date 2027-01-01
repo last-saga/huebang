@@ -1,3 +1,5 @@
+Bir Last Saga Games oyunu.
+
 Tek dokunuş. Tek kıvılcım. Bütün tahtanın renk renk parlamasını izle.
 
 Huebang bir renk zinciri bulmacası. Bir kez dokun, kıvılcım başlasın: halkalar kendi renklerinde patlar ve sıradakileri tetikler. Kırmızı, mavi ve sarı halkalar kesiştiğinde mor, yeşil ve turuncuya karışır, zincirine yeni yollar açar. Gökkuşağı baloncukları dokunduğu her şeyi patlatır.
